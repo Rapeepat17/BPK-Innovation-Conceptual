@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:19
+    container_name: bpk-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bpk_admin
+      POSTGRES_PASSWORD: bpk_dev_password
+      POSTGRES_DB: bpk_innovation
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data_v19:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U bpk_admin -d bpk_innovation" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data_v19:
