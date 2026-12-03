@@ -29,18 +29,17 @@ npm run dev
 
 ---
 
-## 3. บัญชีทดสอบ (รหัสผ่าน: `Password123!`)
-- `admin@bpk.local` (`ADMIN`)
-- `reviewer@bpk.local` (`REVIEWER`)
-- `innovator@bpk.local` (`INNOVATOR`)
-- `team@bpk.local` (`TEAM_MEMBER`)
+## 3. บัญชีทดสอบ (รหัสผ่าน: `1234`)
+- `user@bpk.local` (`INNOVATOR` — User)
+- `admin@bpk.local` (`ADMIN` — Admin)
+- `workingteam@bpk.local` (`TEAM_MEMBER` — Working Team)
 
 ---
 
 ## 4. คำสั่งที่ใช้บ่อย (โฟลเดอร์ `server/`)
 ```bash
 curl -s http://localhost:5001/api/health   # เช็ก Backend + DB
-npx prisma studio                          # เปิดดู/แก้ไขข้อมูลใน DB (http://localhost:5555)
+npx prisma studio                          # เปิดดู/แก้ไขข้อมูลใน DB (http://localhost:51212)
 npx prisma migrate dev --name <ชื่อ>       # อัปเดตตารางเมื่อแก้ schema.prisma
 npx prisma generate                        # อัปเดต Prisma Client
 npm run seed                               # เพิ่มข้อมูลตั้งต้น

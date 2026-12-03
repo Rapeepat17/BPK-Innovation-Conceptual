@@ -124,41 +124,41 @@ async function main() {
     });
   }
 
-  // 4. Seed Default Users (dev password: Password123!)
-  const defaultPasswordHash = await bcrypt.hash("Password123!", 10);
+  // 4. Remove old seed users & upsert the 3 default users (password: 1234)
+  await prisma.user.deleteMany({
+    where: {
+      email: {
+        in: ["innovator@bpk.local", "team@bpk.local", "reviewer@bpk.local"],
+      },
+    },
+  });
+
+  const defaultPasswordHash = await bcrypt.hash("1234", 10);
 
   const userSeeds = [
     {
-      email: "admin@bpk.local",
-      fullName: "ผู้ดูแลระบบ BPK",
-      departmentId: departments.QA.departmentId,
-      role: "ADMIN",
-      position: "System Administrator",
+      email: "user@bpk.local",
+      fullName: "User ทดสอบระบบ",
+      departmentId: departments.NURSING.departmentId,
+      role: "INNOVATOR",
+      position: "User",
       phone: "02-000-0001",
     },
     {
-      email: "reviewer@bpk.local",
-      fullName: "กรรมการประเมินนวัตกรรม",
+      email: "admin@bpk.local",
+      fullName: "Admin ผู้ดูแลระบบ",
       departmentId: departments.QA.departmentId,
-      role: "REVIEWER",
-      position: "Quality Committee",
+      role: "ADMIN",
+      position: "Admin",
       phone: "02-000-0002",
     },
     {
-      email: "innovator@bpk.local",
-      fullName: "พยาบาลวิชาชีพ ทดสอบระบบ",
-      departmentId: departments.NURSING.departmentId,
-      role: "INNOVATOR",
-      position: "Registered Nurse",
-      phone: "02-000-0003",
-    },
-    {
-      email: "team@bpk.local",
-      fullName: "ทีมสนับสนุนนวัตกรรม IT",
+      email: "workingteam@bpk.local",
+      fullName: "Working Team คณะทำงาน",
       departmentId: departments.IT.departmentId,
       role: "TEAM_MEMBER",
-      position: "Software Engineer",
-      phone: "02-000-0004",
+      position: "Working Team",
+      phone: "02-000-0003",
     },
   ];
 
@@ -168,6 +168,7 @@ async function main() {
       update: {
         fullName: user.fullName,
         departmentId: user.departmentId,
+        passwordHash: defaultPasswordHash,
         role: user.role,
         position: user.position,
         phone: user.phone,
