@@ -40,6 +40,7 @@ npm run dev
 ## 4. คำสั่งที่ใช้บ่อย (โฟลเดอร์ `server/`)
 ```bash
 curl -s http://localhost:5001/api/health   # เช็ก Backend + DB
+npx prisma studio                          # เปิดดู/แก้ไขข้อมูลใน DB (http://localhost:5555)
 npx prisma migrate dev --name <ชื่อ>       # อัปเดตตารางเมื่อแก้ schema.prisma
 npx prisma generate                        # อัปเดต Prisma Client
 npm run seed                               # เพิ่มข้อมูลตั้งต้น
