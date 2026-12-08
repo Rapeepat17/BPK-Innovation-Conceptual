@@ -10,12 +10,20 @@ datasource db {
 // ==================== ENUMS ====================
 
 enum UserRole {
-  INNOVATOR
-  TEAM_MEMBER
-  REVIEWER
+  USER
   ADMIN
+  WORKING_TEAM
 
   @@map("user_role")
+}
+
+enum ActorRole {
+  USER
+  ADMIN
+  WORKING_TEAM
+  SYSTEM
+
+  @@map("actor_role")
 }
 
 enum ProjectSourceType {
@@ -47,30 +55,19 @@ enum CycleStatus {
   @@map("cycle_status")
 }
 
-enum AiProcessingStatus {
-  PENDING
-  PROCESSING
-  COMPLETED
-  FAILED
-
-  @@map("ai_processing_status")
-}
-
-enum ProgramLevelType {
-  DEPARTMENT
-  HOSPITAL
-  CONTEST
-
-  @@map("program_level_type")
-}
-
 enum ContestDecision {
   PENDING
-  ELIGIBLE
-  NOT_ELIGIBLE
-  SELECTED
+  WILL_SUBMIT
+  WILL_NOT_SUBMIT
 
   @@map("contest_decision")
+}
+
+enum AbstractSource {
+  ORIGINAL
+  EDITED
+
+  @@map("abstract_source")
 }
 
 enum FileStage {
@@ -93,21 +90,25 @@ enum StorageProvider {
 
 enum FileType {
   PDF
-  DOCX
-  XLSX
+  PPT
   PPTX
+  DOCX
   IMAGE
-  VIDEO
   OTHER
 
   @@map("file_type")
 }
 
+enum ScoreType {
+  NUMERIC
+  RATING
+
+  @@map("score_type")
+}
+
 enum ReviewStage {
   PLAN
-  DO
   STUDY
-  FINAL
 
   @@map("review_stage")
 }
@@ -121,21 +122,34 @@ enum ReviewRoundStatus {
   @@map("review_round_status")
 }
 
+enum ReviewerRole {
+  ADMIN
+  WORKING_TEAM
+
+  @@map("reviewer_role")
+}
+
+enum ReviewStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+
+  @@map("review_status")
+}
+
 enum ReviewDecision {
-  QUALIFIED
-  NOT_QUALIFIED
-  REVISION_REQUIRED
+  PASS
+  REVISION
 
   @@map("review_decision")
 }
 
-enum CommentType {
+enum CommentTargetType {
   GENERAL
-  STRENGTH
-  SUGGESTION
-  REVISION_NOTE
+  PAGE
+  SLIDE
 
-  @@map("comment_type")
+  @@map("comment_target_type")
 }
 
 enum AiJobType {
@@ -146,28 +160,22 @@ enum AiJobType {
   @@map("ai_job_type")
 }
 
-enum AiJobFileRole {
-  PRIMARY
-  SUPPORTING
-  REFERENCE
-
-  @@map("ai_job_file_role")
-}
-
-enum NotificationChannel {
-  IN_APP
-  EMAIL
-
-  @@map("notification_channel")
-}
-
-enum NotificationStatus {
+enum AiProcessingStatus {
   PENDING
-  SENT
+  PROCESSING
+  COMPLETED
   FAILED
-  READ
 
-  @@map("notification_status")
+  @@map("ai_processing_status")
+}
+
+enum AiExtractionSource {
+  RULE_BASED
+  HYBRID
+  AI
+  CACHE
+
+  @@map("ai_extraction_source")
 }
 
 enum AuditAction {
@@ -182,13 +190,38 @@ enum AuditAction {
   @@map("audit_action")
 }
 
-// ==================== 1. MASTER DATA ====================
+enum AuditCategory {
+  AUTH
+  SUBMISSION
+  REVIEW
+  CONFIRM
+  ADMIN
+
+  @@map("audit_category")
+}
+
+enum NotificationChannel {
+  EMAIL
+
+  @@map("notification_channel")
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+
+  @@map("delivery_status")
+}
+
+// ==================== 1. MASTER DATA & SETTINGS ====================
 
 model Department {
   departmentId   Int      @id @default(autoincrement()) @map("department_id")
   departmentName String   @map("department_name") @db.VarChar(150)
   departmentCode String   @unique @map("department_code") @db.VarChar(30)
   description    String?  @db.Text
+  sortOrder      Int      @default(0) @map("sort_order")
   isActive       Boolean  @default(true) @map("is_active")
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -201,10 +234,13 @@ model Department {
 
 model ProjectType {
   projectTypeId Int      @id @default(autoincrement()) @map("project_type_id")
-  typeName      String   @unique @map("type_name") @db.VarChar(100)
+  typeCode      String   @unique @map("type_code") @db.VarChar(30)
+  typeName      String   @map("type_name") @db.VarChar(150)
   description   String?  @db.Text
+  sortOrder     Int      @default(0) @map("sort_order")
   isActive      Boolean  @default(true) @map("is_active")
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   projects Project[]
 
@@ -212,20 +248,25 @@ model ProjectType {
 }
 
 model User {
-  userId       String   @id @default(uuid()) @map("user_id") @db.Uuid
-  departmentId Int      @map("department_id")
-  fullName     String   @map("full_name") @db.VarChar(200)
-  email        String   @unique @db.VarChar(255)
-  passwordHash String   @map("password_hash") @db.VarChar(255)
-  phone        String?  @db.VarChar(30)
-  role         UserRole @default(INNOVATOR)
-  position     String?  @db.VarChar(150)
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  userId       String    @id @default(uuid()) @map("user_id") @db.Uuid
+  departmentId Int       @map("department_id")
+  employeeId   String    @unique @map("employee_id") @db.VarChar(10)
+  username     String    @unique @db.VarChar(100)
+  fullName     String    @map("full_name") @db.VarChar(200)
+  email        String    @unique @db.VarChar(255)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  phone        String?   @db.VarChar(30)
+  role         UserRole  @default(USER)
+  position     String?   @db.VarChar(150)
+  specialty    String?   @db.VarChar(150)
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   department                Department         @relation(fields: [departmentId], references: [departmentId])
   ownedProjects             Project[]          @relation("ProjectOwner")
+  submittedContestCycles    ProjectCycle[]     @relation("ContestSubmittedBy")
   projectMemberships        ProjectMember[]
   cycleWorkingTeams         CycleWorkingTeam[] @relation("WorkingTeamUser")
   assignedWorkingTeams      CycleWorkingTeam[] @relation("WorkingTeamAssignedBy")
@@ -233,31 +274,82 @@ model User {
   reviews                   Review[]
   reviewComments            ReviewComment[]
   uploadedReviewAttachments ReviewAttachment[]
+  requestedAiJobs           AiProcessingJob[]
   statusChanges             StatusHistory[]
   notifications             Notification[]
   auditLogs                 AuditLog[]
+  updatedHeroBanners        HeroBanner[]
+  updatedSystemSettings     SystemSetting[]
 
   @@map("users")
+}
+
+model ProgramLevelConfig {
+  levelId             Int      @id @default(autoincrement()) @map("level_id")
+  levelCode           String   @unique @map("level_code") @db.VarChar(40)
+  levelLabel          String   @map("level_label") @db.VarChar(150)
+  passesTwoThirdsRule Boolean  @default(false) @map("passes_two_thirds_rule")
+  sortOrder           Int      @default(0) @map("sort_order")
+  isActive            Boolean  @default(true) @map("is_active")
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  cycles       ProjectCycle[]
+  reviewRounds ReviewRound[]
+  reviews      Review[]
+
+  @@map("program_level_configs")
+}
+
+model HeroBanner {
+  bannerId   String   @id @default(uuid()) @map("banner_id") @db.Uuid
+  title      String   @db.VarChar(255)
+  altText    String?  @map("alt_text") @db.VarChar(255)
+  imageUrl   String   @map("image_url") @db.Text
+  storageKey String?  @map("storage_key") @db.VarChar(500)
+  sortOrder  Int      @default(0) @map("sort_order")
+  isActive   Boolean  @default(true) @map("is_active")
+  updatedBy  String   @map("updated_by") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  updatedByUser User @relation(fields: [updatedBy], references: [userId])
+
+  @@map("hero_banners")
+}
+
+model SystemSetting {
+  settingKey   String   @id @map("setting_key") @db.VarChar(100)
+  settingValue Json     @map("setting_value") @db.JsonB
+  description  String?  @db.VarChar(255)
+  updatedBy    String   @map("updated_by") @db.Uuid
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  updatedByUser User @relation(fields: [updatedBy], references: [userId])
+
+  @@map("system_settings")
 }
 
 // ==================== 2. PROJECT MANAGEMENT ====================
 
 model Project {
-  projectId     String            @id @default(uuid()) @map("project_id") @db.Uuid
-  projectTypeId Int               @map("project_type_id")
-  departmentId  Int               @map("department_id")
-  ownerId       String            @map("owner_id") @db.Uuid
-  projectCode   String            @unique @map("project_code") @db.VarChar(50)
-  projectName   String            @map("project_name") @db.VarChar(255)
-  description   String?           @db.Text
-  sourceType    ProjectSourceType @default(NEW) @map("source_type")
-  isActive      Boolean           @default(true) @map("is_active")
-  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  projectId        String            @id @default(uuid()) @map("project_id") @db.Uuid
+  projectTypeId    Int               @map("project_type_id")
+  ownerId          String            @map("owner_id") @db.Uuid
+  departmentId     Int               @map("department_id")
+  projectCode      String            @unique @map("project_code") @db.VarChar(50)
+  projectName      String            @map("project_name") @db.VarChar(255)
+  description      String?           @db.Text
+  sourceType       ProjectSourceType @default(NEW) @map("source_type")
+  objectives       String?           @db.Text
+  expectedOutcomes String?           @map("expected_outcomes") @db.Text
+  contactPhone     String?           @map("contact_phone") @db.VarChar(50)
+  isActive         Boolean           @default(true) @map("is_active")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   projectType ProjectType     @relation(fields: [projectTypeId], references: [projectTypeId])
-  department  Department      @relation(fields: [departmentId], references: [departmentId])
   owner       User            @relation("ProjectOwner", fields: [ownerId], references: [userId])
+  department  Department      @relation(fields: [departmentId], references: [departmentId])
   cycles      ProjectCycle[]
   members     ProjectMember[]
 
@@ -265,29 +357,44 @@ model Project {
 }
 
 model ProjectCycle {
-  cycleId           String             @id @default(uuid()) @map("cycle_id") @db.Uuid
-  projectId         String             @map("project_id") @db.Uuid
-  cycleNumber       Int                @default(1) @map("cycle_number")
-  currentStage      ProjectStage       @default(PLAN) @map("current_stage")
-  cycleStatus       CycleStatus        @default(DRAFT) @map("cycle_status")
-  planSummary       String?            @map("plan_summary") @db.Text
-  aiStatus          AiProcessingStatus @default(PENDING) @map("ai_status")
-  finalProgramLevel ProgramLevelType?  @map("final_program_level")
-  contestEligible   Boolean            @default(false) @map("contest_eligible")
-  contestDecision   ContestDecision    @default(PENDING) @map("contest_decision")
-  startedAt         DateTime?          @map("started_at") @db.Timestamptz(6)
-  closedAt          DateTime?          @map("closed_at") @db.Timestamptz(6)
-  archivedAt        DateTime?          @map("archived_at") @db.Timestamptz(6)
-  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  cycleId               String          @id @default(uuid()) @map("cycle_id") @db.Uuid
+  projectId             String          @map("project_id") @db.Uuid
+  cycleNumber           Int             @default(1) @map("cycle_number")
+  currentStage          ProjectStage    @default(PLAN) @map("current_stage")
+  cycleStatus           CycleStatus     @default(DRAFT) @map("cycle_status")
+  fiscalYear            Int             @map("fiscal_year")
+  planSummary           String?         @map("plan_summary") @db.Text
+  abstractText          String?         @map("abstract_text") @db.Text
+  aiConfirmedAt         DateTime?       @map("ai_confirmed_at") @db.Timestamptz(6)
+  finalProgramLevel     String?         @map("final_program_level") @db.VarChar(40)
+  contestEligible       Boolean         @default(false) @map("contest_eligible")
+  contestDecision       ContestDecision @default(PENDING) @map("contest_decision")
+  approvedReviewRoundId String?         @map("approved_review_round_id") @db.Uuid
+  isSubstantiveChange   Boolean         @default(false) @map("is_substantive_change")
+  finalChangeNote       String?         @map("final_change_note") @db.Text
+  abstractSource        AbstractSource  @default(ORIGINAL) @map("abstract_source")
+  finalAbstractText     String?         @map("final_abstract_text") @db.Text
+  finalVersionId        String?         @map("final_version_id") @db.Uuid
+  contestSubmittedAt    DateTime?       @map("contest_submitted_at") @db.Timestamptz(6)
+  contestSubmittedBy    String?         @map("contest_submitted_by") @db.Uuid
+  contestNote           String?         @map("contest_note") @db.Text
+  startedAt             DateTime?       @map("started_at") @db.Timestamptz(6)
+  closedAt              DateTime?       @map("closed_at") @db.Timestamptz(6)
+  archivedAt            DateTime?       @map("archived_at") @db.Timestamptz(6)
+  createdAt             DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  project         Project            @relation(fields: [projectId], references: [projectId], onDelete: Cascade)
-  workingTeams    CycleWorkingTeam[]
-  files           ProjectFile[]
-  reviewRounds    ReviewRound[]
-  aiJobs          AiProcessingJob[]
-  statusHistories StatusHistory[]
-  notifications   Notification[]
+  project                 Project             @relation(fields: [projectId], references: [projectId], onDelete: Cascade)
+  finalProgramLevelConfig ProgramLevelConfig? @relation(fields: [finalProgramLevel], references: [levelCode], onDelete: SetNull)
+  approvedReviewRound     ReviewRound?        @relation("ApprovedReviewRound", fields: [approvedReviewRoundId], references: [reviewRoundId], onDelete: SetNull)
+  finalVersion            FileVersion?        @relation("FinalDeliverableVersion", fields: [finalVersionId], references: [versionId], onDelete: SetNull)
+  contestSubmittedByUser  User?               @relation("ContestSubmittedBy", fields: [contestSubmittedBy], references: [userId], onDelete: SetNull)
+  workingTeams            CycleWorkingTeam[]
+  files                   ProjectFile[]
+  reviewRounds            ReviewRound[]       @relation("CycleReviewRounds")
+  aiJobs                  AiProcessingJob[]
+  statusHistories         StatusHistory[]
+  notifications           Notification[]
 
   @@unique([projectId, cycleNumber])
   @@map("project_cycles")
@@ -297,10 +404,12 @@ model ProjectMember {
   projectMemberId  String   @id @default(uuid()) @map("project_member_id") @db.Uuid
   projectId        String   @map("project_id") @db.Uuid
   userId           String?  @map("user_id") @db.Uuid
+  memberEmployeeId String?  @map("member_employee_id") @db.VarChar(10)
   memberName       String   @map("member_name") @db.VarChar(200)
   memberPosition   String?  @map("member_position") @db.VarChar(150)
   memberDepartment String?  @map("member_department") @db.VarChar(150)
   isLeader         Boolean  @default(false) @map("is_leader")
+  sortOrder        Int      @default(0) @map("sort_order")
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   project Project @relation(fields: [projectId], references: [projectId], onDelete: Cascade)
@@ -343,103 +452,140 @@ model ProjectFile {
 }
 
 model FileVersion {
-  versionId        String          @id @default(uuid()) @map("version_id") @db.Uuid
-  fileId           String          @map("file_id") @db.Uuid
-  versionNumber    Int             @default(1) @map("version_number")
-  fileName         String          @map("file_name") @db.VarChar(255)
-  storedFileName   String          @map("stored_file_name") @db.VarChar(255)
-  storageProvider  StorageProvider @default(LOCAL) @map("storage_provider")
-  storageContainer String?         @map("storage_container") @db.VarChar(255)
-  storageKey       String          @map("storage_key") @db.Text
-  storageUrl       String?         @map("storage_url") @db.Text
-  fileType         FileType        @map("file_type")
-  mimeType         String          @map("mime_type") @db.VarChar(150)
-  fileSize         BigInt          @map("file_size")
-  checksumSha256   String?         @map("checksum_sha256") @db.VarChar(64)
-  uploadedBy       String          @map("uploaded_by") @db.Uuid
-  uploadNote       String?         @map("upload_note") @db.Text
-  isLatest         Boolean         @default(true) @map("is_latest")
-  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  versionId          String          @id @default(uuid()) @map("version_id") @db.Uuid
+  fileId             String          @map("file_id") @db.Uuid
+  versionNumber      String          @map("version_number") @db.VarChar(30)
+  fileIndex          Int             @default(1) @map("file_index")
+  versionLabel       String          @map("version_label") @db.VarChar(50)
+  fileName           String          @map("file_name") @db.VarChar(255)
+  storedFileName     String          @map("stored_file_name") @db.VarChar(255)
+  storageProvider    StorageProvider @default(LOCAL) @map("storage_provider")
+  storageContainer   String?         @map("storage_container") @db.VarChar(255)
+  storageKey         String          @map("storage_key") @db.Text
+  storageUrl         String?         @map("storage_url") @db.Text
+  fileType           FileType        @map("file_type")
+  mimeType           String          @map("mime_type") @db.VarChar(150)
+  fileSize           BigInt          @map("file_size")
+  checksumSha256     String?         @map("checksum_sha256") @db.VarChar(64)
+  uploadedBy         String          @map("uploaded_by") @db.Uuid
+  uploadNote         String?         @map("upload_note") @db.Text
+  isLatest           Boolean         @default(true) @map("is_latest")
+  isFinalDeliverable Boolean         @default(false) @map("is_final_deliverable")
+  uploadedAt         DateTime        @default(now()) @map("uploaded_at") @db.Timestamptz(6)
 
-  projectFile  ProjectFile   @relation(fields: [fileId], references: [fileId], onDelete: Cascade)
-  uploader     User          @relation(fields: [uploadedBy], references: [userId])
-  reviewRounds ReviewRound[]
-  aiJobFiles   AiJobFile[]
+  projectFile      ProjectFile       @relation(fields: [fileId], references: [fileId], onDelete: Cascade)
+  uploader         User              @relation(fields: [uploadedBy], references: [userId])
+  finalForCycles   ProjectCycle[]    @relation("FinalDeliverableVersion")
+  reviewRoundFiles ReviewRoundFile[]
+  reviewComments   ReviewComment[]
+  aiJobFiles       AiJobFile[]
 
-  @@unique([fileId, versionNumber])
+  @@unique([fileId, versionNumber, fileIndex])
   @@map("file_versions")
 }
 
 // ==================== 4. REVIEW & EVALUATION ====================
 
 model EvaluationCriterion {
-  criterionId   Int      @id @default(autoincrement()) @map("criterion_id")
-  criterionCode String   @unique @map("criterion_code") @db.VarChar(50)
-  criterionName String   @map("criterion_name") @db.VarChar(150)
-  description   String?  @db.Text
-  maxScore      Decimal  @map("max_score") @db.Decimal(6, 2)
-  sortOrder     Int      @default(0) @map("sort_order")
-  isActive      Boolean  @default(true) @map("is_active")
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  criterionId       Int       @id @default(autoincrement()) @map("criterion_id")
+  parentCriterionId Int?      @map("parent_criterion_id")
+  criterionCode     String    @unique @map("criterion_code") @db.VarChar(50)
+  criterionName     String    @map("criterion_name") @db.VarChar(150)
+  description       String?   @db.Text
+  maxScore          Decimal   @map("max_score") @db.Decimal(6, 2)
+  scoreType         ScoreType @default(NUMERIC) @map("score_type")
+  ratingOptions     Json?     @map("rating_options") @db.JsonB
+  sortOrder         Int       @default(0) @map("sort_order")
+  isActive          Boolean   @default(true) @map("is_active")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  reviewScores ReviewScore[]
+  parentCriterion EvaluationCriterion?  @relation("CriterionHierarchy", fields: [parentCriterionId], references: [criterionId], onDelete: SetNull)
+  subCriteria     EvaluationCriterion[] @relation("CriterionHierarchy")
+  reviewScores    ReviewScore[]
 
   @@map("evaluation_criteria")
 }
 
 model ReviewRound {
-  reviewRoundId          String            @id @default(uuid()) @map("review_round_id") @db.Uuid
-  cycleId                String            @map("cycle_id") @db.Uuid
-  versionId              String?           @map("version_id") @db.Uuid
-  reviewStage            ReviewStage       @map("review_stage")
-  roundNumber            Int               @default(1) @map("round_number")
-  reviewerCount          Int               @default(0) @map("reviewer_count")
-  requiredQualifiedCount Int               @default(1) @map("required_qualified_count")
-  qualifiedCount         Int               @default(0) @map("qualified_count")
-  finalProgramLevel      ProgramLevelType? @map("final_program_level")
-  contestEligible        Boolean           @default(false) @map("contest_eligible")
-  status                 ReviewRoundStatus @default(PENDING)
-  startedAt              DateTime?         @map("started_at") @db.Timestamptz(6)
-  completedAt            DateTime?         @map("completed_at") @db.Timestamptz(6)
-  createdAt              DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  reviewRoundId     String            @id @default(uuid()) @map("review_round_id") @db.Uuid
+  cycleId           String            @map("cycle_id") @db.Uuid
+  versionLabel      String            @map("version_label") @db.VarChar(50)
+  reviewStage       ReviewStage       @map("review_stage")
+  roundNumber       Int               @default(1) @map("round_number")
+  reviewerCount     Int               @default(0) @map("reviewer_count")
+  requiredCount     Int               @default(1) @map("required_count")
+  reviewedCount     Int               @default(0) @map("reviewed_count")
+  qualifiedCount    Int               @default(0) @map("qualified_count")
+  averageTotalScore Decimal?          @map("average_total_score") @db.Decimal(6, 2)
+  maxTotalScore     Decimal?          @map("max_total_score") @db.Decimal(6, 2)
+  finalProgramLevel String?           @map("final_program_level") @db.VarChar(40)
+  contestEligible   Boolean           @default(false) @map("contest_eligible")
+  status            ReviewRoundStatus @default(PENDING)
+  startedAt         DateTime?         @map("started_at") @db.Timestamptz(6)
+  completedAt       DateTime?         @map("completed_at") @db.Timestamptz(6)
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  cycle       ProjectCycle @relation(fields: [cycleId], references: [cycleId], onDelete: Cascade)
-  fileVersion FileVersion? @relation(fields: [versionId], references: [versionId], onDelete: SetNull)
-  reviews     Review[]
+  cycle                   ProjectCycle        @relation("CycleReviewRounds", fields: [cycleId], references: [cycleId], onDelete: Cascade)
+  approvedForCycles       ProjectCycle[]      @relation("ApprovedReviewRound")
+  finalProgramLevelConfig ProgramLevelConfig? @relation(fields: [finalProgramLevel], references: [levelCode], onDelete: SetNull)
+  files                   ReviewRoundFile[]
+  reviews                 Review[]
 
   @@unique([cycleId, reviewStage, roundNumber])
   @@map("review_rounds")
 }
 
-model Review {
-  reviewId       String            @id @default(uuid()) @map("review_id") @db.Uuid
-  reviewRoundId  String            @map("review_round_id") @db.Uuid
-  reviewerId     String            @map("reviewer_id") @db.Uuid
-  decision       ReviewDecision?
-  assignedLevel  ProgramLevelType? @map("assigned_level")
-  totalScore     Decimal?          @map("total_score") @db.Decimal(6, 2)
-  overallComment String?           @map("overall_comment") @db.Text
-  reviewedAt     DateTime?         @map("reviewed_at") @db.Timestamptz(6)
-  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+model ReviewRoundFile {
+  reviewRoundFileId String   @id @default(uuid()) @map("review_round_file_id") @db.Uuid
+  reviewRoundId     String   @map("review_round_id") @db.Uuid
+  versionId         String   @map("version_id") @db.Uuid
+  sortOrder         Int      @default(0) @map("sort_order")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  reviewRound ReviewRound        @relation(fields: [reviewRoundId], references: [reviewRoundId], onDelete: Cascade)
-  reviewer    User               @relation(fields: [reviewerId], references: [userId])
-  scores      ReviewScore[]
-  comments    ReviewComment[]
-  attachments ReviewAttachment[]
+  reviewRound ReviewRound @relation(fields: [reviewRoundId], references: [reviewRoundId], onDelete: Cascade)
+  fileVersion FileVersion @relation(fields: [versionId], references: [versionId], onDelete: Cascade)
+
+  @@unique([reviewRoundId, versionId])
+  @@map("review_round_files")
+}
+
+model Review {
+  reviewId       String          @id @default(uuid()) @map("review_id") @db.Uuid
+  reviewRoundId  String          @map("review_round_id") @db.Uuid
+  reviewerId     String          @map("reviewer_id") @db.Uuid
+  reviewerRole   ReviewerRole    @map("reviewer_role")
+  reviewStatus   ReviewStatus    @default(PENDING) @map("review_status")
+  decision       ReviewDecision?
+  assessedLevel  String?         @map("assessed_level") @db.VarChar(40)
+  totalScore     Decimal?        @map("total_score") @db.Decimal(6, 2)
+  maxTotalScore  Decimal?        @map("max_total_score") @db.Decimal(6, 2)
+  overallComment String?         @map("overall_comment") @db.Text
+  startedAt      DateTime?       @map("started_at") @db.Timestamptz(6)
+  reviewedAt     DateTime?       @map("reviewed_at") @db.Timestamptz(6)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  reviewRound         ReviewRound         @relation(fields: [reviewRoundId], references: [reviewRoundId], onDelete: Cascade)
+  reviewer            User                @relation(fields: [reviewerId], references: [userId])
+  assessedLevelConfig ProgramLevelConfig? @relation(fields: [assessedLevel], references: [levelCode], onDelete: SetNull)
+  scores              ReviewScore[]
+  comments            ReviewComment[]
+  attachments         ReviewAttachment[]
 
   @@unique([reviewRoundId, reviewerId])
   @@map("reviews")
 }
 
 model ReviewScore {
-  scoreId     String   @id @default(uuid()) @map("score_id") @db.Uuid
-  reviewId    String   @map("review_id") @db.Uuid
-  criterionId Int      @map("criterion_id")
-  score       Decimal  @db.Decimal(6, 2)
-  comment     String?  @db.Text
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  scoreId                String   @id @default(uuid()) @map("score_id") @db.Uuid
+  reviewId               String   @map("review_id") @db.Uuid
+  criterionId            Int      @map("criterion_id")
+  score                  Decimal? @db.Decimal(6, 2)
+  ratingLabel            String?  @map("rating_label") @db.VarChar(100)
+  criterionTitleSnapshot String   @map("criterion_title_snapshot") @db.VarChar(255)
+  maxScoreSnapshot       Decimal  @map("max_score_snapshot") @db.Decimal(6, 2)
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   review    Review              @relation(fields: [reviewId], references: [reviewId], onDelete: Cascade)
   criterion EvaluationCriterion @relation(fields: [criterionId], references: [criterionId])
@@ -449,16 +595,20 @@ model ReviewScore {
 }
 
 model ReviewComment {
-  commentId   String      @id @default(uuid()) @map("comment_id") @db.Uuid
-  reviewId    String      @map("review_id") @db.Uuid
-  userId      String      @map("user_id") @db.Uuid
-  commentType CommentType @default(GENERAL) @map("comment_type")
-  commentText String      @map("comment_text") @db.Text
-  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  commentId    String            @id @default(uuid()) @map("comment_id") @db.Uuid
+  reviewId     String            @map("review_id") @db.Uuid
+  userId       String            @map("user_id") @db.Uuid
+  versionId    String?           @map("version_id") @db.Uuid
+  targetType   CommentTargetType @default(GENERAL) @map("target_type")
+  targetNumber String?           @map("target_number") @db.VarChar(50)
+  commentText  String            @map("comment_text") @db.Text
+  sortOrder    Int               @default(0) @map("sort_order")
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  review Review @relation(fields: [reviewId], references: [reviewId], onDelete: Cascade)
-  user   User   @relation(fields: [userId], references: [userId])
+  review      Review       @relation(fields: [reviewId], references: [reviewId], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [userId])
+  fileVersion FileVersion? @relation(fields: [versionId], references: [versionId], onDelete: SetNull)
 
   @@map("review_comments")
 }
@@ -478,7 +628,7 @@ model ReviewAttachment {
   fileSize         BigInt          @map("file_size")
   checksumSha256   String?         @map("checksum_sha256") @db.VarChar(64)
   description      String?         @db.Text
-  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  uploadedAt       DateTime        @default(now()) @map("uploaded_at") @db.Timestamptz(6)
 
   review   Review @relation(fields: [reviewId], references: [reviewId], onDelete: Cascade)
   uploader User   @relation(fields: [uploadedBy], references: [userId])
@@ -489,34 +639,49 @@ model ReviewAttachment {
 // ==================== 5. AI PROCESSING ====================
 
 model AiProcessingJob {
-  aiJobId       String             @id @default(uuid()) @map("ai_job_id") @db.Uuid
-  cycleId       String             @map("cycle_id") @db.Uuid
-  jobType       AiJobType          @map("job_type")
-  status        AiProcessingStatus @default(PENDING)
-  resultSummary String?            @map("result_summary") @db.Text
-  extractedData Json?              @map("extracted_data") @db.JsonB
-  errorMessage  String?            @map("error_message") @db.Text
-  startedAt     DateTime?          @map("started_at") @db.Timestamptz(6)
-  completedAt   DateTime?          @map("completed_at") @db.Timestamptz(6)
-  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  aiJobId          String             @id @default(uuid()) @map("ai_job_id") @db.Uuid
+  cycleId          String?            @map("cycle_id") @db.Uuid
+  requestedBy      String             @map("requested_by") @db.Uuid
+  jobType          AiJobType          @map("job_type")
+  status           AiProcessingStatus @default(PENDING)
+  resultSummary    String?            @map("result_summary") @db.Text
+  extractedData    Json?              @map("extracted_data") @db.JsonB
+  errorMessage     String?            @map("error_message") @db.Text
+  modelName        String?            @map("model_name") @db.VarChar(100)
+  extractionSource AiExtractionSource @map("extraction_source")
+  missingFields    Json?              @map("missing_fields") @db.JsonB
+  parseMs          Int?               @map("parse_ms")
+  ruleMs           Int?               @map("rule_ms")
+  aiMs             Int?               @map("ai_ms")
+  totalMs          Int?               @map("total_ms")
+  pipelineVersion  String?            @map("pipeline_version") @db.VarChar(50)
+  startedAt        DateTime?          @map("started_at") @db.Timestamptz(6)
+  completedAt      DateTime?          @map("completed_at") @db.Timestamptz(6)
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  cycle    ProjectCycle @relation(fields: [cycleId], references: [cycleId], onDelete: Cascade)
-  jobFiles AiJobFile[]
+  cycle           ProjectCycle? @relation(fields: [cycleId], references: [cycleId], onDelete: Cascade)
+  requestedByUser User          @relation(fields: [requestedBy], references: [userId])
+  jobFiles        AiJobFile[]
 
   @@map("ai_processing_jobs")
 }
 
 model AiJobFile {
-  aiJobFileId String        @id @default(uuid()) @map("ai_job_file_id") @db.Uuid
-  aiJobId     String        @map("ai_job_id") @db.Uuid
-  versionId   String        @map("version_id") @db.Uuid
-  fileRole    AiJobFileRole @default(PRIMARY) @map("file_role")
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  aiJobFileId        String          @id @default(uuid()) @map("ai_job_file_id") @db.Uuid
+  aiJobId            String          @map("ai_job_id") @db.Uuid
+  versionId          String?         @map("version_id") @db.Uuid
+  originalFileName   String          @map("original_file_name") @db.VarChar(255)
+  fileChecksumSha256 String?         @map("file_checksum_sha256") @db.VarChar(64)
+  storageProvider    StorageProvider @default(LOCAL) @map("storage_provider")
+  storageKey         String          @map("storage_key") @db.Text
+  fileType           FileType        @map("file_type")
+  fileSize           BigInt          @map("file_size")
+  fileRole           String          @map("file_role") @db.VarChar(50)
+  createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
 
   aiJob       AiProcessingJob @relation(fields: [aiJobId], references: [aiJobId], onDelete: Cascade)
-  fileVersion FileVersion     @relation(fields: [versionId], references: [versionId], onDelete: Cascade)
+  fileVersion FileVersion?    @relation(fields: [versionId], references: [versionId], onDelete: SetNull)
 
-  @@unique([aiJobId, versionId])
   @@map("ai_job_files")
 }
 
@@ -525,49 +690,73 @@ model AiJobFile {
 model StatusHistory {
   statusHistoryId String        @id @default(uuid()) @map("status_history_id") @db.Uuid
   cycleId         String        @map("cycle_id") @db.Uuid
-  changedBy       String        @map("changed_by") @db.Uuid
+  changedBy       String?       @map("changed_by") @db.Uuid
+  actorRole       ActorRole     @map("actor_role")
   oldStage        ProjectStage? @map("old_stage")
   newStage        ProjectStage  @map("new_stage")
   oldStatus       CycleStatus?  @map("old_status")
   newStatus       CycleStatus   @map("new_status")
+  actionLabel     String        @map("action_label") @db.VarChar(255)
   changeReason    String?       @map("change_reason") @db.Text
   createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
 
   cycle         ProjectCycle @relation(fields: [cycleId], references: [cycleId], onDelete: Cascade)
-  changedByUser User         @relation(fields: [changedBy], references: [userId])
+  changedByUser User?        @relation(fields: [changedBy], references: [userId], onDelete: SetNull)
 
   @@map("status_histories")
 }
 
 model Notification {
-  notificationId String              @id @default(uuid()) @map("notification_id") @db.Uuid
-  userId         String              @map("user_id") @db.Uuid
-  cycleId        String?             @map("cycle_id") @db.Uuid
-  channel        NotificationChannel @default(IN_APP)
-  status         NotificationStatus  @default(PENDING)
-  subject        String              @db.VarChar(255)
-  message        String              @db.Text
-  recipientEmail String?             @map("recipient_email") @db.VarChar(255)
-  sentAt         DateTime?           @map("sent_at") @db.Timestamptz(6)
-  errorMessage   String?             @map("error_message") @db.Text
-  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  notificationId String   @id @default(uuid()) @map("notification_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  cycleId        String?  @map("cycle_id") @db.Uuid
+  eventKey       String   @map("event_key") @db.VarChar(180)
+  eventType      String   @map("event_type") @db.VarChar(60)
+  recipientRole  UserRole @map("recipient_role")
+  subject        String   @db.VarChar(255)
+  message        String   @db.Text
+  isRead         Boolean  @default(false) @map("is_read")
+  readAt         DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  user  User          @relation(fields: [userId], references: [userId], onDelete: Cascade)
-  cycle ProjectCycle? @relation(fields: [cycleId], references: [cycleId], onDelete: SetNull)
+  user       User                   @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  cycle      ProjectCycle?          @relation(fields: [cycleId], references: [cycleId], onDelete: SetNull)
+  deliveries NotificationDelivery[]
 
+  @@unique([userId, eventKey])
   @@map("notifications")
 }
 
+model NotificationDelivery {
+  deliveryId     String              @id @default(uuid()) @map("delivery_id") @db.Uuid
+  notificationId String              @map("notification_id") @db.Uuid
+  channel        NotificationChannel @default(EMAIL)
+  recipientEmail String              @map("recipient_email") @db.VarChar(255)
+  status         DeliveryStatus      @default(PENDING)
+  sentAt         DateTime?           @map("sent_at") @db.Timestamptz(6)
+  attemptCount   Int                 @default(0) @map("attempt_count")
+  errorMessage   String?             @map("error_message") @db.Text
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  notification Notification @relation(fields: [notificationId], references: [notificationId], onDelete: Cascade)
+
+  @@map("notification_deliveries")
+}
+
 model AuditLog {
-  auditLogId  String      @id @default(uuid()) @map("audit_log_id") @db.Uuid
-  userId      String?     @map("user_id") @db.Uuid
-  action      AuditAction
-  entityType  String      @map("entity_type") @db.VarChar(100)
-  entityId    String      @map("entity_id") @db.VarChar(100)
-  description String?     @db.Text
-  ipAddress   String?     @map("ip_address") @db.VarChar(50)
-  userAgent   String?     @map("user_agent") @db.Text
-  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  auditLogId        String        @id @default(uuid()) @map("audit_log_id") @db.Uuid
+  userId            String?       @map("user_id") @db.Uuid
+  action            AuditAction
+  category          AuditCategory
+  subType           String?       @map("sub_type") @db.VarChar(40)
+  entityType        String        @map("entity_type") @db.VarChar(100)
+  entityId          String        @map("entity_id") @db.VarChar(100)
+  actorNameSnapshot String        @map("actor_name_snapshot") @db.VarChar(150)
+  actorRole         ActorRole     @map("actor_role")
+  description       String?       @db.Text
+  ipAddress         String?       @map("ip_address") @db.VarChar(50)
+  userAgent         String?       @map("user_agent") @db.Text
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
 
   user User? @relation(fields: [userId], references: [userId], onDelete: SetNull)
 
