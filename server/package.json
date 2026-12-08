@@ -2,11 +2,13 @@
   "name": "server",
   "version": "1.0.0",
   "description": "BPK Innovation Conceptual Backend",
-  "main": "src/server.js",
+  "main": "dist/server.js",
   "type": "module",
   "scripts": {
-    "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
     "seed": "node prisma/seed.js"
   },
   "dependencies": {
@@ -20,7 +22,14 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^3.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^25.5.0",
     "nodemon": "^3.1.14",
-    "prisma": "^7.10.1"
+    "prisma": "^7.10.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
   }
 }
