@@ -1,31 +1,47 @@
+import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import prisma from "../config/prisma.js";
+import type { UserRole } from "../generated/prisma/index.js";
 
 const JWT_SECRET = process.env.JWT_SECRET || "bpk-innovation-dev-secret-key-2026";
 
-export async function authenticate(req, res, next) {
+interface JwtPayload {
+  userId: string;
+  email: string;
+  role: UserRole;
+}
+
+export async function authenticate(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
   try {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({
+      res.status(401).json({
         success: false,
         message: "Authentication required (missing Bearer token)",
       });
+      return;
     }
 
     const token = authHeader.slice(7).trim();
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
 
     const user = await prisma.user.findUnique({
       where: { userId: decoded.userId },
       select: {
         userId: true,
         departmentId: true,
+        employeeId: true,
+        username: true,
         fullName: true,
         email: true,
         phone: true,
         role: true,
         position: true,
+        specialty: true,
         isActive: true,
         department: {
           select: {
@@ -38,32 +54,38 @@ export async function authenticate(req, res, next) {
     });
 
     if (!user || !user.isActive) {
-      return res.status(401).json({
+      res.status(401).json({
         success: false,
         message: "Invalid or inactive user account",
       });
+      return;
     }
 
     req.user = user;
     next();
   } catch (error) {
-    if (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError") {
-      return res.status(401).json({
+    if (
+      error instanceof Error &&
+      (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError")
+    ) {
+      res.status(401).json({
         success: false,
         message: "Invalid or expired token",
       });
+      return;
     }
     next(error);
   }
 }
 
-export function authorize(...allowedRoles) {
-  return (req, res, next) => {
+export function authorize(...allowedRoles: UserRole[]) {
+  return (req: Request, res: Response, next: NextFunction): void => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({
+      res.status(403).json({
         success: false,
         message: "Forbidden: insufficient role permissions",
       });
+      return;
     }
     next();
   };
