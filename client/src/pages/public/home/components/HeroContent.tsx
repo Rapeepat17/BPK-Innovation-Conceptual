@@ -1,0 +1,55 @@
+import { Link } from "react-router-dom";
+
+interface HeroContentProps {
+  authTarget: string;
+}
+
+export default function HeroContent({ authTarget }: HeroContentProps) {
+  return (
+    <div className="lg:col-span-6">
+      <p className="text-xs font-medium tracking-wide text-slate-300 sm:text-sm">
+        โรงพยาบาลกรุงเทพภูเก็ต{" "}
+        <span className="mx-1.5 text-slate-500">/</span>{" "}
+        <span className="font-semibold text-sky-400">ศูนย์พัฒนาคุณภาพ</span>
+      </p>
+
+      <h1 className="mt-4 text-3xl font-bold leading-snug tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.2]">
+        ระบบบริหารจัดการการ
+        <br />
+        ส่งผลงานพัฒนาคุณภาพ
+      </h1>
+
+      <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+        รองรับกระบวนการส่งผลงานคุณภาพโรงพยาบาล ตามวงจร PDCA 4 ขั้นตอนอย่างเป็นระบบ
+        ตั้งแต่การส่งบทคัดย่อ การให้คำแนะนำแบบ Coaching ไปจนถึงการปิดโครงการสมบูรณ์
+      </p>
+
+      <div className="mt-8 flex flex-wrap items-center gap-3.5">
+        <Link
+          to={authTarget}
+          className="inline-flex items-center justify-center rounded-xl bg-white px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100"
+        >
+          เข้าใช้งานระบบ
+        </Link>
+        <Link
+          to="/tracking"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+        >
+          <svg
+            className="h-4 w-4 text-slate-300"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <span>เช็คสถานะผลงาน</span>
+        </Link>
+      </div>
+    </div>
+  );
+}

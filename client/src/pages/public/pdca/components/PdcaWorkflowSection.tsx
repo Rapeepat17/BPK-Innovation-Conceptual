@@ -1,0 +1,44 @@
+import { useState } from "react";
+import { PDCA_STEPS } from "./pdcaData";
+import PdcaHeader from "./PdcaHeader";
+import PdcaStepDetail from "./PdcaStepDetail";
+import PdcaStepList from "./PdcaStepList";
+
+export default function PdcaWorkflowSection() {
+  const [activeStepIndex, setActiveStepIndex] = useState(0);
+
+  const handlePrevStep = () => {
+    setActiveStepIndex((prev) =>
+      prev === 0 ? PDCA_STEPS.length - 1 : prev - 1
+    );
+  };
+
+  const handleNextStep = () => {
+    setActiveStepIndex((prev) =>
+      prev === PDCA_STEPS.length - 1 ? 0 : prev + 1
+    );
+  };
+
+  return (
+    <section id="pdca" className="scroll-mt-20 bg-white py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-6">
+        <PdcaHeader />
+
+        <div className="mt-10 grid items-start gap-6 lg:grid-cols-12">
+          <PdcaStepList
+            steps={PDCA_STEPS}
+            activeStepIndex={activeStepIndex}
+            onSelectStep={setActiveStepIndex}
+          />
+          <PdcaStepDetail
+            steps={PDCA_STEPS}
+            activeStepIndex={activeStepIndex}
+            onSelectStep={setActiveStepIndex}
+            onPrev={handlePrevStep}
+            onNext={handleNextStep}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
