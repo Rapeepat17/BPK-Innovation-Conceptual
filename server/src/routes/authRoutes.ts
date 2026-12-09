@@ -16,9 +16,9 @@ const USER_DEPARTMENT_SELECT = {
   departmentName: true,
 } as const;
 
-function signToken(user: Pick<User, "userId" | "email" | "role">): string {
+function signToken(user: Pick<User, "userId" | "employeeId" | "role">): string {
   return jwt.sign(
-    { userId: user.userId, email: user.email, role: user.role },
+    { userId: user.userId, employeeId: user.employeeId, role: user.role },
     JWT_SECRET,
     { expiresIn: JWT_EXPIRES_IN }
   );
@@ -31,10 +31,10 @@ function sanitizeUser<T extends { passwordHash?: string }>(user: T): Omit<T, "pa
 
 interface RegisterBody {
   employeeId?: string;
-  username?: string;
   fullName?: string;
   email?: string;
   password?: string;
+  passwordHint?: string;
   departmentId?: number | string;
   phone?: string;
   position?: string;
@@ -42,9 +42,8 @@ interface RegisterBody {
 }
 
 interface LoginBody {
+  employeeId?: string;
   identifier?: string;
-  email?: string;
-  username?: string;
   password?: string;
 }
 
@@ -58,47 +57,62 @@ router.post(
     try {
       const {
         employeeId,
-        username,
         fullName,
         email,
         password,
+        passwordHint,
         departmentId,
         phone,
         position,
         specialty,
       } = req.body;
 
-      if (!employeeId || !username || !fullName || !email || !password || !departmentId) {
+      if (
+        !employeeId ||
+        !fullName ||
+        !email ||
+        !password ||
+        !departmentId ||
+        !phone ||
+        !position
+      ) {
         res.status(400).json({
           success: false,
           message:
-            "employeeId, username, fullName, email, password, and departmentId are required",
+            "employeeId, fullName, email, password, departmentId, phone, and position are required",
         });
         return;
       }
 
       const normalizedEmail = email.trim().toLowerCase();
-      const normalizedUsername = username.trim().toLowerCase();
       const normalizedEmployeeId = employeeId.trim();
+
+      if (normalizedEmployeeId.length > 10) {
+        res.status(400).json({
+          success: false,
+          message: "employeeId must be at most 10 characters",
+        });
+        return;
+      }
+
+      if (password.length < 6) {
+        res.status(400).json({
+          success: false,
+          message: "password must be at least 6 characters",
+        });
+        return;
+      }
 
       const existing = await prisma.user.findFirst({
         where: {
-          OR: [
-            { email: normalizedEmail },
-            { username: normalizedUsername },
-            { employeeId: normalizedEmployeeId },
-          ],
+          OR: [{ email: normalizedEmail }, { employeeId: normalizedEmployeeId }],
         },
-        select: { email: true, username: true, employeeId: true },
+        select: { email: true, employeeId: true },
       });
 
       if (existing) {
         const conflictField =
-          existing.email === normalizedEmail
-            ? "Email"
-            : existing.username === normalizedUsername
-              ? "Username"
-              : "Employee ID";
+          existing.email === normalizedEmail ? "Email" : "Employee ID";
         res.status(409).json({
           success: false,
           message: `${conflictField} is already registered`,
@@ -122,13 +136,13 @@ router.post(
       const user = await prisma.user.create({
         data: {
           employeeId: normalizedEmployeeId,
-          username: normalizedUsername,
           fullName: fullName.trim(),
           email: normalizedEmail,
           passwordHash,
+          passwordHint: passwordHint?.trim() || null,
           departmentId: department.departmentId,
-          phone: phone ? phone.trim() : null,
-          position: position ? position.trim() : null,
+          phone: phone.trim(),
+          position: position.trim(),
           specialty: specialty ? specialty.trim() : null,
           role: "USER",
         },
@@ -147,7 +161,7 @@ router.post(
           entityId: user.userId,
           actorNameSnapshot: user.fullName,
           actorRole: user.role,
-          description: `User registered: ${user.email}`,
+          description: `User registered: ${user.employeeId}`,
           ipAddress: req.ip || null,
           userAgent: req.get("user-agent") || null,
         },
@@ -175,21 +189,19 @@ router.post(
     next: NextFunction
   ): Promise<void> => {
     try {
-      const { identifier, email, username, password } = req.body;
-      const rawLogin = (identifier || email || username || "").trim().toLowerCase();
+      const { employeeId, identifier, password } = req.body;
+      const normalizedEmployeeId = (employeeId || identifier || "").trim();
 
-      if (!rawLogin || !password) {
+      if (!normalizedEmployeeId || !password) {
         res.status(400).json({
           success: false,
-          message: "email/username and password are required",
+          message: "employeeId and password are required",
         });
         return;
       }
 
-      const user = await prisma.user.findFirst({
-        where: {
-          OR: [{ email: rawLogin }, { username: rawLogin }],
-        },
+      const user = await prisma.user.findUnique({
+        where: { employeeId: normalizedEmployeeId },
         include: {
           department: { select: USER_DEPARTMENT_SELECT },
         },
@@ -198,7 +210,7 @@ router.post(
       if (!user || !user.isActive) {
         res.status(401).json({
           success: false,
-          message: "Invalid credentials",
+          message: "Invalid employeeId or password",
         });
         return;
       }
@@ -207,7 +219,7 @@ router.post(
       if (!isPasswordValid) {
         res.status(401).json({
           success: false,
-          message: "Invalid credentials",
+          message: "Invalid employeeId or password",
         });
         return;
       }
@@ -230,7 +242,7 @@ router.post(
           entityId: updatedUser.userId,
           actorNameSnapshot: updatedUser.fullName,
           actorRole: updatedUser.role,
-          description: `User logged in: ${updatedUser.email}`,
+          description: `User logged in: ${updatedUser.employeeId}`,
           ipAddress: req.ip || null,
           userAgent: req.get("user-agent") || null,
         },
@@ -242,6 +254,36 @@ router.post(
         data: {
           token,
           user: sanitizeUser(updatedUser),
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+router.get(
+  "/password-hint",
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const employeeId = String(req.query.employeeId || "").trim();
+      if (!employeeId) {
+        res.status(400).json({
+          success: false,
+          message: "employeeId is required",
+        });
+        return;
+      }
+
+      const user = await prisma.user.findUnique({
+        where: { employeeId },
+        select: { passwordHint: true, isActive: true },
+      });
+
+      res.json({
+        success: true,
+        data: {
+          passwordHint: user && user.isActive ? user.passwordHint : null,
         },
       });
     } catch (error) {

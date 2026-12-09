@@ -35,10 +35,10 @@
 | user_id (PK)         | UUID         | รหัสผู้ใช้                      |
 | department_id (FK)   | Int          | หน่วยงาน                     |
 | employee_id (Unique) | VARCHAR(10)  | รหัสพนักงาน                   |
-| username (Unique)    | VARCHAR(100) | ชื่อเข้าสู่ระบบ                  |
 | full_name            | VARCHAR(200) | ชื่อ-นามสกุล                   |
 | email (Unique)       | VARCHAR(255) | อีเมล                        |
 | password_hash        | VARCHAR(255) | รหัสผ่านที่เข้ารหัสแล้ว            |
+| password_hint        | VARCHAR(255) | คำใบ้รหัสผ่าน (Nullable)       |
 | phone                | VARCHAR(30)  | เบอร์โทรศัพท์ (Nullable)       |
 | role                 | ENUM         | USER / ADMIN / WORKING_TEAM |
 | position             | VARCHAR(150) | ตำแหน่ง (Nullable)           |
