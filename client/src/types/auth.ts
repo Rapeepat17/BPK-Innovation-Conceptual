@@ -10,7 +10,6 @@ export interface AuthUser {
   userId: string;
   departmentId: number;
   employeeId: string;
-  username: string;
   fullName: string;
   email: string;
   phone: string | null;
@@ -22,8 +21,20 @@ export interface AuthUser {
 }
 
 export interface LoginPayload {
-  identifier: string;
+  employeeId: string;
   password: string;
+}
+
+export interface RegisterPayload {
+  employeeId: string;
+  fullName: string;
+  email: string;
+  password: string;
+  passwordHint?: string;
+  departmentId: number;
+  phone: string;
+  position: string;
+  specialty?: string;
 }
 
 export interface ApiResponse<T> {

@@ -4,14 +4,19 @@ import {
   getStoredToken,
   setStoredToken,
 } from "../services/api";
-import { fetchCurrentUser, login as loginApi } from "../services/authService";
-import type { AuthUser, LoginPayload } from "../types/auth";
+import {
+  fetchCurrentUser,
+  login as loginApi,
+  register as registerApi,
+} from "../services/authService";
+import type { AuthUser, LoginPayload, RegisterPayload } from "../types/auth";
 
 export interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (payload: LoginPayload) => Promise<AuthUser>;
+  register: (payload: RegisterPayload) => Promise<AuthUser>;
   logout: () => void;
 }
 
@@ -59,6 +64,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data.user;
   }, []);
 
+  const register = useCallback(
+    async (payload: RegisterPayload): Promise<AuthUser> => {
+      const data = await registerApi(payload);
+      setStoredToken(data.token);
+      setUser(data.user);
+      return data.user;
+    },
+    []
+  );
+
   const logout = useCallback(() => {
     clearStoredToken();
     setUser(null);
@@ -71,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         isAuthenticated: Boolean(user),
         login,
+        register,
         logout,
       }}
     >

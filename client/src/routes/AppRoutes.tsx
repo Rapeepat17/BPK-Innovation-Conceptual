@@ -8,6 +8,7 @@ import TrackingPage from "../pages/public/tracking/TrackingPage";
 import PortfolioPage from "../pages/public/portfolio/PortfolioPage";
 import PublicDashboardPage from "../pages/public/dashboard/PublicDashboardPage";
 import LoginPage from "../pages/auth/LoginPage";
+import RegisterPage from "../pages/auth/RegisterPage";
 import UserDashboardPage from "../pages/user/dashboard/UserDashboardPage";
 import WorkingTeamDashboardPage from "../pages/working-team/dashboard/WorkingTeamDashboardPage";
 import AdminHomePage from "../pages/admin/home/AdminHomePage";
@@ -27,6 +28,7 @@ export default function AppRoutes() {
       </Route>
 
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
 
       <Route element={<ProtectedRoute allowedRoles={["USER"]} />}>
         <Route element={<AppLayout />}>

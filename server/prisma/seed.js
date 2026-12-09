@@ -188,7 +188,6 @@ async function main() {
   const userSeeds = [
     {
       employeeId: "EMP0001",
-      username: "user",
       email: "user@bpk.local",
       fullName: "User ทดสอบระบบ",
       departmentId: departments.NURSING.departmentId,
@@ -198,7 +197,6 @@ async function main() {
     },
     {
       employeeId: "EMP0002",
-      username: "admin",
       email: "admin@bpk.local",
       fullName: "Admin ผู้ดูแลระบบ",
       departmentId: departments.QA.departmentId,
@@ -208,7 +206,6 @@ async function main() {
     },
     {
       employeeId: "EMP0003",
-      username: "workingteam",
       email: "workingteam@bpk.local",
       fullName: "Working Team คณะทำงาน",
       departmentId: departments.IT.departmentId,
@@ -223,7 +220,6 @@ async function main() {
       where: { email: user.email },
       update: {
         employeeId: user.employeeId,
-        username: user.username,
         fullName: user.fullName,
         departmentId: user.departmentId,
         passwordHash: defaultPasswordHash,
