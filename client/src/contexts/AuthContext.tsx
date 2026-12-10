@@ -67,8 +67,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(
     async (payload: RegisterPayload): Promise<AuthUser> => {
       const data = await registerApi(payload);
-      setStoredToken(data.token);
-      setUser(data.user);
       return data.user;
     },
     []

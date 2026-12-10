@@ -78,8 +78,7 @@ router.post(
       ) {
         res.status(400).json({
           success: false,
-          message:
-            "employeeId, fullName, email, password, departmentId, phone, and position are required",
+          message: "กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน",
         });
         return;
       }
@@ -90,7 +89,7 @@ router.post(
       if (normalizedEmployeeId.length > 10) {
         res.status(400).json({
           success: false,
-          message: "employeeId must be at most 10 characters",
+          message: "รหัสพนักงานต้องไม่เกิน 10 ตัวอักษร",
         });
         return;
       }
@@ -98,7 +97,7 @@ router.post(
       if (password.length < 6) {
         res.status(400).json({
           success: false,
-          message: "password must be at least 6 characters",
+          message: "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร",
         });
         return;
       }
@@ -111,11 +110,11 @@ router.post(
       });
 
       if (existing) {
-        const conflictField =
-          existing.email === normalizedEmail ? "Email" : "Employee ID";
+        const conflictLabel =
+          existing.email === normalizedEmail ? "อีเมลนี้" : "รหัสพนักงานนี้";
         res.status(409).json({
           success: false,
-          message: `${conflictField} is already registered`,
+          message: `${conflictLabel}ถูกใช้งานแล้ว`,
         });
         return;
       }
@@ -126,7 +125,7 @@ router.post(
       if (!department || !department.isActive) {
         res.status(400).json({
           success: false,
-          message: "Invalid or inactive departmentId",
+          message: "ไม่พบหน่วยงานที่เลือก หรือหน่วยงานนี้ถูกปิดใช้งาน",
         });
         return;
       }
@@ -195,7 +194,7 @@ router.post(
       if (!normalizedEmployeeId || !password) {
         res.status(400).json({
           success: false,
-          message: "employeeId and password are required",
+          message: "กรุณากรอกรหัสพนักงานและรหัสผ่าน",
         });
         return;
       }
@@ -210,7 +209,7 @@ router.post(
       if (!user || !user.isActive) {
         res.status(401).json({
           success: false,
-          message: "Invalid employeeId or password",
+          message: "รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง",
         });
         return;
       }
@@ -219,7 +218,7 @@ router.post(
       if (!isPasswordValid) {
         res.status(401).json({
           success: false,
-          message: "Invalid employeeId or password",
+          message: "รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง",
         });
         return;
       }

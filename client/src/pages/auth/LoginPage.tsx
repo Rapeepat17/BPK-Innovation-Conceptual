@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
-import loginBg from "../../assets/login-bg.jpg";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import logoBpk from "../../assets/logo-bpk.jpg";
 import logoDpk from "../../assets/logo-dpk.webp";
+import AuthWelcomePanel from "./components/AuthWelcomePanel";
 import { useAuth } from "../../hooks/useAuth";
 import { fetchPasswordHint } from "../../services/authService";
 import { getDashboardPathByRole } from "../../utils/roleRoutes";
@@ -10,11 +10,19 @@ import { getDashboardPathByRole } from "../../utils/roleRoutes";
 export default function LoginPage() {
   const { user, isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state as {
+    registeredMessage?: string;
+    employeeId?: string;
+  } | null;
 
-  const [employeeId, setEmployeeId] = useState("");
+  const [employeeId, setEmployeeId] = useState(locationState?.employeeId ?? "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(
+    locationState?.registeredMessage ?? null
+  );
   const [hintMessage, setHintMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -25,6 +33,7 @@ export default function LoginPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
+    setSuccessMessage(null);
     setHintMessage(null);
     setIsSubmitting(true);
 
@@ -69,34 +78,7 @@ export default function LoginPage() {
       <div className="pointer-events-none absolute -right-28 -bottom-28 h-80 w-80 rounded-full bg-red-500/10 blur-3xl" />
 
       <div className="relative z-10 grid w-full max-w-[1000px] overflow-hidden rounded-3xl bg-white shadow-2xl shadow-slate-900/12 md:grid-cols-12">
-        {/* Left Navy Welcome Panel */}
-        <section
-          className="relative flex min-h-[240px] flex-col items-center justify-center bg-[#0b1f3b] bg-cover bg-center p-10 text-center text-white sm:p-12 md:col-span-5 md:min-h-[560px]"
-          style={{ backgroundImage: `url(${loginBg})` }}
-        >
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0b1f3b]/70 via-[#0b1f3b]/60 to-[#061229]/85" />
-          <div className="absolute inset-x-0 top-0 z-10 h-1 bg-red-600" />
-
-          <Link
-            to="/"
-            className="absolute top-6 left-6 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/90 backdrop-blur-xs transition hover:bg-white/20 hover:text-white"
-          >
-            ← กลับหน้าแรก
-          </Link>
-
-          <div className="relative z-10 max-w-xs">
-            <h2 className="text-4xl font-extrabold tracking-tight text-white">
-              WELCOME!
-            </h2>
-            <div className="mx-auto my-4 h-0.5 w-12 rounded-full bg-red-500" />
-            <p className="text-xs font-semibold tracking-[0.2em] text-slate-100 uppercase">
-              BPK&amp;DPK Innovation
-            </p>
-            <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
-              ระบบบริหารจัดการและประเมินผลงานนวัตกรรม
-            </p>
-          </div>
-        </section>
+        <AuthWelcomePanel />
 
         {/* Right White Minimal Form Panel */}
         <section className="flex flex-col justify-center bg-white px-8 py-12 sm:px-14 md:col-span-7">
@@ -127,7 +109,7 @@ export default function LoginPage() {
                 ยินดีต้อนรับ
               </h1>
               <p className="mt-1.5 text-sm text-slate-500">
-                เข้าสู่ระบบด้วยรหัสพนักงานเพื่อจัดการผลงานพัฒนาคุณภาพ
+                เข้าสู่ระบบเพื่อจัดการผลงานพัฒนาคุณภาพ
               </p>
             </div>
 
@@ -135,6 +117,13 @@ export default function LoginPage() {
               <div className="mt-5 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
                 <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {successMessage && (
+              <div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
+                <span>{successMessage}</span>
               </div>
             )}
 
