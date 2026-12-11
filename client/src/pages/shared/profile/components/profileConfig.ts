@@ -12,7 +12,7 @@ export interface RoleProfileMeta {
 export const ROLE_PROFILE_META: Record<UserRole, RoleProfileMeta> = {
   USER: {
     label: "User",
-    englishLabel: "USER / INNOVATOR",
+    englishLabel: "USER",
     badgeClass: "border-sky-400/30 bg-sky-400/15 text-sky-200",
     accentBarClass: "bg-sky-500",
     description:
@@ -40,7 +40,7 @@ export const ROLE_PROFILE_META: Record<UserRole, RoleProfileMeta> = {
   },
   ADMIN: {
     label: "Admin",
-    englishLabel: "ADMINISTRATOR",
+    englishLabel: "ADMIN",
     badgeClass: "border-rose-400/30 bg-rose-400/15 text-rose-200",
     accentBarClass: "bg-red-600",
     description:

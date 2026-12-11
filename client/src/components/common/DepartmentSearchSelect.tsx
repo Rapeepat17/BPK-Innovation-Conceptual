@@ -2,17 +2,23 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { DepartmentSummary } from "../../types/auth";
 
 interface DepartmentSearchSelectProps {
+  id?: string;
   departments: DepartmentSummary[];
   value: string;
   onChange: (departmentId: string) => void;
   placeholder?: string;
+  inputClassName?: string;
+  fallbackLabel?: string;
 }
 
 export default function DepartmentSearchSelect({
+  id,
   departments,
   value,
   onChange,
   placeholder = "หน่วยงาน",
+  inputClassName,
+  fallbackLabel,
 }: DepartmentSearchSelectProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const selectedDepartment = useMemo(
@@ -20,16 +26,20 @@ export default function DepartmentSearchSelect({
     [departments, value]
   );
 
-  const [query, setQuery] = useState(selectedDepartment?.departmentName ?? "");
+  const [query, setQuery] = useState(
+    selectedDepartment?.departmentName ?? (value && fallbackLabel ? fallbackLabel : "")
+  );
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     if (selectedDepartment) {
       setQuery(selectedDepartment.departmentName);
+    } else if (value && fallbackLabel) {
+      setQuery(fallbackLabel);
     } else if (!value) {
       setQuery((prev) => (isOpen ? prev : ""));
     }
-  }, [selectedDepartment, value, isOpen]);
+  }, [selectedDepartment, value, fallbackLabel, isOpen]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -86,6 +96,7 @@ export default function DepartmentSearchSelect({
   return (
     <div ref={containerRef} className="relative">
       <input
+        id={id}
         type="text"
         value={query}
         onChange={(e) => handleInputChange(e.target.value)}
@@ -108,7 +119,10 @@ export default function DepartmentSearchSelect({
         placeholder={placeholder}
         aria-label="หน่วยงาน"
         autoComplete="off"
-        className="h-10 w-full rounded-xl border border-slate-200 bg-white pr-9 pl-3.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#0b1f3b] focus:outline-none focus:ring-2 focus:ring-[#0b1f3b]/10"
+        className={
+          inputClassName ??
+          "h-10 w-full rounded-xl border border-slate-200 bg-white pr-9 pl-3.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#0b1f3b] focus:outline-none focus:ring-2 focus:ring-[#0b1f3b]/10"
+        }
       />
 
       {query && (

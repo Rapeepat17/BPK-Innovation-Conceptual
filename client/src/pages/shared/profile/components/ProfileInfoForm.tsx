@@ -3,10 +3,18 @@ import { useAuth } from "../../../../hooks/useAuth";
 import { updateProfile } from "../../../../services/authService";
 import { fetchDepartments } from "../../../../services/masterService";
 import type { AuthUser, DepartmentSummary } from "../../../../types/auth";
+import DepartmentSearchSelect from "../../../../components/common/DepartmentSearchSelect";
 import { ROLE_PROFILE_META } from "./profileConfig";
 
 interface ProfileInfoFormProps {
   user: AuthUser;
+}
+
+function formatPhoneNumber(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 10);
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 6) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+  return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
 }
 
 export default function ProfileInfoForm({ user }: ProfileInfoFormProps) {
@@ -49,16 +57,13 @@ export default function ProfileInfoForm({ user }: ProfileInfoFormProps) {
     };
   }, []);
 
-  const handleReset = () => {
-    setFullName(user.fullName);
-    setEmail(user.email);
-    setPhone(user.phone ?? "");
-    setPosition(user.position ?? "");
-    setSpecialty(user.specialty ?? "");
-    setDepartmentId(user.departmentId);
-    setErrorMessage(null);
-    setSuccessMessage(null);
-  };
+  useEffect(() => {
+    if (!successMessage) return;
+    const timer = window.setTimeout(() => {
+      setSuccessMessage(null);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [successMessage]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -72,6 +77,11 @@ export default function ProfileInfoForm({ user }: ProfileInfoFormProps) {
 
     if (!email.trim() || !email.includes("@")) {
       setErrorMessage("กรุณาระบุอีเมลให้ถูกต้อง");
+      return;
+    }
+
+    if (phone.trim() && phone.replace(/\D/g, "").length !== 10) {
+      setErrorMessage("กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก");
       return;
     }
 
@@ -194,24 +204,17 @@ export default function ProfileInfoForm({ user }: ProfileInfoFormProps) {
             >
               หน่วยงาน / ฝ่าย
             </label>
-            <select
-              id="profile-department"
-              value={departmentId}
-              onChange={(e) => setDepartmentId(Number(e.target.value))}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-            >
-              {departments.length === 0 ? (
-                <option value={user.departmentId}>
-                  {user.department.departmentName}
-                </option>
-              ) : (
-                departments.map((dept) => (
-                  <option key={dept.departmentId} value={dept.departmentId}>
-                    {dept.departmentName} ({dept.departmentCode})
-                  </option>
-                ))
-              )}
-            </select>
+            <div className="mt-1.5">
+              <DepartmentSearchSelect
+                id="profile-department"
+                departments={departments}
+                value={departmentId ? String(departmentId) : ""}
+                onChange={(nextId) => setDepartmentId(nextId ? Number(nextId) : 0)}
+                fallbackLabel={user.department.departmentName}
+                placeholder="พิมพ์ชื่อหน่วยงาน..."
+                inputClassName="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-9 pl-3.5 text-sm text-slate-900 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
+            </div>
           </div>
 
           <div>
@@ -224,8 +227,10 @@ export default function ProfileInfoForm({ user }: ProfileInfoFormProps) {
             <input
               id="profile-phone"
               type="tel"
+              inputMode="numeric"
+              maxLength={12}
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(formatPhoneNumber(e.target.value))}
               placeholder="เช่น 08x-xxx-xxxx"
               className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
@@ -267,14 +272,6 @@ export default function ProfileInfoForm({ user }: ProfileInfoFormProps) {
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
-          <button
-            type="button"
-            onClick={handleReset}
-            disabled={isSubmitting}
-            className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
-          >
-            คืนค่าเดิม
-          </button>
           <button
             type="submit"
             disabled={isSubmitting}

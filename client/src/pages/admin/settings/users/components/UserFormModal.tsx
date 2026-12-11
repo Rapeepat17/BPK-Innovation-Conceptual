@@ -5,6 +5,7 @@ import type {
   CreateAdminUserPayload,
   UpdateAdminUserPayload,
 } from "../../../../../types/adminUser";
+import DepartmentSearchSelect from "../../../../../components/common/DepartmentSearchSelect";
 
 interface UserFormModalProps {
   isOpen: boolean;
@@ -274,21 +275,14 @@ export default function UserFormModal({
                 <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                   หน่วยงาน <span className="text-rose-500">*</span>
                 </label>
-                <select
-                  required
-                  value={departmentId}
-                  onChange={(e) => setDepartmentId(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-3 focus:ring-blue-100"
-                >
-                  <option value={0} disabled>
-                    เลือกหน่วยงาน
-                  </option>
-                  {departments.map((dept) => (
-                    <option key={dept.departmentId} value={dept.departmentId}>
-                      {dept.departmentName}
-                    </option>
-                  ))}
-                </select>
+                <DepartmentSearchSelect
+                  departments={departments}
+                  value={departmentId ? String(departmentId) : ""}
+                  onChange={(nextId) => setDepartmentId(nextId ? Number(nextId) : 0)}
+                  fallbackLabel={initialUser?.department?.departmentName}
+                  placeholder="พิมพ์ชื่อหน่วยงาน..."
+                  inputClassName="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-9 pl-3.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-3 focus:ring-blue-100"
+                />
               </div>
             </div>
 
