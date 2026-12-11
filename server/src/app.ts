@@ -1,8 +1,9 @@
 import express, { type Request, type Response, type NextFunction } from "express";
 import cors from "cors";
 import prisma from "./config/prisma.js";
-import masterRoutes from "./routes/masterRoutes.js";
-import authRoutes from "./routes/authRoutes.js";
+import masterRoutes from "./modules/master/master.routes.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+import adminUserRoutes from "./modules/admin-users/adminUsers.routes.js";
 
 const app = express();
 
@@ -31,6 +32,7 @@ app.get("/api/health", async (_req: Request, res: Response) => {
 
 // Auth & Master Data APIs
 app.use("/api/auth", authRoutes);
+app.use("/api/admin/users", adminUserRoutes);
 app.use("/api", masterRoutes);
 
 // 404 Handler
