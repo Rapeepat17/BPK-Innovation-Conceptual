@@ -10,13 +10,11 @@ import PublicDashboardPage from "../pages/public/dashboard/PublicDashboardPage";
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
 import UserDashboardPage from "../pages/user/dashboard/UserDashboardPage";
-import UserProfilePage from "../pages/user/profile/UserProfilePage";
 import WorkingTeamDashboardPage from "../pages/working-team/dashboard/WorkingTeamDashboardPage";
-import WorkingTeamProfilePage from "../pages/working-team/profile/WorkingTeamProfilePage";
 import AdminHomePage from "../pages/admin/home/AdminHomePage";
 import AdminDashboardPage from "../pages/admin/dashboard/AdminDashboardPage";
-import AdminProfilePage from "../pages/admin/profile/AdminProfilePage";
 import AdminSettingsPage from "../pages/admin/settings/AdminSettingsPage";
+import ProfilePage from "../pages/shared/profile/ProfilePage";
 import ProtectedRoute from "./ProtectedRoute";
 
 export default function AppRoutes() {
@@ -40,7 +38,7 @@ export default function AppRoutes() {
           <Route path="/user/projects" element={<div />} />
           <Route path="/user/submit" element={<div />} />
           <Route path="/user/history" element={<div />} />
-          <Route path="/user/profile" element={<UserProfilePage />} />
+          <Route path="/user/profile" element={<ProfilePage />} />
         </Route>
       </Route>
 
@@ -49,7 +47,7 @@ export default function AppRoutes() {
           <Route path="/working-team/dashboard" element={<WorkingTeamDashboardPage />} />
           <Route path="/working-team/assigned" element={<div />} />
           <Route path="/working-team/history" element={<div />} />
-          <Route path="/working-team/profile" element={<WorkingTeamProfilePage />} />
+          <Route path="/working-team/profile" element={<ProfilePage />} />
         </Route>
       </Route>
 
@@ -61,7 +59,7 @@ export default function AppRoutes() {
           <Route path="/admin/documents" element={<div />} />
           <Route path="/admin/working-teams" element={<div />} />
           <Route path="/admin/history" element={<div />} />
-          <Route path="/admin/profile" element={<AdminProfilePage />} />
+          <Route path="/admin/profile" element={<ProfilePage />} />
           <Route path="/admin/settings" element={<AdminSettingsPage />} />
         </Route>
       </Route>

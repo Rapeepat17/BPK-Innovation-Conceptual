@@ -11,7 +11,7 @@ export interface RoleProfileMeta {
 
 export const ROLE_PROFILE_META: Record<UserRole, RoleProfileMeta> = {
   USER: {
-    label: "ผู้ส่งผลงานพัฒนาคุณภาพ",
+    label: "User",
     englishLabel: "USER / INNOVATOR",
     badgeClass: "border-sky-400/30 bg-sky-400/15 text-sky-200",
     accentBarClass: "bg-sky-500",
@@ -25,7 +25,7 @@ export const ROLE_PROFILE_META: Record<UserRole, RoleProfileMeta> = {
     ],
   },
   WORKING_TEAM: {
-    label: "คณะทำงานพิจารณาคุณภาพ",
+    label: "Working team",
     englishLabel: "WORKING TEAM",
     badgeClass: "border-emerald-400/30 bg-emerald-400/15 text-emerald-200",
     accentBarClass: "bg-emerald-500",
@@ -39,7 +39,7 @@ export const ROLE_PROFILE_META: Record<UserRole, RoleProfileMeta> = {
     ],
   },
   ADMIN: {
-    label: "ผู้ดูแลระบบและศูนย์พัฒนาคุณภาพ",
+    label: "Admin",
     englishLabel: "ADMINISTRATOR",
     badgeClass: "border-rose-400/30 bg-rose-400/15 text-rose-200",
     accentBarClass: "bg-red-600",

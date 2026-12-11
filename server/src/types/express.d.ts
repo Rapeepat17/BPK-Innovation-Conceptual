@@ -10,6 +10,7 @@ export interface AuthenticatedUser {
   role: UserRole;
   position: string | null;
   specialty: string | null;
+  passwordHint: string | null;
   isActive: boolean;
   department: {
     departmentId: number;
