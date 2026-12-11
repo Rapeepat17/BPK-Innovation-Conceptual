@@ -16,6 +16,7 @@ import WorkingTeamProfilePage from "../pages/working-team/profile/WorkingTeamPro
 import AdminHomePage from "../pages/admin/home/AdminHomePage";
 import AdminDashboardPage from "../pages/admin/dashboard/AdminDashboardPage";
 import AdminProfilePage from "../pages/admin/profile/AdminProfilePage";
+import AdminSettingsPage from "../pages/admin/settings/AdminSettingsPage";
 import ProtectedRoute from "./ProtectedRoute";
 
 export default function AppRoutes() {
@@ -61,7 +62,7 @@ export default function AppRoutes() {
           <Route path="/admin/working-teams" element={<div />} />
           <Route path="/admin/history" element={<div />} />
           <Route path="/admin/profile" element={<AdminProfilePage />} />
-          <Route path="/admin/settings" element={<div />} />
+          <Route path="/admin/settings" element={<AdminSettingsPage />} />
         </Route>
       </Route>
 

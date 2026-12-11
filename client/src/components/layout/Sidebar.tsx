@@ -88,8 +88,8 @@ export default function Sidebar({ isOpen }: SidebarProps) {
   }
 
   return (
-    <aside className="flex w-68 shrink-0 flex-col justify-between border-r border-slate-200 bg-white px-4 py-5">
-      <nav className="space-y-1.5">
+    <aside className="flex w-68 shrink-0 flex-col justify-between overflow-hidden border-r border-slate-200 bg-white px-4 py-5">
+      <nav className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
         {menuItems.map((item) => (
           <SidebarNavItem key={item.to} item={item} />
         ))}
