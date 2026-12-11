@@ -298,4 +298,198 @@ router.get("/me", authenticate, (req: Request, res: Response) => {
   });
 });
 
+interface UpdateProfileBody {
+  fullName?: string;
+  email?: string;
+  phone?: string | null;
+  position?: string | null;
+  specialty?: string | null;
+  departmentId?: number | string;
+}
+
+router.patch(
+  "/profile",
+  authenticate,
+  async (
+    req: Request<unknown, unknown, UpdateProfileBody>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = req.user?.userId;
+      if (!userId) {
+        res.status(401).json({ success: false, message: "Unauthorized" });
+        return;
+      }
+
+      const fullName = String(req.body.fullName || "").trim();
+      if (!fullName) {
+        res.status(400).json({
+          success: false,
+          message: "กรุณาระบุชื่อ-นามสกุล",
+        });
+        return;
+      }
+
+      let normalizedEmail: string | undefined;
+      if (req.body.email !== undefined) {
+        normalizedEmail = String(req.body.email).trim().toLowerCase();
+        if (!normalizedEmail || !normalizedEmail.includes("@")) {
+          res.status(400).json({
+            success: false,
+            message: "กรุณาระบุอีเมลให้ถูกต้อง",
+          });
+          return;
+        }
+        const existingEmailUser = await prisma.user.findFirst({
+          where: {
+            email: normalizedEmail,
+            NOT: { userId },
+          },
+          select: { userId: true },
+        });
+        if (existingEmailUser) {
+          res.status(409).json({
+            success: false,
+            message: "อีเมลนี้ถูกใช้งานโดยบัญชีอื่นแล้ว",
+          });
+          return;
+        }
+      }
+
+      const phone = req.body.phone ? String(req.body.phone).trim() : null;
+      const position = req.body.position ? String(req.body.position).trim() : null;
+      const specialty = req.body.specialty ? String(req.body.specialty).trim() : null;
+
+      let parsedDepartmentId: number | undefined;
+      if (req.body.departmentId !== undefined && req.body.departmentId !== "") {
+        parsedDepartmentId = Number(req.body.departmentId);
+        if (!Number.isInteger(parsedDepartmentId) || parsedDepartmentId <= 0) {
+          res.status(400).json({
+            success: false,
+            message: "รหัสหน่วยงานไม่ถูกต้อง",
+          });
+          return;
+        }
+        const dept = await prisma.department.findUnique({
+          where: { departmentId: parsedDepartmentId },
+          select: { departmentId: true },
+        });
+        if (!dept) {
+          res.status(404).json({
+            success: false,
+            message: "ไม่พบข้อมูลหน่วยงานที่เลือก",
+          });
+          return;
+        }
+      }
+
+      const updatedUser = await prisma.user.update({
+        where: { userId },
+        data: {
+          fullName,
+          ...(normalizedEmail ? { email: normalizedEmail } : {}),
+          phone,
+          position,
+          specialty,
+          ...(parsedDepartmentId ? { departmentId: parsedDepartmentId } : {}),
+        },
+        include: {
+          department: { select: USER_DEPARTMENT_SELECT },
+        },
+      });
+
+      res.json({
+        success: true,
+        message: "อัปเดตข้อมูลโปรไฟล์สำเร็จ",
+        data: sanitizeUser(updatedUser),
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+interface ChangePasswordBody {
+  currentPassword?: string;
+  newPassword?: string;
+  passwordHint?: string;
+}
+
+router.patch(
+  "/password",
+  authenticate,
+  async (
+    req: Request<unknown, unknown, ChangePasswordBody>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = req.user?.userId;
+      if (!userId) {
+        res.status(401).json({ success: false, message: "Unauthorized" });
+        return;
+      }
+
+      const currentPassword = String(req.body.currentPassword || "");
+      const newPassword = String(req.body.newPassword || "");
+      const passwordHint =
+        req.body.passwordHint !== undefined
+          ? String(req.body.passwordHint).trim() || null
+          : undefined;
+
+      if (!currentPassword || !newPassword) {
+        res.status(400).json({
+          success: false,
+          message: "กรุณากรอกรหัสผ่านเดิมและรหัสผ่านใหม่",
+        });
+        return;
+      }
+
+      if (newPassword.length < 6) {
+        res.status(400).json({
+          success: false,
+          message: "รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร",
+        });
+        return;
+      }
+
+      const userRecord = await prisma.user.findUnique({
+        where: { userId },
+        select: { passwordHash: true },
+      });
+
+      if (!userRecord) {
+        res.status(404).json({ success: false, message: "ไม่พบข้อมูลผู้ใช้" });
+        return;
+      }
+
+      const isValid = await bcrypt.compare(currentPassword, userRecord.passwordHash);
+      if (!isValid) {
+        res.status(400).json({
+          success: false,
+          message: "รหัสผ่านเดิมไม่ถูกต้อง",
+        });
+        return;
+      }
+
+      const newHash = await bcrypt.hash(newPassword, 10);
+      await prisma.user.update({
+        where: { userId },
+        data: {
+          passwordHash: newHash,
+          ...(passwordHint !== undefined ? { passwordHint } : {}),
+        },
+      });
+
+      res.json({
+        success: true,
+        message: "เปลี่ยนรหัสผ่านสำเร็จ",
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
 export default router;

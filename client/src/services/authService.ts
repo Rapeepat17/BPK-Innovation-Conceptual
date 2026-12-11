@@ -2,8 +2,10 @@ import { apiRequest } from "./api";
 import type {
   AuthData,
   AuthUser,
+  ChangePasswordPayload,
   LoginPayload,
   RegisterPayload,
+  UpdateProfilePayload,
 } from "../types/auth";
 
 export async function login(payload: LoginPayload): Promise<AuthData> {
@@ -31,4 +33,22 @@ export async function fetchPasswordHint(
 
 export async function fetchCurrentUser(): Promise<AuthUser> {
   return apiRequest<AuthUser>("/api/auth/me");
+}
+
+export async function updateProfile(
+  payload: UpdateProfilePayload
+): Promise<AuthUser> {
+  return apiRequest<AuthUser>("/api/auth/profile", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function changePassword(
+  payload: ChangePasswordPayload
+): Promise<void> {
+  await apiRequest<null>("/api/auth/password", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
 }

@@ -47,3 +47,18 @@ export interface AuthData {
   token: string;
   user: AuthUser;
 }
+
+export interface UpdateProfilePayload {
+  fullName: string;
+  email: string;
+  phone?: string;
+  position?: string;
+  specialty?: string;
+  departmentId: number;
+}
+
+export interface ChangePasswordPayload {
+  currentPassword: string;
+  newPassword: string;
+  passwordHint?: string;
+}
