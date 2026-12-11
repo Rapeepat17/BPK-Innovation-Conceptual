@@ -50,3 +50,7 @@ npm run seed                               # เพิ่มข้อมูล�
 ## 5. เลิกงาน
 - กด `Ctrl + C` เพื่อหยุด Client และ Server
 - กด **Stop** ที่ `bpk-postgres` ใน Docker Desktop *(ห้ามลบ Volume หรือรัน `docker compose down -v`)*
+
+
+git fetch origin main
+git merge origin/main
