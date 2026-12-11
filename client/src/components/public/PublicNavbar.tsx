@@ -7,7 +7,7 @@ import { getDashboardPathByRole } from "../../utils/roleRoutes";
 const NAV_ITEMS = [
   { to: "/", label: "หน้าหลัก", end: true },
   { to: "/#pdca", label: "ขั้นตอน PDCA" },
-  { to: "/tracking", label: "เช็คสถานะผลงาน" },
+  { to: "/#tracking", label: "เช็คสถานะผลงาน" },
   { to: "/portfolio", label: "คลังผลงานคุณภาพ" },
   { to: "/dashboard", label: "แดชบอร์ด" },
 ];
@@ -35,6 +35,7 @@ export default function PublicNavbar() {
         <nav className="hidden items-center gap-7 lg:flex">
           {NAV_ITEMS.map((item) => {
             const isPdcaItem = item.to === "/#pdca";
+            const isTrackingItem = item.to === "/#tracking";
             const isHomeItem = item.to === "/";
 
             return (
@@ -48,6 +49,11 @@ export default function PublicNavbar() {
                     document
                       .getElementById("pdca")
                       ?.scrollIntoView({ behavior: "smooth" });
+                  } else if (isTrackingItem && pathname === "/") {
+                    e.preventDefault();
+                    document
+                      .getElementById("tracking")
+                      ?.scrollIntoView({ behavior: "smooth" });
                   } else if (isHomeItem && pathname === "/") {
                     e.preventDefault();
                     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -56,8 +62,13 @@ export default function PublicNavbar() {
                 className={({ isActive }) => {
                   const active = isPdcaItem
                     ? pathname === "/" && hash === "#pdca"
+                    : isTrackingItem
+                    ? (pathname === "/" && hash === "#tracking") ||
+                      pathname === "/tracking"
                     : isHomeItem
-                    ? pathname === "/" && hash !== "#pdca"
+                    ? pathname === "/" &&
+                      hash !== "#pdca" &&
+                      hash !== "#tracking"
                     : isActive;
 
                   return `whitespace-nowrap text-[14px] font-semibold transition-colors ${

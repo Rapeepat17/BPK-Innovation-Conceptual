@@ -6,7 +6,7 @@ interface HeroContentProps {
 
 export default function HeroContent({ authTarget }: HeroContentProps) {
   return (
-    <div className="lg:col-span-6">
+    <div className="lg:col-span-5">
       <p className="text-xs font-medium tracking-wide text-slate-300 sm:text-sm">
         โรงพยาบาลกรุงเทพภูเก็ต{" "}
         <span className="mx-1.5 text-slate-500">/</span>{" "}
@@ -32,7 +32,14 @@ export default function HeroContent({ authTarget }: HeroContentProps) {
           เข้าใช้งานระบบ
         </Link>
         <Link
-          to="/tracking"
+          to="/#tracking"
+          onClick={(e) => {
+            const target = document.getElementById("tracking");
+            if (target) {
+              e.preventDefault();
+              target.scrollIntoView({ behavior: "smooth" });
+            }
+          }}
           className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
         >
           <svg
