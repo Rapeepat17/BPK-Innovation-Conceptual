@@ -2,47 +2,89 @@ import bcrypt from "bcryptjs";
 import prisma from "../src/config/prisma.js";
 
 async function main() {
-  // 1. Seed Departments
-  const departmentSeeds = [
-    {
-      departmentCode: "NURSING",
-      departmentName: "ฝ่ายการพยาบาล",
-      description: "หน่วยงานด้านการดูแลผู้ป่วยและการพยาบาล",
-      sortOrder: 1,
-    },
-    {
-      departmentCode: "PHARMACY",
-      departmentName: "ฝ่ายเภสัชกรรม",
-      description: "หน่วยงานด้านยาและเภสัชกรรมคลินิก",
-      sortOrder: 2,
-    },
-    {
-      departmentCode: "IT",
-      departmentName: "ฝ่ายเทคโนโลยีสารสนเทศ",
-      description: "หน่วยงานพัฒนาระบบสารสนเทศและดิจิทัลโรงพยาบาล",
-      sortOrder: 3,
-    },
-    {
-      departmentCode: "QA",
-      departmentName: "ฝ่ายพัฒนาคุณภาพ",
-      description: "หน่วยงานบริหารคุณภาพและนวัตกรรมองค์กร (CQI / Innovation)",
-      sortOrder: 4,
-    },
+  // 1. Seed Departments (48 BPK Departments)
+  const departmentNames = [
+    "Intensive Care Unit",
+    "Ward 14",
+    "Orthopedic",
+    "Emergency",
+    "Medicine Unit",
+    "Imaging",
+    "Pharmacy",
+    "Marketing Division",
+    "Human Resources Development",
+    "Heart Clinic (OPD)",
+    "Heart Clinic",
+    "Dermatology & Cosmetic Surgery",
+    "Health Promotion",
+    "BDMS Wellness Sri Panwa Clinic",
+    "Anesthetic",
+    "Orthopedic Surgery",
+    "Diabetes Endocrine and Kidney (OPD)",
+    "Colorectal Disease Institute",
+    "Urology",
+    "Dental",
+    "BDMS Wellness Clinic Phuket",
+    "Neurology",
+    "Operating Room",
+    "Cardiac Care Unit",
+    "Intermediate Intensive Care",
+    "Outreach Clinic",
+    "Dispatch Center (ศูนย์ส่งต่อ Refer)",
+    "IPD Ward (5B, 7A, 7B, 8B)",
+    "Imaging (X-RAY)",
+    "Oncology",
+    "Trauma Center",
+    "Diabetes Endocrine and Kidney",
+    "Ward (3B, 5B, 7A, 8B)",
+    "Pharmacy (IPD,OPD)",
+    "Cardiac Cath Lab",
+    "Registration",
+    "Cashier",
+    "Customer Service",
+    "Creative and Production",
+    "Bangkok Hospital Phuket Lounge at Phuket International Airport",
+    "Admission",
+    "Medical Record",
+    "Utilization Management",
+    "Quality Center",
+    "Simulation Training",
+    "Ambulance Service",
+    "Local Insurance",
+    "Digital Marketing",
   ];
 
-  const departments = {};
-  for (const dept of departmentSeeds) {
-    const record = await prisma.department.upsert({
-      where: { departmentCode: dept.departmentCode },
-      update: {
-        departmentName: dept.departmentName,
-        description: dept.description,
-        sortOrder: dept.sortOrder,
-        isActive: true,
+  const departmentsByName = {};
+  for (let index = 0; index < departmentNames.length; index += 1) {
+    const departmentName = departmentNames[index];
+    const departmentCode = `BPK_DEPT_${String(index + 1).padStart(3, "0")}`;
+    const sortOrder = index + 1;
+
+    const existing = await prisma.department.findFirst({
+      where: {
+        OR: [{ departmentCode }, { departmentName }],
       },
-      create: dept,
     });
-    departments[dept.departmentCode] = record;
+
+    const record = existing
+      ? await prisma.department.update({
+          where: { departmentId: existing.departmentId },
+          data: {
+            departmentName,
+            sortOrder,
+            isActive: true,
+          },
+        })
+      : await prisma.department.create({
+          data: {
+            departmentCode,
+            departmentName,
+            sortOrder,
+            isActive: true,
+          },
+        });
+
+    departmentsByName[departmentName] = record;
   }
 
   // 2. Seed Project Types
@@ -187,28 +229,28 @@ async function main() {
 
   const userSeeds = [
     {
-      employeeId: "EMP0001",
+      employeeId: "user",
       email: "user@bpk.local",
       fullName: "User ทดสอบระบบ",
-      departmentId: departments.NURSING.departmentId,
+      departmentId: departmentsByName["Intensive Care Unit"].departmentId,
       role: "USER",
       position: "User",
       phone: "02-000-0001",
     },
     {
-      employeeId: "EMP0002",
+      employeeId: "admin",
       email: "admin@bpk.local",
       fullName: "Admin ผู้ดูแลระบบ",
-      departmentId: departments.QA.departmentId,
+      departmentId: departmentsByName["Quality Center"].departmentId,
       role: "ADMIN",
       position: "Admin",
       phone: "02-000-0002",
     },
     {
-      employeeId: "EMP0003",
+      employeeId: "working",
       email: "workingteam@bpk.local",
       fullName: "Working Team คณะทำงาน",
-      departmentId: departments.IT.departmentId,
+      departmentId: departmentsByName["Quality Center"].departmentId,
       role: "WORKING_TEAM",
       position: "Working Team",
       phone: "02-000-0003",
@@ -233,6 +275,27 @@ async function main() {
         passwordHash: defaultPasswordHash,
       },
     });
+  }
+
+  // Remove or deactivate legacy 4 Thai departments if no longer referenced
+  const legacyDepartments = await prisma.department.findMany({
+    where: { departmentCode: { in: ["NURSING", "PHARMACY", "IT", "QA"] } },
+    include: {
+      _count: { select: { users: true, projects: true } },
+    },
+  });
+
+  for (const dept of legacyDepartments) {
+    if (dept._count.users === 0 && dept._count.projects === 0) {
+      await prisma.department.delete({
+        where: { departmentId: dept.departmentId },
+      });
+    } else {
+      await prisma.department.update({
+        where: { departmentId: dept.departmentId },
+        data: { isActive: false },
+      });
+    }
   }
 
   console.log(

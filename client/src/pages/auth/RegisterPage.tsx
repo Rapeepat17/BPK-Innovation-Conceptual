@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import logoBpk from "../../assets/logo-bpk.jpg";
 import logoDpk from "../../assets/logo-dpk.webp";
 import AuthWelcomePanel from "./components/AuthWelcomePanel";
+import DepartmentSearchSelect from "../../components/common/DepartmentSearchSelect";
 import { useAuth } from "../../hooks/useAuth";
 import { fetchDepartments } from "../../services/masterService";
 import type { DepartmentSummary } from "../../types/auth";
@@ -365,40 +366,12 @@ export default function RegisterPage() {
                   className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#0b1f3b] focus:outline-none focus:ring-2 focus:ring-[#0b1f3b]/10"
                 />
 
-                <div className="relative">
-                  <select
-                    required
-                    value={departmentId}
-                    onChange={(e) => setDepartmentId(e.target.value)}
-                    aria-label="หน่วยงาน"
-                    className={`h-10 w-full appearance-none rounded-xl border border-slate-200 bg-white pr-9 pl-3.5 text-sm transition focus:border-[#0b1f3b] focus:outline-none focus:ring-2 focus:ring-[#0b1f3b]/10 ${
-                      departmentId ? "text-slate-900" : "text-slate-400"
-                    }`}
-                  >
-                    <option value="">เลือกหน่วยงาน</option>
-                    {departments.map((dept) => (
-                      <option
-                        key={dept.departmentId}
-                        value={dept.departmentId}
-                        className="text-slate-900"
-                      >
-                        {dept.departmentName}
-                      </option>
-                    ))}
-                  </select>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-slate-400"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </div>
+                <DepartmentSearchSelect
+                  departments={departments}
+                  value={departmentId}
+                  onChange={setDepartmentId}
+                  placeholder="หน่วยงาน"
+                />
 
                 <input
                   type="text"
