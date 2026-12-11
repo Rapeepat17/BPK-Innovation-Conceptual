@@ -39,14 +39,14 @@ export default function PdcaWorkflowSection() {
   return (
     <section
       id="pdca"
-      className="scroll-mt-20 bg-white py-16 sm:py-20"
+      className="scroll-mt-20 border-b border-slate-200/70 bg-white py-16 sm:py-20"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       <div className="mx-auto max-w-7xl px-6">
         <PdcaHeader />
 
-        <div className="mt-10 grid items-start gap-6 lg:grid-cols-12">
+        <div className="mt-10 grid items-stretch gap-8 lg:grid-cols-12">
           <PdcaStepList
             steps={PDCA_STEPS}
             activeStepIndex={activeStepIndex}

@@ -52,30 +52,30 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
       </div>
 
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => setLang((prev) => (prev === "TH" ? "EN" : "TH"))}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-red-500 transition hover:bg-red-50"
-          title="สลับภาษา"
+        <div
+          role="group"
+          aria-label="สลับภาษา"
+          className="inline-flex items-center rounded-full bg-red-50 p-1 ring-1 ring-red-200/80"
         >
-          <svg
-            className="h-4 w-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="m5 8 6 6" />
-            <path d="m4 14 6-6 2-3" />
-            <path d="M2 5h12" />
-            <path d="M7 2h1" />
-            <path d="m22 22-5-10-5 10" />
-            <path d="M14 18h6" />
-          </svg>
-          <span>{lang}</span>
-        </button>
+          {(["TH", "EN"] as const).map((code) => {
+            const isActive = lang === code;
+            return (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLang(code)}
+                aria-pressed={isActive}
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-all ${
+                  isActive
+                    ? "bg-red-600 text-white shadow-xs"
+                    : "text-red-600/80 hover:text-red-700"
+                }`}
+              >
+                {code}
+              </button>
+            );
+          })}
+        </div>
 
         <button
           type="button"
