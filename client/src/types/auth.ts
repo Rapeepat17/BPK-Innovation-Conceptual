@@ -10,6 +10,7 @@ export interface AuthUser {
   userId: string;
   departmentId: number;
   employeeId: string;
+  username: string;
   fullName: string;
   email: string;
   phone: string | null;

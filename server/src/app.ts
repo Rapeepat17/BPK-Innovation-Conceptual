@@ -1,16 +1,23 @@
 import express, { type Request, type Response, type NextFunction } from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import prisma from "./config/prisma.js";
 import masterRoutes from "./modules/master/master.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import adminUserRoutes from "./modules/admin-users/adminUsers.routes.js";
 import adminDepartmentRoutes from "./modules/admin-departments/adminDepartments.routes.js";
+import adminProjectTypeRoutes from "./modules/admin-project-types/adminProjectTypes.routes.js";
+import adminHeroBannerRoutes from "./modules/admin-hero-banners/adminHeroBanners.routes.js";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const app = express();
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
+app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
 
 // Test API & Database connection
 app.get("/api/health", async (_req: Request, res: Response) => {
@@ -35,6 +42,8 @@ app.get("/api/health", async (_req: Request, res: Response) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/admin/users", adminUserRoutes);
 app.use("/api/admin/departments", adminDepartmentRoutes);
+app.use("/api/admin/project-types", adminProjectTypeRoutes);
+app.use("/api/admin/hero-banners", adminHeroBannerRoutes);
 app.use("/api", masterRoutes);
 
 // 404 Handler

@@ -251,6 +251,7 @@ model User {
   userId       String    @id @default(uuid()) @map("user_id") @db.Uuid
   departmentId Int       @map("department_id")
   employeeId   String    @unique @map("employee_id") @db.VarChar(10)
+  username     String    @unique @db.VarChar(50)
   fullName     String    @map("full_name") @db.VarChar(200)
   email        String    @unique @db.VarChar(255)
   passwordHash String    @map("password_hash") @db.VarChar(255)

@@ -154,11 +154,11 @@ export default function LoginPage() {
                   id="employeeId"
                   type="text"
                   required
-                  maxLength={10}
+                  maxLength={50}
                   value={employeeId}
                   onChange={(e) => setEmployeeId(e.target.value)}
-                  placeholder="Employee ID"
-                  aria-label="รหัสพนักงาน"
+                  placeholder="Username"
+                  aria-label="Username"
                   className="w-full rounded-xl border border-slate-200 bg-white py-3 pr-4 pl-11 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#0b1f3b] focus:outline-none focus:ring-2 focus:ring-[#0b1f3b]/10"
                 />
               </div>

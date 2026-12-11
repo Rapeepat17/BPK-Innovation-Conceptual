@@ -3,10 +3,14 @@ import type { AdminUserItem } from "../../../../../types/adminUser";
 
 interface UsersTableProps {
   users: AdminUserItem[];
-  totalCount: number;
+  filteredCount: number;
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
   currentUserId?: string;
   busyUserId: string | null;
   loading: boolean;
+  onPageChange: (page: number) => void;
   onEdit: (user: AdminUserItem) => void;
   onToggleStatus: (user: AdminUserItem) => void;
 }
@@ -47,13 +51,19 @@ function getInitials(fullName: string): string {
 
 export default function UsersTable({
   users,
-  totalCount,
+  filteredCount,
+  currentPage,
+  totalPages,
+  pageSize,
   currentUserId,
   busyUserId,
   loading,
+  onPageChange,
   onEdit,
   onToggleStatus,
 }: UsersTableProps) {
+  const startItem = filteredCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const endItem = Math.min(currentPage * pageSize, filteredCount);
   return (
     <>
       <div className="overflow-x-auto">
@@ -64,7 +74,6 @@ export default function UsersTable({
               <th className="px-3 py-3.5">บทบาท (Role)</th>
               <th className="px-3 py-3.5">หน่วยงาน</th>
               <th className="px-3 py-3.5">ข้อมูลติดต่อ</th>
-              <th className="px-3 py-3.5 text-center">ผลงาน</th>
               <th className="px-3 py-3.5">สถานะ</th>
               <th className="px-5 py-3.5 text-right">จัดการ</th>
             </tr>
@@ -72,13 +81,13 @@ export default function UsersTable({
           <tbody className="divide-y divide-slate-100 text-sm">
             {loading ? (
               <tr>
-                <td colSpan={7} className="px-6 py-16 text-center text-sm text-slate-400">
+                <td colSpan={6} className="px-6 py-16 text-center text-sm text-slate-400">
                   กำลังโหลดข้อมูลบัญชีผู้ใช้...
                 </td>
               </tr>
             ) : users.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-6 py-16 text-center">
+                <td colSpan={6} className="px-6 py-16 text-center">
                   <p className="text-sm font-medium text-slate-600">
                     ไม่พบบัญชีผู้ใช้ที่ตรงกับเงื่อนไข
                   </p>
@@ -116,6 +125,7 @@ export default function UsersTable({
                             )}
                           </div>
                           <p className="mt-0.5 text-xs whitespace-nowrap text-slate-400">
+                            @{item.username} ·{" "}
                             {item.position ? `${item.position} · ` : ""}
                             สร้างเมื่อ {formatThaiDate(item.createdAt)}
                           </p>
@@ -145,12 +155,6 @@ export default function UsersTable({
                       <div className="mt-0.5 text-xs text-slate-400">
                         {item.phone || "-"}
                       </div>
-                    </td>
-
-                    <td className="px-3 py-3.5 text-center align-middle whitespace-nowrap">
-                      <span className="inline-flex items-center rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold whitespace-nowrap text-slate-700">
-                        {item.projectCount} โครงการ
-                      </span>
                     </td>
 
                     <td className="px-3 py-3.5 align-middle whitespace-nowrap">
@@ -232,10 +236,49 @@ export default function UsersTable({
       </div>
 
       {!loading && (
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/50 px-5 py-3 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/50 px-5 py-3 text-xs text-slate-500">
           <span>
-            แสดง {users.length} จากทั้งหมด {totalCount} บัญชี
+            {filteredCount === 0
+              ? "แสดง 0 จากทั้งหมด 0 บัญชี"
+              : `แสดง ${startItem}–${endItem} จากทั้งหมด ${filteredCount} บัญชี`}
           </span>
+
+          {totalPages > 1 && (
+            <div className="inline-flex items-center gap-1">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => onPageChange(currentPage - 1)}
+                className="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                ก่อนหน้า
+              </button>
+
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  onClick={() => onPageChange(page)}
+                  className={`min-w-7 cursor-pointer rounded-lg px-2 py-1 font-semibold transition ${
+                    page === currentPage
+                      ? "bg-slate-900 text-white"
+                      : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  {page}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => onPageChange(currentPage + 1)}
+                className="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                ถัดไป
+              </button>
+            </div>
+          )}
         </div>
       )}
     </>

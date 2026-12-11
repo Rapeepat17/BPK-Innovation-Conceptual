@@ -35,6 +35,7 @@ export async function authenticate(
         userId: true,
         departmentId: true,
         employeeId: true,
+        username: true,
         fullName: true,
         email: true,
         phone: true,

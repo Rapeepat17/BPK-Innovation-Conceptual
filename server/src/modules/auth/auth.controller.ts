@@ -5,6 +5,7 @@ import {
   loginUser,
   registerUser,
   updateUserProfile,
+  updateUserUsername,
   type ChangePasswordInput,
   type LoginInput,
   type RegisterInput,
@@ -99,6 +100,29 @@ export async function patchPassword(
     res.json({
       success: true,
       message: "เปลี่ยนรหัสผ่านสำเร็จ",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function patchUsername(
+  req: Request<unknown, unknown, { username?: string }>,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const userId = req.user?.userId;
+    if (!userId) {
+      res.status(401).json({ success: false, message: "Unauthorized" });
+      return;
+    }
+
+    const data = await updateUserUsername(userId, req.body.username);
+    res.json({
+      success: true,
+      message: "อัปเดต Username สำเร็จ",
+      data,
     });
   } catch (error) {
     next(error);

@@ -5,6 +5,7 @@ import {
   getMe,
   patchPassword,
   patchProfile,
+  patchUsername,
   postLogin,
   postRegister,
 } from "./auth.controller.js";
@@ -17,5 +18,6 @@ router.get("/password-hint", getAuthPasswordHint);
 router.get("/me", authenticate, getMe);
 router.patch("/profile", authenticate, patchProfile);
 router.patch("/password", authenticate, patchPassword);
+router.patch("/username", authenticate, patchUsername);
 
 export default router;

@@ -9,6 +9,7 @@ const USER_SELECT = {
   userId: true,
   departmentId: true,
   employeeId: true,
+  username: true,
   fullName: true,
   email: true,
   phone: true,
@@ -37,6 +38,7 @@ type SelectedUser = {
   userId: string;
   departmentId: number;
   employeeId: string;
+  username: string;
   fullName: string;
   email: string;
   phone: string | null;
@@ -151,13 +153,18 @@ export async function createAdminUser(input: CreateAdminUserInput) {
 
   const parsedDepartmentId = await assertActiveDepartment(departmentId);
 
-  const [existingEmployee, existingEmail] = await Promise.all([
+  const [existingEmployee, existingUsername, existingEmail] = await Promise.all([
     prisma.user.findUnique({ where: { employeeId: normalizedEmployeeId } }),
+    prisma.user.findUnique({ where: { username: normalizedEmployeeId } }),
     prisma.user.findUnique({ where: { email: normalizedEmail } }),
   ]);
 
   if (existingEmployee) {
     throw new HttpError(409, "รหัสพนักงานนี้มีอยู่ในระบบแล้ว");
+  }
+
+  if (existingUsername) {
+    throw new HttpError(409, "Username นี้มีอยู่ในระบบแล้ว");
   }
 
   if (existingEmail) {
@@ -169,6 +176,7 @@ export async function createAdminUser(input: CreateAdminUserInput) {
   const created = await prisma.user.create({
     data: {
       employeeId: normalizedEmployeeId,
+      username: normalizedEmployeeId,
       fullName: fullName.trim(),
       email: normalizedEmail,
       passwordHash,

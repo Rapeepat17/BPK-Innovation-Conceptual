@@ -90,42 +90,72 @@ async function main() {
   // 2. Seed Project Types
   const projectTypeSeeds = [
     {
-      typeCode: "SERVICE",
-      typeName: "นวัตกรรมบริการ (Service Innovation)",
-      description: "การปรับปรุงขั้นตอนและประสบการณ์การให้บริการผู้ป่วย",
+      typeCode: "SIMPLE_INNOVATIVE",
+      typeName: "Simple / Innovative",
+      description: "โครงการนวัตกรรมและแนวคิดริเริ่มสร้างสรรค์",
       sortOrder: 1,
     },
     {
-      typeCode: "PRODUCT",
-      typeName: "นวัตกรรมสิ่งประดิษฐ์และอุปกรณ์ (Product / Device)",
-      description: "อุปกรณ์ เครื่องมือ หรือสิ่งประดิษฐ์ทางการแพทย์และงานสนับสนุน",
+      typeCode: "CQI_INTERMEDIATE",
+      typeName: "CQI-Intermediate (PDSA 2nd loop)",
+      description: "การพัฒนาคุณภาพต่อเนื่อง รอบ PDSA ที่ 2",
       sortOrder: 2,
     },
     {
-      typeCode: "DIGITAL",
-      typeName: "นวัตกรรมดิจิทัลและระบบงาน (Digital / Process)",
-      description: "ซอฟต์แวร์ ระบบอัตโนมัติ หรือการปรับกระบวนการทำงาน",
+      typeCode: "CQI_STRONGER",
+      typeName: "CQI-Stronger (PDSA 3rd loop up)",
+      description: "การพัฒนาคุณภาพต่อเนื่อง รอบ PDSA ที่ 3 ขึ้นไป",
       sortOrder: 3,
     },
     {
-      typeCode: "CQI_R2R",
-      typeName: "พัฒนาคุณภาพต่อเนื่อง (CQI / R2R)",
-      description: "โครงการพัฒนาคุณภาพงานประจำและงานวิจัยจากงานประจำ",
+      typeCode: "R2R_RESEARCH",
+      typeName: "R2R / Research",
+      description: "งานวิจัยจากงานประจำและงานวิจัยทางคลินิก/องค์กร",
       sortOrder: 4,
     },
   ];
 
   for (const pt of projectTypeSeeds) {
-    await prisma.projectType.upsert({
-      where: { typeCode: pt.typeCode },
-      update: {
-        typeName: pt.typeName,
-        description: pt.description,
-        sortOrder: pt.sortOrder,
-        isActive: true,
+    const existing = await prisma.projectType.findFirst({
+      where: {
+        OR: [{ typeCode: pt.typeCode }, { typeName: pt.typeName }],
       },
-      create: pt,
     });
+
+    if (existing) {
+      await prisma.projectType.update({
+        where: { projectTypeId: existing.projectTypeId },
+        data: {
+          typeName: pt.typeName,
+          description: pt.description,
+          sortOrder: pt.sortOrder,
+          isActive: true,
+        },
+      });
+    } else {
+      await prisma.projectType.create({ data: pt });
+    }
+  }
+
+  // Remove or deactivate legacy 4 project types if no longer referenced
+  const legacyProjectTypes = await prisma.projectType.findMany({
+    where: { typeCode: { in: ["SERVICE", "PRODUCT", "DIGITAL", "CQI_R2R"] } },
+    include: {
+      _count: { select: { projects: true } },
+    },
+  });
+
+  for (const pt of legacyProjectTypes) {
+    if (pt._count.projects === 0) {
+      await prisma.projectType.delete({
+        where: { projectTypeId: pt.projectTypeId },
+      });
+    } else {
+      await prisma.projectType.update({
+        where: { projectTypeId: pt.projectTypeId },
+        data: { isActive: false },
+      });
+    }
   }
 
   // 3. Seed Evaluation Criteria (Total 100 points)
@@ -262,6 +292,7 @@ async function main() {
       where: { email: user.email },
       update: {
         employeeId: user.employeeId,
+        username: user.employeeId,
         fullName: user.fullName,
         departmentId: user.departmentId,
         passwordHash: defaultPasswordHash,
@@ -272,6 +303,7 @@ async function main() {
       },
       create: {
         ...user,
+        username: user.employeeId,
         passwordHash: defaultPasswordHash,
       },
     });

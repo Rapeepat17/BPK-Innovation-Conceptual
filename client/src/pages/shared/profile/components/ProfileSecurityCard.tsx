@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../../../../hooks/useAuth";
-import { changePassword } from "../../../../services/authService";
+import { changePassword, updateUsername } from "../../../../services/authService";
 
 interface PasswordInputProps {
   id: string;
@@ -78,14 +78,29 @@ function PasswordInput({
 export default function ProfileSecurityCard() {
   const { user, updateUser } = useAuth();
 
+  const [username, setUsername] = useState(user?.username ?? "");
+  const [usernameSubmitting, setUsernameSubmitting] = useState(false);
+  const [usernameError, setUsernameError] = useState<string | null>(null);
+  const [usernameSuccess, setUsernameSuccess] = useState<string | null>(null);
+
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordHint, setPasswordHint] = useState(user?.passwordHint ?? "");
 
   useEffect(() => {
+    setUsername(user?.username ?? "");
+  }, [user?.username]);
+
+  useEffect(() => {
     setPasswordHint(user?.passwordHint ?? "");
   }, [user?.passwordHint]);
+
+  useEffect(() => {
+    if (!usernameSuccess) return;
+    const timer = window.setTimeout(() => setUsernameSuccess(null), 3000);
+    return () => window.clearTimeout(timer);
+  }, [usernameSuccess]);
 
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
@@ -95,6 +110,36 @@ export default function ProfileSecurityCard() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const handleUsernameSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setUsernameError(null);
+    setUsernameSuccess(null);
+
+    const trimmed = username.trim();
+    if (trimmed.length < 3 || trimmed.length > 50) {
+      setUsernameError("Username ต้องมีความยาว 3–50 ตัวอักษร");
+      return;
+    }
+
+    if (!/^[a-zA-Z0-9._-]+$/.test(trimmed)) {
+      setUsernameError("Username ใช้ได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข และ . _ -");
+      return;
+    }
+
+    setUsernameSubmitting(true);
+    try {
+      const updated = await updateUsername(trimmed);
+      updateUser(updated);
+      setUsernameSuccess("อัปเดต Username เรียบร้อยแล้ว");
+    } catch (err) {
+      setUsernameError(
+        err instanceof Error ? err.message : "ไม่สามารถอัปเดต Username ได้"
+      );
+    } finally {
+      setUsernameSubmitting(false);
+    }
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -157,9 +202,60 @@ export default function ProfileSecurityCard() {
           ความปลอดภัยและรหัสผ่าน
         </h2>
         <p className="mt-0.5 text-xs text-slate-500">
-          เปลี่ยนรหัสผ่านและคำใบ้รหัสผ่านเพื่อความปลอดภัยของบัญชี
+          เปลี่ยน Username, รหัสผ่าน และคำใบ้รหัสผ่านเพื่อความปลอดภัยของบัญชี
         </p>
       </div>
+
+      {/* Username Form */}
+      <form
+        onSubmit={handleUsernameSubmit}
+        className="mt-5 space-y-3 border-b border-slate-100 pb-6"
+      >
+        {usernameError && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">
+            {usernameError}
+          </div>
+        )}
+        {usernameSuccess && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700">
+            {usernameSuccess}
+          </div>
+        )}
+
+        <div>
+          <label
+            htmlFor="profile-username"
+            className="block text-xs font-semibold text-slate-700"
+          >
+            Username
+          </label>
+          <div className="mt-1.5 flex flex-wrap gap-3">
+            <input
+              id="profile-username"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              maxLength={50}
+              placeholder="กรอก Username ที่ต้องการ"
+              className="min-w-[220px] flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            />
+            <button
+              type="submit"
+              disabled={
+                usernameSubmitting ||
+                !username.trim() ||
+                username.trim() === (user?.username ?? "")
+              }
+              className="shrink-0 cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {usernameSubmitting ? "กำลังบันทึก..." : "บันทึก"}
+            </button>
+          </div>
+          <p className="mt-1 text-xs text-slate-400">
+            ใช้ภาษาอังกฤษ ตัวเลข และ . _ - (3–50 ตัวอักษร)
+          </p>
+        </div>
+      </form>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         {errorMessage && (
@@ -240,48 +336,57 @@ export default function ProfileSecurityCard() {
 
       {showConfirmModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-password-modal-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-start gap-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-              </span>
+          <div className="relative w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setShowConfirmModal(false)}
+              disabled={isSubmitting}
+              aria-label="ปิดหน้าต่าง"
+              className="absolute top-4 right-4 cursor-pointer rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
 
-              <div>
-                <h3
-                  id="confirm-password-modal-title"
-                  className="text-base font-bold text-slate-900"
-                >
-                  ยืนยันการเปลี่ยนรหัสผ่าน
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                  เมื่อยืนยันแล้ว ระบบจะบันทึกรหัสผ่านใหม่สำหรับบัญชีของคุณทันที
-                  โปรดตรวจสอบให้แน่ใจว่าคุณจำรหัสผ่านใหม่ได้
-                </p>
-              </div>
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-700">
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+            <h3
+              id="confirm-password-modal-title"
+              className="mt-4 text-base font-bold text-slate-900"
+            >
+              ยืนยันการเปลี่ยนรหัสผ่าน
+            </h3>
+
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+              ระบบจะบันทึกรหัสผ่านใหม่สำหรับบัญชีของคุณทันที
+            </p>
+
+            <div className="mt-6 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
                 disabled={isSubmitting}
-                className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                className="cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
               >
                 ยกเลิก
               </button>
@@ -289,9 +394,9 @@ export default function ProfileSecurityCard() {
                 type="button"
                 onClick={handleConfirmChangePassword}
                 disabled={isSubmitting}
-                className="cursor-pointer rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="cursor-pointer rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isSubmitting ? "กำลังอัปเดต..." : "ยืนยันเปลี่ยนรหัสผ่าน"}
+                {isSubmitting ? "กำลังบันทึก..." : "ยืนยัน"}
               </button>
             </div>
           </div>

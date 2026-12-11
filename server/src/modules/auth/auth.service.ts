@@ -79,13 +79,22 @@ export async function registerUser(input: RegisterInput, meta: RequestMeta) {
 
   const existing = await prisma.user.findFirst({
     where: {
-      OR: [{ email: normalizedEmail }, { employeeId: normalizedEmployeeId }],
+      OR: [
+        { email: normalizedEmail },
+        { employeeId: normalizedEmployeeId },
+        { username: normalizedEmployeeId },
+      ],
     },
-    select: { email: true, employeeId: true },
+    select: { email: true, employeeId: true, username: true },
   });
 
   if (existing) {
-    const conflictLabel = existing.email === normalizedEmail ? "อีเมลนี้" : "รหัสพนักงานนี้";
+    const conflictLabel =
+      existing.email === normalizedEmail
+        ? "อีเมลนี้"
+        : existing.employeeId === normalizedEmployeeId
+        ? "รหัสพนักงานนี้"
+        : "Username นี้";
     throw new HttpError(409, `${conflictLabel}ถูกใช้งานแล้ว`);
   }
 
@@ -101,6 +110,7 @@ export async function registerUser(input: RegisterInput, meta: RequestMeta) {
   const user = await prisma.user.create({
     data: {
       employeeId: normalizedEmployeeId,
+      username: normalizedEmployeeId,
       fullName: fullName.trim(),
       email: normalizedEmail,
       passwordHash,
@@ -146,8 +156,13 @@ export async function loginUser(input: LoginInput, meta: RequestMeta) {
     throw new HttpError(400, "กรุณากรอกรหัสพนักงานและรหัสผ่าน");
   }
 
-  const user = await prisma.user.findUnique({
-    where: { employeeId: normalizedEmployeeId },
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { username: normalizedEmployeeId },
+        { employeeId: normalizedEmployeeId },
+      ],
+    },
     include: {
       department: { select: USER_DEPARTMENT_SELECT },
     },
@@ -198,8 +213,10 @@ export async function getPasswordHint(employeeIdRaw: string) {
     throw new HttpError(400, "employeeId is required");
   }
 
-  const user = await prisma.user.findUnique({
-    where: { employeeId },
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [{ username: employeeId }, { employeeId }],
+    },
     select: { passwordHint: true, isActive: true },
   });
 
@@ -318,4 +335,44 @@ export async function changeUserPassword(userId: string, input: ChangePasswordIn
       ...(passwordHint !== undefined ? { passwordHint } : {}),
     },
   });
+}
+
+const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;
+
+export async function updateUserUsername(userId: string, usernameRaw?: string) {
+  const username = (usernameRaw ?? "").trim();
+
+  if (!username) {
+    throw new HttpError(400, "กรุณาระบุ Username");
+  }
+
+  if (username.length < 3 || username.length > 50) {
+    throw new HttpError(400, "Username ต้องมีความยาว 3–50 ตัวอักษร");
+  }
+
+  if (!USERNAME_REGEX.test(username)) {
+    throw new HttpError(
+      400,
+      "Username ใช้ได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข และ . _ -"
+    );
+  }
+
+  const existing = await prisma.user.findUnique({
+    where: { username },
+    select: { userId: true },
+  });
+
+  if (existing && existing.userId !== userId) {
+    throw new HttpError(409, "Username นี้ถูกใช้งานแล้ว");
+  }
+
+  const updated = await prisma.user.update({
+    where: { userId },
+    data: { username },
+    include: {
+      department: { select: USER_DEPARTMENT_SELECT },
+    },
+  });
+
+  return sanitizeUser(updated);
 }
