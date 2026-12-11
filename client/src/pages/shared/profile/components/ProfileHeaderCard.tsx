@@ -80,7 +80,7 @@ export default function ProfileHeaderCard({ user }: ProfileHeaderCardProps) {
               หน่วยงาน
             </p>
             <p className="mt-1 truncate text-sm font-semibold text-slate-800">
-              {user.department.departmentName} ({user.department.departmentCode})
+              {user.department.departmentName}
             </p>
           </div>
         </div>
