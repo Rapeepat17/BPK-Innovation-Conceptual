@@ -41,6 +41,7 @@ export async function authenticate(
         role: true,
         position: true,
         specialty: true,
+        passwordHint: true,
         isActive: true,
         department: {
           select: {

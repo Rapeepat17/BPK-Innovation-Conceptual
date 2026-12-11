@@ -16,6 +16,7 @@ export interface AuthUser {
   role: UserRole;
   position: string | null;
   specialty: string | null;
+  passwordHint?: string | null;
   isActive: boolean;
   department: DepartmentSummary;
 }
