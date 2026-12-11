@@ -54,3 +54,6 @@ npm run seed                               # เพิ่มข้อมูล�
 
 git fetch origin main
 git merge origin/main
+
+
+หมายเหตุสำหรับเครื่องเพื่อน: เมื่อเพื่อน git pull แล้ว ให้รัน npx prisma migrate deploy && npx prisma generate && npm run seed ในโฟลเดอร์ server/ เพื่ออัปเดตคอลัมน์ username ครับ

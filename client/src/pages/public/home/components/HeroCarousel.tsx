@@ -2,17 +2,27 @@ import { useEffect, useState } from "react";
 import bpkHospitalDayImg from "../../../../assets/bpk-hospital-day.webp";
 import bpkHospitalImg from "../../../../assets/bpk-hospital.jpg";
 import pdcaQualityCenterImg from "../../../../assets/pdca-quality-center.jpg";
+import { fetchPublicHeroBanners } from "../../../../services/masterService";
 
-const HERO_SLIDES = [
+interface HeroSlide {
+  id: string;
+  src: string;
+  alt: string;
+}
+
+const DEFAULT_HERO_SLIDES: HeroSlide[] = [
   {
+    id: "default-1",
     src: bpkHospitalImg,
     alt: "อาคารโรงพยาบาลกรุงเทพภูเก็ต",
   },
   {
+    id: "default-2",
     src: bpkHospitalDayImg,
     alt: "อาคารโรงพยาบาลกรุงเทพภูเก็ต บรรยากาศช่วงกลางวัน",
   },
   {
+    id: "default-3",
     src: pdcaQualityCenterImg,
     alt: "วงจร PDCA ศูนย์พัฒนาคุณภาพ โรงพยาบาลกรุงเทพภูเก็ต",
   },
@@ -21,34 +31,59 @@ const HERO_SLIDES = [
 const AUTO_SLIDE_INTERVAL_MS = 3000;
 
 export default function HeroCarousel() {
+  const [slides, setSlides] = useState<HeroSlide[]>(DEFAULT_HERO_SLIDES);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicHeroBanners()
+      .then((banners) => {
+        if (!cancelled && banners.length > 0) {
+          setSlides(
+            banners.map((b) => ({
+              id: b.bannerId,
+              src: b.imageUrl,
+              alt: b.altText || b.title,
+            }))
+          );
+          setActiveSlide(0);
+        }
+      })
+      .catch(() => {
+        // Fallback to default slides when API is unavailable
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const handlePrev = () => {
     setActiveSlide((prev) =>
-      prev === 0 ? HERO_SLIDES.length - 1 : prev - 1
+      prev === 0 ? slides.length - 1 : prev - 1
     );
   };
 
   const handleNext = () => {
     setActiveSlide((prev) =>
-      prev === HERO_SLIDES.length - 1 ? 0 : prev + 1
+      prev === slides.length - 1 ? 0 : prev + 1
     );
   };
 
   useEffect(() => {
-    if (isPaused) {
+    if (isPaused || slides.length <= 1) {
       return;
     }
 
     const timer = window.setInterval(() => {
       setActiveSlide((prev) =>
-        prev === HERO_SLIDES.length - 1 ? 0 : prev + 1
+        prev === slides.length - 1 ? 0 : prev + 1
       );
     }, AUTO_SLIDE_INTERVAL_MS);
 
     return () => window.clearInterval(timer);
-  }, [activeSlide, isPaused]);
+  }, [activeSlide, isPaused, slides.length]);
 
   return (
     <div className="relative lg:col-span-7">
@@ -59,9 +94,9 @@ export default function HeroCarousel() {
         onMouseLeave={() => setIsPaused(false)}
       >
         <div className="relative aspect-[16/10] w-full lg:aspect-[16/10.5]">
-          {HERO_SLIDES.map((slide, idx) => (
+          {slides.map((slide, idx) => (
             <img
-              key={slide.alt}
+              key={slide.id}
               src={slide.src}
               alt={slide.alt}
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
@@ -112,9 +147,9 @@ export default function HeroCarousel() {
         </button>
 
         <div className="absolute inset-x-0 bottom-3.5 flex items-center justify-center gap-2">
-          {HERO_SLIDES.map((slide, idx) => (
+          {slides.map((slide, idx) => (
             <button
-              key={slide.alt}
+              key={slide.id}
               type="button"
               aria-label={`สไลด์ที่ ${idx + 1}`}
               onClick={() => setActiveSlide(idx)}

@@ -19,6 +19,8 @@ import UsersTable from "./components/UsersTable";
 type RoleFilter = "ALL" | UserRole;
 type StatusFilter = "ALL" | "ACTIVE" | "INACTIVE";
 
+const PAGE_SIZE = 10;
+
 export default function UsersSettingsTab() {
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<AdminUserItem[]>([]);
@@ -26,6 +28,7 @@ export default function UsersSettingsTab() {
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("ALL");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
@@ -88,6 +91,7 @@ export default function UsersSettingsTab() {
       const haystack = [
         item.fullName,
         item.employeeId,
+        item.username,
         item.email,
         item.phone ?? "",
         item.department?.departmentName ?? "",
@@ -98,6 +102,18 @@ export default function UsersSettingsTab() {
       return haystack.includes(q);
     });
   }, [users, roleFilter, statusFilter, searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [roleFilter, statusFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginatedUsers = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredUsers.slice(start, start + PAGE_SIZE);
+  }, [filteredUsers, safePage]);
 
   function openCreateModal() {
     setModalMode("create");
@@ -166,13 +182,6 @@ export default function UsersSettingsTab() {
       value: stats.ADMIN,
       accent: "text-violet-600",
     },
-  ];
-
-  const roleTabs: { key: RoleFilter; label: string }[] = [
-    { key: "ALL", label: `ทั้งหมด (${stats.ALL})` },
-    { key: "USER", label: `USER (${stats.USER})` },
-    { key: "WORKING_TEAM", label: `WORKING_TEAM (${stats.WORKING_TEAM})` },
-    { key: "ADMIN", label: `ADMIN (${stats.ADMIN})` },
   ];
 
   return (
@@ -283,26 +292,6 @@ export default function UsersSettingsTab() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
-              {roleTabs.map((tab) => {
-                const active = roleFilter === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setRoleFilter(tab.key)}
-                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
-                      active
-                        ? "bg-slate-900 text-white shadow-xs"
-                        : "text-slate-600 hover:bg-white hover:text-slate-900"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
@@ -316,11 +305,15 @@ export default function UsersSettingsTab() {
         </div>
 
         <UsersTable
-          users={filteredUsers}
-          totalCount={users.length}
+          users={paginatedUsers}
+          filteredCount={filteredUsers.length}
+          currentPage={safePage}
+          totalPages={totalPages}
+          pageSize={PAGE_SIZE}
           currentUserId={currentUser?.userId}
           busyUserId={busyUserId}
           loading={loading}
+          onPageChange={setCurrentPage}
           onEdit={openEditModal}
           onToggleStatus={(target) => void handleToggleStatus(target)}
         />

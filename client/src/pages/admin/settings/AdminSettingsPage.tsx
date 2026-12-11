@@ -2,6 +2,8 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import UsersSettingsTab from "./users/UsersSettingsTab";
 import DepartmentsSettingsTab from "./departments/DepartmentsSettingsTab";
+import ProjectTypesSettingsTab from "./project-types/ProjectTypesSettingsTab";
+import HeroBannersSettingsTab from "./hero-banners/HeroBannersSettingsTab";
 
 type SettingsTabKey =
   | "users"
@@ -136,6 +138,10 @@ export default function AdminSettingsPage() {
         <UsersSettingsTab />
       ) : activeTab === "departments" ? (
         <DepartmentsSettingsTab />
+      ) : activeTab === "projectTypes" ? (
+        <ProjectTypesSettingsTab />
+      ) : activeTab === "banners" ? (
+        <HeroBannersSettingsTab />
       ) : (
         <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">

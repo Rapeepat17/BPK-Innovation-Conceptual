@@ -11,6 +11,9 @@ dist/
 build/
 *.tsbuildinfo
 
+# Uploaded files
+server/uploads/
+
 # Logs
 *.log
 

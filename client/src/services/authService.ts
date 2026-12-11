@@ -52,3 +52,10 @@ export async function changePassword(
     body: JSON.stringify(payload),
   });
 }
+
+export async function updateUsername(username: string): Promise<AuthUser> {
+  return apiRequest<AuthUser>("/api/auth/username", {
+    method: "PATCH",
+    body: JSON.stringify({ username }),
+  });
+}

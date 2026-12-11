@@ -138,11 +138,11 @@ export default function ProfileInfoForm({ user }: ProfileInfoFormProps) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-xs font-semibold text-slate-500">
-              รหัสพนักงาน
+              Username
             </label>
             <input
               type="text"
-              value={user.employeeId}
+              value={user.username}
               disabled
               className="mt-1.5 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-500"
             />

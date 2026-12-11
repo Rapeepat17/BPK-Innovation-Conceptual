@@ -27,3 +27,17 @@ export async function listActiveProgramLevels() {
     orderBy: { sortOrder: "asc" },
   });
 }
+
+export async function listActiveHeroBanners() {
+  return prisma.heroBanner.findMany({
+    where: { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: {
+      bannerId: true,
+      title: true,
+      altText: true,
+      imageUrl: true,
+      sortOrder: true,
+    },
+  });
+}
