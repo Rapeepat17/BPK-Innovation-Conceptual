@@ -7,6 +7,8 @@ import PdcaWorkflowSection from "../pdca/components/PdcaWorkflowSection";
 import TrackingSection from "../tracking/components/TrackingSection";
 import HeroCarousel from "./components/HeroCarousel";
 import HeroContent from "./components/HeroContent";
+import RevealOnScroll from "./components/RevealOnScroll";
+import ScrollToTopButton from "./components/ScrollToTopButton";
 
 export default function HomePage() {
   const { isAuthenticated, user } = useAuth();
@@ -24,9 +26,9 @@ export default function HomePage() {
   }, [hash]);
 
   return (
-    <main className="bg-[#f8fafc] text-slate-900">
+    <main className="bg-[#f4f7fb] text-slate-900">
       {/* Section 1: Hero */}
-      <section className="relative flex min-h-[calc(100dvh-76px)] items-center overflow-hidden bg-[#060c22] text-white">
+      <section className="relative flex min-h-[calc(100dvh-76px)] flex-col justify-center overflow-hidden bg-[#060c22] text-white">
         <SmokeBackground />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060c22]/25 via-transparent to-[#060c22]/50" />
 
@@ -34,13 +36,43 @@ export default function HomePage() {
           <HeroContent authTarget={authTarget} />
           <HeroCarousel />
         </div>
+
+        {/* Scroll Down Cue */}
+        <button
+          type="button"
+          onClick={() =>
+            document
+              .getElementById("pdca")
+              ?.scrollIntoView({ behavior: "smooth" })
+          }
+          className="relative z-10 mx-auto mb-5 hidden cursor-pointer flex-col items-center gap-1 text-[11px] font-medium text-slate-300/80 transition hover:text-white lg:flex"
+        >
+          <span>เลื่อนลงเพื่อดูขั้นตอน PDCA</span>
+          <svg
+            className="h-4 w-4 animate-bounce"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
       </section>
 
       {/* Section 2: PDCA 4-Step Workflow */}
-      <PdcaWorkflowSection />
+      <RevealOnScroll>
+        <PdcaWorkflowSection />
+      </RevealOnScroll>
 
       {/* Section 3: Public Tracking Search */}
-      <TrackingSection />
+      <RevealOnScroll delayMs={100}>
+        <TrackingSection />
+      </RevealOnScroll>
+
+      <ScrollToTopButton />
     </main>
   );
 }

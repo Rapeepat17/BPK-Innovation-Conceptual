@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import bpkLogo from "../../assets/bpk-logo.png";
 import { useAuth } from "../../hooks/useAuth";
@@ -12,13 +12,40 @@ const NAV_ITEMS = [
   { to: "/dashboard", label: "แดชบอร์ด" },
 ];
 
+type HomeSectionId = "home" | "pdca" | "tracking";
+
 export default function PublicNavbar() {
   const { isAuthenticated, user } = useAuth();
-  const { pathname, hash } = useLocation();
+  const { pathname } = useLocation();
   const [lang, setLang] = useState<"TH" | "EN">("TH");
+  const [activeSection, setActiveSection] = useState<HomeSectionId>("home");
+
+  useEffect(() => {
+    const updateScrollState = () => {
+      if (pathname !== "/") {
+        return;
+      }
+
+      const trackingEl = document.getElementById("tracking");
+      const pdcaEl = document.getElementById("pdca");
+      const offset = 160;
+
+      if (trackingEl && trackingEl.getBoundingClientRect().top <= offset) {
+        setActiveSection("tracking");
+      } else if (pdcaEl && pdcaEl.getBoundingClientRect().top <= offset) {
+        setActiveSection("pdca");
+      } else {
+        setActiveSection("home");
+      }
+    };
+
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
+  }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-30 border-t-[3px] border-t-red-600 border-b border-slate-100 bg-white shadow-xs">
+    <header className="sticky top-0 z-30 border-t-[3px] border-t-red-600 border-b border-slate-100 bg-white/95 shadow-xs backdrop-blur-xs">
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-6 px-6 py-4 lg:px-10">
         <Link to="/" className="flex shrink-0 items-center gap-3">
           <img
@@ -61,14 +88,12 @@ export default function PublicNavbar() {
                 }}
                 className={({ isActive }) => {
                   const active = isPdcaItem
-                    ? pathname === "/" && hash === "#pdca"
+                    ? pathname === "/" && activeSection === "pdca"
                     : isTrackingItem
-                    ? (pathname === "/" && hash === "#tracking") ||
+                    ? (pathname === "/" && activeSection === "tracking") ||
                       pathname === "/tracking"
                     : isHomeItem
-                    ? pathname === "/" &&
-                      hash !== "#pdca" &&
-                      hash !== "#tracking"
+                    ? pathname === "/" && activeSection === "home"
                     : isActive;
 
                   return `whitespace-nowrap text-[14px] font-semibold transition-colors ${
@@ -85,30 +110,30 @@ export default function PublicNavbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setLang((prev) => (prev === "TH" ? "EN" : "TH"))}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-red-500 transition hover:bg-red-50"
-            title="สลับภาษา"
+          <div
+            role="group"
+            aria-label="สลับภาษา"
+            className="inline-flex items-center rounded-full bg-red-50 p-1 ring-1 ring-red-200/80"
           >
-            <svg
-              className="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m5 8 6 6" />
-              <path d="m4 14 6-6 2-3" />
-              <path d="M2 5h12" />
-              <path d="M7 2h1" />
-              <path d="m22 22-5-10-5 10" />
-              <path d="M14 18h6" />
-            </svg>
-            <span>{lang}</span>
-          </button>
+            {(["TH", "EN"] as const).map((code) => {
+              const isActive = lang === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLang(code)}
+                  aria-pressed={isActive}
+                  className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-all ${
+                    isActive
+                      ? "bg-red-600 text-white shadow-xs"
+                      : "text-red-600/80 hover:text-red-700"
+                  }`}
+                >
+                  {code}
+                </button>
+              );
+            })}
+          </div>
 
           {isAuthenticated && user ? (
             <Link

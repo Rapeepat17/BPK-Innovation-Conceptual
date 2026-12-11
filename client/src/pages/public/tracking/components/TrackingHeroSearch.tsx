@@ -1,3 +1,4 @@
+import SectionHeader from "../../../../components/public/SectionHeader";
 import { QUICK_SEARCH_TAGS } from "./trackingData";
 
 interface TrackingHeroSearchProps {
@@ -12,27 +13,28 @@ export default function TrackingHeroSearch({
   onSelectTag,
 }: TrackingHeroSearchProps) {
   return (
-    <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
-      <p className="text-xs font-medium tracking-wide text-slate-300 sm:text-sm">
-        ตรวจสอบสถานะสาธารณะ{" "}
-        <span className="mx-1.5 text-slate-500">/</span>{" "}
-        <span className="font-semibold text-sky-400">ไม่ต้องเข้าสู่ระบบ</span>
-      </p>
+    <div>
+      <SectionHeader
+        eyebrow="ตรวจสอบสถานะสาธารณะ"
+        title="ค้นหาและตรวจสอบสถานะผลงานพัฒนาคุณภาพ"
+        description="ค้นหาด้วยรหัสโครงการ ชื่อโครงการ หรือหน่วยงาน เพื่อดูสถานะ PDCA ปัจจุบัน กำหนดการนัดหมาย และเอกสาร PDF"
+        badge={
+          <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-200/90 bg-slate-50/90 px-3.5 py-2 text-xs font-medium text-slate-600">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-sky-500" />
+            </span>
+            <span>ค้นหาจากรหัส / ชื่อ / หน่วยงาน</span>
+          </div>
+        }
+      />
 
-      <h2 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-4xl">
-        ค้นหาและตรวจสอบสถานะผลงานพัฒนาคุณภาพ
-      </h2>
-
-      <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">
-        ค้นหาสถานะปัจจุบัน ความคืบหน้าตามวงจร PDCA กำหนดการนัดหมาย และเปิดดูเอกสาร
-        PDF ได้ทันที
-      </p>
-
-      <div className="mx-auto mt-8 max-w-2xl">
-        <div className="relative flex items-center overflow-hidden rounded-2xl border border-white/20 bg-white shadow-xl shadow-slate-950/30 focus-within:ring-2 focus-within:ring-sky-400">
-          <span className="pointer-events-none flex items-center pl-4 text-slate-400 sm:pl-5">
+      {/* Unified Search Panel */}
+      <div className="mt-8 rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-sky-50/45 to-blue-50/60 p-4 sm:p-5">
+        <div className="relative flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs transition-all duration-200 focus-within:border-[#0b1f3b] focus-within:shadow-md focus-within:shadow-slate-900/5 focus-within:ring-2 focus-within:ring-[#0b1f3b]/10">
+          <span className="pointer-events-none flex items-center pl-4 text-slate-400">
             <svg
-              className="h-5 w-5"
+              className="h-5 w-5 text-[#0b1f3b]/60"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -49,9 +51,14 @@ export default function TrackingHeroSearch({
             type="text"
             value={query}
             onChange={(e) => onChangeQuery(e.target.value)}
-            placeholder="กรอกรหัสโครงการ (เช่น QC-2569-001) หรือ ชื่อโครงการ..."
-            aria-label="ค้นหารหัสโครงการหรือชื่อโครงการ"
-            className="w-full bg-transparent px-3.5 py-4 text-sm text-slate-900 placeholder-slate-400 focus:outline-none sm:text-base"
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && query) {
+                onChangeQuery("");
+              }
+            }}
+            placeholder="กรอกรหัสโครงการ (เช่น QC-2569-001) ชื่อโครงการ หรือหน่วยงาน..."
+            aria-label="ค้นหารหัสโครงการ ชื่อโครงการ หรือหน่วยงาน"
+            className="w-full bg-transparent px-3.5 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none sm:py-3.5 sm:text-[15px]"
           />
 
           {query && (
@@ -59,7 +66,8 @@ export default function TrackingHeroSearch({
               type="button"
               onClick={() => onChangeQuery("")}
               aria-label="ล้างคำค้นหา"
-              className="mr-3 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              title="กด Esc เพื่อล้าง"
+              className="mr-2 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
             >
               <svg
                 className="h-4 w-4"
@@ -75,24 +83,48 @@ export default function TrackingHeroSearch({
               </svg>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => onChangeQuery(query.trim())}
+            className="mr-1.5 hidden shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#071c3a] to-[#12396b] px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:from-[#0b2750] hover:to-[#184885] sm:inline-flex"
+          >
+            <span>ค้นหา</span>
+          </button>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span className="text-slate-300">ลองค้นหา:</span>
-          {QUICK_SEARCH_TAGS.map((tag) => (
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium text-slate-500">คำค้นหาแนะนำ:</span>
+            {QUICK_SEARCH_TAGS.map((tag) => {
+              const isSelected =
+                query.trim().toLowerCase() === tag.toLowerCase();
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => onSelectTag(tag)}
+                  className={`cursor-pointer rounded-lg border px-3 py-1 font-medium transition-all duration-150 ${
+                    isSelected
+                      ? "border-[#0b1f3b] bg-[#0b1f3b] text-white shadow-2xs"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-700"
+                  }`}
+                >
+                  {tag}
+                </button>
+              );
+            })}
+          </div>
+
+          {query.trim() && (
             <button
-              key={tag}
               type="button"
-              onClick={() => onSelectTag(tag)}
-              className={`cursor-pointer rounded-lg border px-2.5 py-1 font-medium transition ${
-                query.trim().toLowerCase() === tag.toLowerCase()
-                  ? "border-sky-400 bg-sky-500/25 text-white"
-                  : "border-white/15 bg-white/10 text-slate-200 hover:bg-white/20"
-              }`}
+              onClick={() => onChangeQuery("")}
+              className="cursor-pointer text-xs font-semibold text-blue-700 transition hover:text-blue-900"
             >
-              {tag}
+              ล้างคำค้นหา (Esc)
             </button>
-          ))}
+          )}
         </div>
       </div>
     </div>
