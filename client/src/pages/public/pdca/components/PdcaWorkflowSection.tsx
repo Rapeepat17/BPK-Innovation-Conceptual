@@ -39,7 +39,7 @@ export default function PdcaWorkflowSection() {
   return (
     <section
       id="pdca"
-      className="scroll-mt-20 border-b border-slate-200/70 bg-white py-16 sm:py-20"
+      className="scroll-mt-20 bg-white pt-14 pb-10 sm:pt-16 sm:pb-12"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >

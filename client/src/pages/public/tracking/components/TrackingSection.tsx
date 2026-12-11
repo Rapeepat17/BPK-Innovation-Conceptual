@@ -49,14 +49,15 @@ export default function TrackingSection() {
   return (
     <section
       id="tracking"
-      className="scroll-mt-20 bg-[#f4f7fb] py-14 text-slate-900 sm:py-16"
+      className="scroll-mt-20 bg-white pt-6 pb-16 text-slate-900 sm:pt-8 sm:pb-20"
     >
       <div className="mx-auto max-w-7xl px-6">
-        <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_12px_40px_-12px_rgba(15,23,42,0.06)]">
-          {/* BPK Executive Top Accent Strip */}
-          <div className="h-1.5 w-full bg-gradient-to-r from-[#071c3a] via-[#12396b] to-red-600" />
-
-          <div className="p-6 sm:p-10">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#060c22] via-[#0b1f3b] to-[#122b52] px-6 py-6 text-white shadow-[0_20px_50px_-15px_rgba(6,12,34,0.35)] sm:px-8 sm:py-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-sky-500/15 blur-3xl"
+          />
+          <div className="relative z-10">
             <TrackingHeroSearch
               query={query}
               onChangeQuery={handleChangeQuery}
@@ -65,80 +66,78 @@ export default function TrackingSection() {
                 setStageFilter("ALL");
               }}
             />
+          </div>
+        </div>
 
-            {hasQuery && (
-              <div className="animate-pdca-enter mt-8 border-t border-slate-100 pt-7">
-                <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                  <div>
-                    <h3 className="text-base font-bold text-slate-900 sm:text-lg">
-                      ผลการค้นหา ({filteredProjects.length} โครงการ)
-                    </h3>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      แสดงข้อมูลสถานะ PDCA ล่าสุดและกำหนดการนัดหมายของแต่ละโครงการ
-                    </p>
-                  </div>
+        {hasQuery && (
+          <div className="animate-pdca-enter mt-6 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8">
+            <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 sm:text-lg">
+                  ผลการค้นหา ({filteredProjects.length} โครงการ)
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  แสดงข้อมูลสถานะ PDCA ล่าสุดและกำหนดการนัดหมายของแต่ละโครงการ
+                </p>
+              </div>
 
-                  {/* Interactive Stage Filter Pills */}
-                  {queryMatches.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5">
+              {/* Interactive Stage Filter Pills */}
+              {queryMatches.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setStageFilter("ALL")}
+                    className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold transition ${stageFilter === "ALL"
+                        ? "bg-[#0b1f3b] text-white shadow-2xs"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                      }`}
+                  >
+                    ทั้งหมด ({queryMatches.length})
+                  </button>
+                  {PDCA_STAGE_ORDER.map((stage) => {
+                    const count = queryMatches.filter(
+                      (item) => item.currentStage === stage.key
+                    ).length;
+                    if (count === 0) {
+                      return null;
+                    }
+                    const isActive = stageFilter === stage.key;
+                    return (
                       <button
+                        key={stage.key}
                         type="button"
-                        onClick={() => setStageFilter("ALL")}
-                        className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                          stageFilter === "ALL"
-                            ? "bg-[#0b1f3b] text-white shadow-2xs"
+                        onClick={() => setStageFilter(stage.key)}
+                        className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold transition ${isActive
+                            ? "bg-blue-600 text-white shadow-2xs"
                             : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
-                        }`}
+                          }`}
                       >
-                        ทั้งหมด ({queryMatches.length})
+                        {stage.label} ({count})
                       </button>
-                      {PDCA_STAGE_ORDER.map((stage) => {
-                        const count = queryMatches.filter(
-                          (item) => item.currentStage === stage.key
-                        ).length;
-                        if (count === 0) {
-                          return null;
-                        }
-                        const isActive = stageFilter === stage.key;
-                        return (
-                          <button
-                            key={stage.key}
-                            type="button"
-                            onClick={() => setStageFilter(stage.key)}
-                            className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                              isActive
-                                ? "bg-blue-600 text-white shadow-2xs"
-                                : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
-                            }`}
-                          >
-                            {stage.label} ({count})
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
+                    );
+                  })}
                 </div>
+              )}
+            </div>
 
-                {filteredProjects.length === 0 ? (
-                  <TrackingEmptyState
-                    query={query}
-                    onReset={() => handleChangeQuery("")}
+            {filteredProjects.length === 0 ? (
+              <TrackingEmptyState
+                query={query}
+                onReset={() => handleChangeQuery("")}
+              />
+            ) : (
+              <div className="space-y-4">
+                {filteredProjects.map((project) => (
+                  <TrackingResultCard
+                    key={project.projectCode}
+                    project={project}
+                    onInspect={setSelectedProject}
                   />
-                ) : (
-                  <div className="space-y-4">
-                    {filteredProjects.map((project) => (
-                      <TrackingResultCard
-                        key={project.projectCode}
-                        project={project}
-                        onInspect={setSelectedProject}
-                      />
-                    ))}
-                  </div>
-                )}
+                ))}
               </div>
             )}
           </div>
-        </div>
+        )}
       </div>
 
       {selectedProject && (

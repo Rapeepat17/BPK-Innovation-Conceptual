@@ -1,0 +1,178 @@
+import type { Request, Response, NextFunction } from "express";
+import prisma from "../../config/prisma.js";
+import { HttpError } from "../../utils/httpError.js";
+import {
+  analyzeProjectConsistency,
+  extractAndAnalyzeAbstract,
+  extractTextFromUploadedFile,
+  getOpenRouterStatus,
+  type ConsistencyAnalyzeInput,
+} from "./abstractAi.service.js";
+import {
+  listMyProjects,
+  submitUserProject,
+  type SubmitAiMetaInput,
+  type SubmitMemberInput,
+} from "./userProjects.service.js";
+
+export function getAiStatus(_req: Request, res: Response): void {
+  res.json({
+    success: true,
+    data: getOpenRouterStatus(),
+  });
+}
+
+export async function postExtractAbstract(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.file) {
+      throw new HttpError(400, "กรุณาอัปโหลดไฟล์บทคัดย่อ (.pdf, .docx, .doc)");
+    }
+
+    const [rawText, projectTypes, departments] = await Promise.all([
+      extractTextFromUploadedFile(
+        req.file.buffer,
+        req.file.mimetype,
+        req.file.originalname
+      ),
+      prisma.projectType.findMany({
+        where: { isActive: true },
+        select: { typeName: true },
+        orderBy: { sortOrder: "asc" },
+      }),
+      prisma.department.findMany({
+        where: { isActive: true },
+        select: { departmentName: true },
+        orderBy: { sortOrder: "asc" },
+      }),
+    ]);
+
+    const result = await extractAndAnalyzeAbstract(
+      rawText,
+      projectTypes.map((pt) => pt.typeName),
+      departments.map((d) => d.departmentName)
+    );
+
+    res.json({
+      success: true,
+      data: {
+        ...result,
+        fileName: req.file.originalname,
+        fileSize: req.file.size,
+      },
+      message: "วิเคราะห์ไฟล์บทคัดย่อสำเร็จ",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function postAnalyzeConsistency(
+  req: Request<unknown, unknown, ConsistencyAnalyzeInput>,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const result = await analyzeProjectConsistency({
+      projectName: String(req.body.projectName ?? ""),
+      projectTypeName: req.body.projectTypeName,
+      departmentName: req.body.departmentName,
+      objectives: String(req.body.objectives ?? ""),
+      expectedOutcomes: String(req.body.expectedOutcomes ?? ""),
+      planSummary: req.body.planSummary,
+    });
+
+    res.json({
+      success: true,
+      data: result,
+      message: "ตรวจสอบความสอดคล้องสำเร็จ",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+function parseJsonField<T>(raw: unknown, fallback: T): T {
+  if (typeof raw !== "string" || !raw.trim()) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export async function getMyProjects(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new HttpError(401, "กรุณาเข้าสู่ระบบ");
+    }
+    const projects = await listMyProjects(req.user.userId);
+    res.json({
+      success: true,
+      data: projects,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function postSubmitProject(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new HttpError(401, "กรุณาเข้าสู่ระบบ");
+    }
+    if (!req.file) {
+      throw new HttpError(400, "กรุณาอัปโหลดไฟล์บทคัดย่อโครงการ");
+    }
+
+    const body = req.body as Record<string, unknown>;
+    const members = parseJsonField<SubmitMemberInput[]>(body.members, []);
+    const aiMeta = parseJsonField<SubmitAiMetaInput | undefined>(
+      body.aiMeta,
+      undefined
+    );
+    const aiConfirmed =
+      body.aiConfirmed === true || body.aiConfirmed === "true";
+
+    const parsedTypeId = Number(body.projectTypeId);
+    const created = await submitUserProject({
+      userId: req.user.userId,
+      projectName: String(body.projectName ?? ""),
+      projectTypeId:
+        Number.isInteger(parsedTypeId) && parsedTypeId > 0
+          ? parsedTypeId
+          : undefined,
+      departmentId: Number(body.departmentId),
+      contactPhone: String(body.contactPhone ?? ""),
+      objectives: String(body.objectives ?? ""),
+      expectedOutcomes: String(body.expectedOutcomes ?? ""),
+      planSummary:
+        typeof body.planSummary === "string" ? body.planSummary : undefined,
+      abstractText:
+        typeof body.abstractText === "string" ? body.abstractText : undefined,
+      aiConfirmed,
+      members: Array.isArray(members) ? members : [],
+      aiMeta,
+      file: req.file,
+    });
+
+    res.status(201).json({
+      success: true,
+      data: created,
+      message: "ส่งแผนงานและบทคัดย่อโครงการสำเร็จ",
+    });
+  } catch (error) {
+    next(error);
+  }
+}

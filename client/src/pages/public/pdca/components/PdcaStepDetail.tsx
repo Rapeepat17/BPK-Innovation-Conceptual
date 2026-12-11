@@ -41,16 +41,13 @@ export default function PdcaStepDetail({
         <h3 className="mt-4 text-xl font-bold tracking-tight text-[#0b1f3b] sm:text-2xl">
           {currentStep.title}
         </h3>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-500">
-          {currentStep.summary}
-        </p>
 
         {/* Sub-steps */}
-        <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {currentStep.items.map((item, idx) => (
             <div
               key={item}
-              className="group flex items-center gap-3 rounded-xl border border-white/90 bg-white/95 px-4 py-3 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-xs"
+              className="group flex items-center gap-3 rounded-xl border border-white/90 bg-white/95 px-4 py-3.5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-xs"
             >
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600 transition-colors group-hover:bg-[#0b1f3b] group-hover:text-white">
                 {idx + 1}
@@ -58,33 +55,6 @@ export default function PdcaStepDetail({
               <span className="text-sm font-medium text-slate-700">{item}</span>
             </div>
           ))}
-        </div>
-
-        {/* Gate Condition & Outcome Bar */}
-        <div className="mt-5 grid gap-3 rounded-2xl border border-white/90 bg-white/85 p-4 text-xs shadow-2xs sm:grid-cols-2">
-          <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-[11px] font-bold text-amber-700">
-              !
-            </span>
-            <div>
-              <p className="font-semibold text-slate-800">เงื่อนไขขั้นตอน</p>
-              <p className="mt-0.5 leading-relaxed text-slate-500">
-                {currentStep.gateCondition}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[11px] font-bold text-emerald-700">
-              ✓
-            </span>
-            <div>
-              <p className="font-semibold text-slate-800">ผลการพิจารณา</p>
-              <p className="mt-0.5 leading-relaxed text-slate-500">
-                {currentStep.outcome}
-              </p>
-            </div>
-          </div>
         </div>
       </div>
 
