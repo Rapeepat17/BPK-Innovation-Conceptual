@@ -10,6 +10,7 @@ import PublicDashboardPage from "../pages/public/dashboard/PublicDashboardPage";
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
 import UserDashboardPage from "../pages/user/dashboard/UserDashboardPage";
+import UserSubmitPage from "../pages/user/submit/UserSubmitPage";
 import WorkingTeamDashboardPage from "../pages/working-team/dashboard/WorkingTeamDashboardPage";
 import AdminHomePage from "../pages/admin/home/AdminHomePage";
 import AdminDashboardPage from "../pages/admin/dashboard/AdminDashboardPage";
@@ -36,7 +37,7 @@ export default function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route path="/user/dashboard" element={<UserDashboardPage />} />
           <Route path="/user/projects" element={<div />} />
-          <Route path="/user/submit" element={<div />} />
+          <Route path="/user/submit" element={<UserSubmitPage />} />
           <Route path="/user/history" element={<div />} />
           <Route path="/user/profile" element={<ProfilePage />} />
         </Route>

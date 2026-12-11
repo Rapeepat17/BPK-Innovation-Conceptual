@@ -44,7 +44,7 @@ export default function PdcaStepList({
                     : "bg-slate-100 text-slate-600 group-hover:bg-slate-200/70"
                 }`}
               >
-                {isPassed ? "✓" : step.number}
+                {step.number}
               </span>
 
               <div className="min-w-0">
