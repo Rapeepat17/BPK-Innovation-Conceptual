@@ -51,13 +51,14 @@ export default function HeroCarousel() {
   }, [activeSlide, isPaused]);
 
   return (
-    <div className="lg:col-span-6">
+    <div className="relative lg:col-span-7">
+      <div className="pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-tr from-sky-400/20 via-blue-500/15 to-blue-600/20 opacity-80 blur-2xl" />
       <div
-        className="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/40 shadow-2xl"
+        className="animate-hero-float group relative overflow-hidden rounded-2xl border border-white/15 bg-slate-900/40 shadow-[0_28px_70px_-15px_rgba(2,6,23,0.9)] ring-1 ring-white/10"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
-        <div className="relative aspect-[16/10] w-full">
+        <div className="relative aspect-[16/10] w-full lg:aspect-[16/10.5]">
           {HERO_SLIDES.map((slide, idx) => (
             <img
               key={slide.alt}

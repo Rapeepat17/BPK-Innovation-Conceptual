@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PDCA_STEPS } from "./pdcaData";
 import PdcaHeader from "./PdcaHeader";
 import PdcaStepDetail from "./PdcaStepDetail";
 import PdcaStepList from "./PdcaStepList";
 
+const AUTO_STEP_INTERVAL_MS = 5000;
+
 export default function PdcaWorkflowSection() {
   const [activeStepIndex, setActiveStepIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   const handlePrevStep = () => {
     setActiveStepIndex((prev) =>
@@ -19,8 +22,27 @@ export default function PdcaWorkflowSection() {
     );
   };
 
+  useEffect(() => {
+    if (isPaused) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setActiveStepIndex((prev) =>
+        prev === PDCA_STEPS.length - 1 ? 0 : prev + 1
+      );
+    }, AUTO_STEP_INTERVAL_MS);
+
+    return () => window.clearInterval(timer);
+  }, [activeStepIndex, isPaused]);
+
   return (
-    <section id="pdca" className="scroll-mt-20 bg-white py-16 sm:py-20">
+    <section
+      id="pdca"
+      className="scroll-mt-20 bg-white py-16 sm:py-20"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
       <div className="mx-auto max-w-7xl px-6">
         <PdcaHeader />
 
