@@ -17,6 +17,7 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   login: (payload: LoginPayload) => Promise<AuthUser>;
   register: (payload: RegisterPayload) => Promise<AuthUser>;
+  updateUser: (updatedUser: AuthUser) => void;
   logout: () => void;
 }
 
@@ -77,6 +78,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  const updateUser = useCallback((updatedUser: AuthUser) => {
+    setUser(updatedUser);
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -85,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: Boolean(user),
         login,
         register,
+        updateUser,
         logout,
       }}
     >

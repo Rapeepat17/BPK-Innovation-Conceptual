@@ -1,10 +1,14 @@
 import type { Request, Response, NextFunction } from "express";
 import {
+  changeUserPassword,
   getPasswordHint,
   loginUser,
   registerUser,
+  updateUserProfile,
+  type ChangePasswordInput,
   type LoginInput,
   type RegisterInput,
+  type UpdateProfileInput,
 } from "./auth.service.js";
 
 export async function postRegister(
@@ -54,4 +58,49 @@ export async function getAuthPasswordHint(
 
 export function getMe(req: Request, res: Response): void {
   res.json({ success: true, data: req.user });
+}
+
+export async function patchProfile(
+  req: Request<unknown, unknown, UpdateProfileInput>,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const userId = req.user?.userId;
+    if (!userId) {
+      res.status(401).json({ success: false, message: "Unauthorized" });
+      return;
+    }
+
+    const data = await updateUserProfile(userId, req.body);
+    res.json({
+      success: true,
+      message: "อัปเดตข้อมูลโปรไฟล์สำเร็จ",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function patchPassword(
+  req: Request<unknown, unknown, ChangePasswordInput>,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const userId = req.user?.userId;
+    if (!userId) {
+      res.status(401).json({ success: false, message: "Unauthorized" });
+      return;
+    }
+
+    await changeUserPassword(userId, req.body);
+    res.json({
+      success: true,
+      message: "เปลี่ยนรหัสผ่านสำเร็จ",
+    });
+  } catch (error) {
+    next(error);
+  }
 }

@@ -133,7 +133,7 @@ function SidebarNavItem({ item }: { item: SidebarItem }) {
       className={({ isActive }) =>
         `flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold transition ${
           isActive
-            ? "bg-[#0b1f3b] text-white shadow-md shadow-slate-900/15"
+            ? "bg-gradient-to-r from-[#071c3a] to-[#12396b] text-white shadow-md shadow-[#071c3a]/25"
             : "text-slate-700 hover:bg-slate-100"
         }`
       }

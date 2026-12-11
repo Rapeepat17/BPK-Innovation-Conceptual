@@ -207,3 +207,115 @@ export async function getPasswordHint(employeeIdRaw: string) {
     passwordHint: user && user.isActive ? user.passwordHint : null,
   };
 }
+
+export interface UpdateProfileInput {
+  fullName?: string;
+  email?: string;
+  phone?: string | null;
+  position?: string | null;
+  specialty?: string | null;
+  departmentId?: number | string;
+}
+
+export interface ChangePasswordInput {
+  currentPassword?: string;
+  newPassword?: string;
+  passwordHint?: string;
+}
+
+export async function updateUserProfile(userId: string, input: UpdateProfileInput) {
+  const fullName = String(input.fullName || "").trim();
+  if (!fullName) {
+    throw new HttpError(400, "กรุณาระบุชื่อ-นามสกุล");
+  }
+
+  let normalizedEmail: string | undefined;
+  if (input.email !== undefined) {
+    normalizedEmail = String(input.email).trim().toLowerCase();
+    if (!normalizedEmail || !normalizedEmail.includes("@")) {
+      throw new HttpError(400, "กรุณาระบุอีเมลให้ถูกต้อง");
+    }
+    const existingEmailUser = await prisma.user.findFirst({
+      where: {
+        email: normalizedEmail,
+        NOT: { userId },
+      },
+      select: { userId: true },
+    });
+    if (existingEmailUser) {
+      throw new HttpError(409, "อีเมลนี้ถูกใช้งานโดยบัญชีอื่นแล้ว");
+    }
+  }
+
+  let parsedDepartmentId: number | undefined;
+  if (input.departmentId !== undefined && input.departmentId !== "") {
+    parsedDepartmentId = Number(input.departmentId);
+    if (!Number.isInteger(parsedDepartmentId) || parsedDepartmentId <= 0) {
+      throw new HttpError(400, "รหัสหน่วยงานไม่ถูกต้อง");
+    }
+    const dept = await prisma.department.findUnique({
+      where: { departmentId: parsedDepartmentId },
+      select: { departmentId: true },
+    });
+    if (!dept) {
+      throw new HttpError(404, "ไม่พบข้อมูลหน่วยงานที่เลือก");
+    }
+  }
+
+  const updatedUser = await prisma.user.update({
+    where: { userId },
+    data: {
+      fullName,
+      ...(normalizedEmail ? { email: normalizedEmail } : {}),
+      phone: input.phone ? String(input.phone).trim() : null,
+      position: input.position ? String(input.position).trim() : null,
+      specialty: input.specialty ? String(input.specialty).trim() : null,
+      ...(parsedDepartmentId ? { departmentId: parsedDepartmentId } : {}),
+    },
+    include: {
+      department: { select: USER_DEPARTMENT_SELECT },
+    },
+  });
+
+  return sanitizeUser(updatedUser);
+}
+
+export async function changeUserPassword(userId: string, input: ChangePasswordInput) {
+  const currentPassword = String(input.currentPassword || "");
+  const newPassword = String(input.newPassword || "");
+  const passwordHint =
+    input.passwordHint !== undefined
+      ? String(input.passwordHint).trim() || null
+      : undefined;
+
+  if (!currentPassword || !newPassword) {
+    throw new HttpError(400, "กรุณากรอกรหัสผ่านเดิมและรหัสผ่านใหม่");
+  }
+
+  if (newPassword.length < 6) {
+    throw new HttpError(400, "รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร");
+  }
+
+  const userRecord = await prisma.user.findUnique({
+    where: { userId },
+    select: { passwordHash: true },
+  });
+
+  if (!userRecord) {
+    throw new HttpError(404, "ไม่พบข้อมูลผู้ใช้");
+  }
+
+  const isValid = await bcrypt.compare(currentPassword, userRecord.passwordHash);
+  if (!isValid) {
+    throw new HttpError(400, "รหัสผ่านเดิมไม่ถูกต้อง");
+  }
+
+  const newHash = await bcrypt.hash(newPassword, 10);
+  await prisma.user.update({
+    where: { userId },
+    data: {
+      passwordHash: newHash,
+      ...(passwordHint !== undefined ? { passwordHint } : {}),
+    },
+  });
+}
