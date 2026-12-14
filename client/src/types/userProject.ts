@@ -104,6 +104,7 @@ export interface SubmitProjectResponse {
 
 export interface MyProjectItem {
   projectId: string;
+  isOwner?: boolean;
   projectCode: string;
   projectName: string;
   createdAt: string;
@@ -122,6 +123,162 @@ export interface MyProjectItem {
     cycleStatus: string;
     fiscalYear: number;
     planSummary: string | null;
+    contestEligible?: boolean;
+    contestDecision?: string;
+    startedAt?: string | null;
+    closedAt?: string | null;
     updatedAt: string;
+    finalProgramLevel?: {
+      levelCode: string;
+      levelLabel: string;
+      passesTwoThirdsRule: boolean;
+    } | null;
+    averageTotalScore?: number | null;
+    maxTotalScore?: number | null;
+    workingTeamCount?: number;
+  } | null;
+}
+
+export interface ProjectDetailMember {
+  projectMemberId: string;
+  memberEmployeeId: string | null;
+  memberName: string;
+  memberPosition: string | null;
+  memberDepartment: string | null;
+  isLeader: boolean;
+  sortOrder: number;
+}
+
+export interface ProjectDetailWorkingTeam {
+  cycleWorkingTeamId: string;
+  assignedAt: string;
+  user: {
+    userId: string;
+    fullName: string;
+    email: string;
+    phone: string | null;
+    position: string | null;
+    department: { departmentName: string };
+  };
+}
+
+export interface ProjectDetailFileVersion {
+  versionId: string;
+  versionNumber: string;
+  versionLabel: string;
+  fileName: string;
+  storageUrl: string | null;
+  fileType: string;
+  fileSize: number;
+  isLatest: boolean;
+  uploadedAt: string;
+}
+
+export interface ProjectDetailFile {
+  fileId: string;
+  fileStage: string;
+  documentName: string;
+  description: string | null;
+  createdAt: string;
+  versions: ProjectDetailFileVersion[];
+}
+
+export interface ProjectDetailReviewRound {
+  reviewRoundId: string;
+  reviewStage: string;
+  roundNumber: number;
+  versionLabel: string;
+  status: string;
+  averageTotalScore: number | null;
+  maxTotalScore: number | null;
+  completedAt: string | null;
+  reviews: Array<{
+    reviewId: string;
+    reviewerRole: string;
+    decision: string | null;
+    totalScore: number | null;
+    maxTotalScore: number | null;
+    overallComment: string | null;
+    reviewedAt: string | null;
+    reviewer: {
+      fullName: string;
+      position: string | null;
+    };
+    comments: Array<{
+      commentId: string;
+      targetType: string;
+      targetNumber: string | null;
+      commentText: string;
+      createdAt: string;
+    }>;
+  }>;
+}
+
+export interface ProjectDetailStatusHistory {
+  statusHistoryId: string;
+  actorRole: string;
+  oldStage: string | null;
+  newStage: string;
+  oldStatus: string | null;
+  newStatus: string;
+  actionLabel: string;
+  changeReason: string | null;
+  createdAt: string;
+  changedByUser: { fullName: string } | null;
+}
+
+export interface MyProjectDetail {
+  projectId: string;
+  isOwner?: boolean;
+  projectCode: string;
+  projectName: string;
+  description: string | null;
+  objectives: string | null;
+  expectedOutcomes: string | null;
+  contactPhone: string | null;
+  createdAt: string;
+  updatedAt: string;
+  projectType: {
+    projectTypeId: number;
+    typeCode: string;
+    typeName: string;
+  };
+  department: {
+    departmentId: number;
+    departmentName: string;
+  };
+  owner: {
+    userId: string;
+    fullName: string;
+    email: string;
+    phone: string | null;
+    employeeId: string;
+  };
+  members: ProjectDetailMember[];
+  latestCycle: {
+    cycleId: string;
+    cycleNumber: number;
+    currentStage: string;
+    cycleStatus: string;
+    fiscalYear: number;
+    planSummary: string | null;
+    abstractText: string | null;
+    aiConfirmedAt: string | null;
+    startedAt: string | null;
+    closedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+    workingTeams: ProjectDetailWorkingTeam[];
+    files: ProjectDetailFile[];
+    reviewRounds: ProjectDetailReviewRound[];
+    statusHistories: ProjectDetailStatusHistory[];
+    latestAiJob: {
+      aiJobId: string;
+      resultSummary: string | null;
+      extractedData: AiConsistencyReview | null;
+      modelName: string | null;
+      extractionSource: string;
+      completedAt: string | null;
+    } | null;
   } | null;
 }
