@@ -7,6 +7,7 @@ interface PasswordInputProps {
   label: string;
   value: string;
   placeholder: string;
+  autoComplete?: string;
   show: boolean;
   onChange: (value: string) => void;
   onToggleShow: () => void;
@@ -17,6 +18,7 @@ function PasswordInput({
   label,
   value,
   placeholder,
+  autoComplete,
   show,
   onChange,
   onToggleShow,
@@ -33,6 +35,7 @@ function PasswordInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
+          autoComplete={autoComplete}
           className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-11 pl-3.5 text-sm text-slate-900 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
         <button
@@ -79,6 +82,7 @@ export default function ProfileSecurityCard() {
   const { user, updateUser } = useAuth();
 
   const [username, setUsername] = useState(user?.username ?? "");
+  const [isUsernameUnlocked, setIsUsernameUnlocked] = useState(false);
   const [usernameSubmitting, setUsernameSubmitting] = useState(false);
   const [usernameError, setUsernameError] = useState<string | null>(null);
   const [usernameSuccess, setUsernameSuccess] = useState<string | null>(null);
@@ -209,6 +213,7 @@ export default function ProfileSecurityCard() {
       {/* Username Form */}
       <form
         onSubmit={handleUsernameSubmit}
+        autoComplete="off"
         className="mt-5 space-y-3 border-b border-slate-100 pb-6"
       >
         {usernameError && (
@@ -232,9 +237,15 @@ export default function ProfileSecurityCard() {
           <div className="mt-1.5 flex flex-wrap gap-3">
             <input
               id="profile-username"
+              name="profile-handle"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              onFocus={() => setIsUsernameUnlocked(true)}
+              readOnly={!isUsernameUnlocked}
+              autoComplete="off"
+              data-lpignore="true"
+              data-form-type="other"
               maxLength={50}
               placeholder="กรอก Username ที่ต้องการ"
               className="min-w-[220px] flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
@@ -276,6 +287,7 @@ export default function ProfileSecurityCard() {
               label="รหัสผ่านเดิม"
               value={currentPassword}
               placeholder="กรอกรหัสผ่านปัจจุบัน"
+              autoComplete="current-password"
               show={showCurrent}
               onChange={setCurrentPassword}
               onToggleShow={() => setShowCurrent((prev) => !prev)}
@@ -287,6 +299,7 @@ export default function ProfileSecurityCard() {
             label="รหัสผ่านใหม่"
             value={newPassword}
             placeholder="อย่างน้อย 6 ตัวอักษร"
+            autoComplete="new-password"
             show={showNew}
             onChange={setNewPassword}
             onToggleShow={() => setShowNew((prev) => !prev)}
@@ -297,6 +310,7 @@ export default function ProfileSecurityCard() {
             label="ยืนยันรหัสผ่านใหม่"
             value={confirmPassword}
             placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
+            autoComplete="new-password"
             show={showConfirm}
             onChange={setConfirmPassword}
             onToggleShow={() => setShowConfirm((prev) => !prev)}
