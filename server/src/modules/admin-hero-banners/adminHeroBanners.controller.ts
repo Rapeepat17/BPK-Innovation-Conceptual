@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { recordAuditLog } from "../../utils/auditLog.js";
 import {
   createHeroBanner,
   listAllHeroBanners,
@@ -28,6 +29,17 @@ export async function postHeroBanner(
 ): Promise<void> {
   try {
     const data = await createHeroBanner(req.body, req.user!.userId);
+    await recordAuditLog({
+      userId: req.user?.userId ?? null,
+      action: "CREATE",
+      category: "ADMIN",
+      subType: "ADMIN_CREATE_BANNER",
+      entityType: "HERO_BANNER",
+      entityId: data.bannerId,
+      actorName: req.user?.fullName || "Admin",
+      actorRole: "ADMIN",
+      description: `เพิ่มรูปภาพหน้าแรก: ${data.title}`,
+    });
     res.status(201).json({
       success: true,
       data,
@@ -49,6 +61,17 @@ export async function patchHeroBanner(
       req.body,
       req.user!.userId
     );
+    await recordAuditLog({
+      userId: req.user?.userId ?? null,
+      action: "UPDATE",
+      category: "ADMIN",
+      subType: "ADMIN_UPDATE_BANNER",
+      entityType: "HERO_BANNER",
+      entityId: data.bannerId,
+      actorName: req.user?.fullName || "Admin",
+      actorRole: "ADMIN",
+      description: `อัปเดตรูปภาพหน้าแรก: ${data.title}`,
+    });
     res.json({
       success: true,
       data,
@@ -66,6 +89,17 @@ export async function deleteHeroBanner(
 ): Promise<void> {
   try {
     const data = await removeHeroBanner(req.params.bannerId);
+    await recordAuditLog({
+      userId: req.user?.userId ?? null,
+      action: "DELETE",
+      category: "ADMIN",
+      subType: "ADMIN_DELETE_BANNER",
+      entityType: "HERO_BANNER",
+      entityId: req.params.bannerId,
+      actorName: req.user?.fullName || "Admin",
+      actorRole: "ADMIN",
+      description: `ลบรูปภาพหน้าแรก (ID: ${req.params.bannerId})`,
+    });
     res.json({
       success: true,
       data,

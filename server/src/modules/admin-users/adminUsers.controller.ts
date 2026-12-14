@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import type { UserRole } from "../../generated/prisma/index.js";
+import { recordAuditLog } from "../../utils/auditLog.js";
 import {
   changeAdminUserRole,
   changeAdminUserStatus,
@@ -30,6 +31,17 @@ export async function postUser(
 ): Promise<void> {
   try {
     const data = await createAdminUser(req.body);
+    await recordAuditLog({
+      userId: req.user?.userId ?? null,
+      action: "CREATE",
+      category: "ADMIN",
+      subType: "ADMIN_CREATE_USER",
+      entityType: "USER",
+      entityId: data.userId,
+      actorName: req.user?.fullName || "Admin",
+      actorRole: "ADMIN",
+      description: `สร้างบัญชีผู้ใช้ใหม่: ${data.fullName} (${data.employeeId})`,
+    });
     res.status(201).json({
       success: true,
       data,
@@ -47,6 +59,17 @@ export async function patchUser(
 ): Promise<void> {
   try {
     const data = await updateAdminUser(req.params.userId, req.body, req.user?.userId);
+    await recordAuditLog({
+      userId: req.user?.userId ?? null,
+      action: "UPDATE",
+      category: "ADMIN",
+      subType: "ADMIN_UPDATE_USER",
+      entityType: "USER",
+      entityId: data.userId,
+      actorName: req.user?.fullName || "Admin",
+      actorRole: "ADMIN",
+      description: `แก้ไขข้อมูลบัญชีผู้ใช้: ${data.fullName} (${data.employeeId})`,
+    });
     res.json({
       success: true,
       data,
@@ -68,6 +91,17 @@ export async function patchUserRole(
       req.body.role,
       req.user?.userId
     );
+    await recordAuditLog({
+      userId: req.user?.userId ?? null,
+      action: "UPDATE",
+      category: "ADMIN",
+      subType: "ADMIN_CHANGE_ROLE",
+      entityType: "USER",
+      entityId: data.userId,
+      actorName: req.user?.fullName || "Admin",
+      actorRole: "ADMIN",
+      description: `เปลี่ยนบทบาทผู้ใช้ ${data.fullName} เป็น ${data.role}`,
+    });
     res.json({
       success: true,
       data,
@@ -89,6 +123,17 @@ export async function patchUserStatus(
       req.body.isActive,
       req.user?.userId
     );
+    await recordAuditLog({
+      userId: req.user?.userId ?? null,
+      action: "UPDATE",
+      category: "ADMIN",
+      subType: "ADMIN_CHANGE_STATUS",
+      entityType: "USER",
+      entityId: data.userId,
+      actorName: req.user?.fullName || "Admin",
+      actorRole: "ADMIN",
+      description: `${req.body.isActive ? "เปิดใช้งาน" : "ระงับ"}บัญชีผู้ใช้: ${data.fullName} (${data.employeeId})`,
+    });
     res.json({
       success: true,
       data,

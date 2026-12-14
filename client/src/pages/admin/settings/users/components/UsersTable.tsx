@@ -30,7 +30,7 @@ const AVATAR_STYLES: Record<UserRole, string> = {
 function formatThaiDate(isoString: string): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return "-";
-  return new Intl.DateTimeFormat("th-TH", {
+  return new Intl.DateTimeFormat("th-TH-u-ca-gregory", {
     day: "numeric",
     month: "short",
     year: "numeric",

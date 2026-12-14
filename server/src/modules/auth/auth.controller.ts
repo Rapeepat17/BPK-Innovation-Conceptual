@@ -3,6 +3,7 @@ import {
   changeUserPassword,
   getPasswordHint,
   loginUser,
+  logoutUser,
   registerUser,
   updateUserProfile,
   updateUserUsername,
@@ -39,6 +40,22 @@ export async function postLogin(
       userAgent: req.get("user-agent") || null,
     });
     res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function postLogout(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const userId = req.user?.userId;
+    if (userId) {
+      await logoutUser(userId);
+    }
+    res.json({ success: true, message: "ออกจากระบบสำเร็จ" });
   } catch (error) {
     next(error);
   }

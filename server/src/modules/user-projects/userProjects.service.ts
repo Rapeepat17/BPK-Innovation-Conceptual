@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import prisma from "../../config/prisma.js";
 import type { FileType, Prisma } from "../../generated/prisma/index.js";
 import { HttpError } from "../../utils/httpError.js";
+import { recordAuditLog } from "../../utils/auditLog.js";
 import { loadProjectDetail } from "../projects/projectDetail.service.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -146,7 +147,7 @@ export async function submitUserProject(input: SubmitProjectInput) {
     }),
     prisma.user.findUnique({
       where: { userId: input.userId },
-      select: { userId: true, fullName: true, employeeId: true },
+      select: { userId: true, fullName: true, employeeId: true, role: true },
     }),
   ]);
 
@@ -174,7 +175,7 @@ export async function submitUserProject(input: SubmitProjectInput) {
 
   await fs.promises.writeFile(absoluteFilePath, input.file.buffer);
 
-  const fiscalYear = new Date().getFullYear() + 543;
+  const fiscalYear = new Date().getFullYear();
   const formattedPhone = `${phoneDigits.slice(0, 3)}-${phoneDigits.slice(3, 6)}-${phoneDigits.slice(6)}`;
 
   try {
@@ -286,6 +287,21 @@ export async function submitUserProject(input: SubmitProjectInput) {
           changeReason: "ผู้ใช้งานส่งบทคัดย่อโครงการเข้าสู่ระบบเพื่อรอ Admin มอบหมาย Working Team",
         },
       });
+
+      await recordAuditLog(
+        {
+          userId: submitter.userId,
+          action: "CREATE",
+          category: "SUBMISSION",
+          subType: "SUBMIT_PLAN",
+          entityType: "PROJECT",
+          entityId: project.projectId,
+          actorName: submitter.fullName,
+          actorRole: submitter.role,
+          description: `ส่งบทคัดย่อโครงการ ${project.projectCode}: ${project.projectName}`,
+        },
+        tx
+      );
 
       if (input.aiMeta || planSummary) {
         const missingFieldsJson = Array.isArray(input.aiMeta?.aiReview?.missingFields)
