@@ -1,0 +1,679 @@
+import prisma from "../../config/prisma.js";
+import { HttpError } from "../../utils/httpError.js";
+import { loadProjectDetail } from "../projects/projectDetail.service.js";
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function getAdminProjectDetail(projectId: string) {
+  return loadProjectDetail(projectId, { scopeWhere: { isActive: true } });
+}
+
+export async function listWorkingTeamCandidates() {
+  return prisma.user.findMany({
+    where: { isActive: true, role: "WORKING_TEAM" },
+    orderBy: { fullName: "asc" },
+    select: {
+      userId: true,
+      employeeId: true,
+      fullName: true,
+      email: true,
+      phone: true,
+      position: true,
+      specialty: true,
+      department: {
+        select: { departmentName: true },
+      },
+    },
+  });
+}
+
+export async function assignWorkingTeamAndForward(
+  projectId: string,
+  workingTeamIds: string[],
+  adminUserId: string,
+  note?: string
+) {
+  if (!UUID_REGEX.test(projectId)) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+
+  const uniqueIds = Array.from(
+    new Set(workingTeamIds.filter((id) => UUID_REGEX.test(id)))
+  );
+  if (uniqueIds.length < 3) {
+    throw new HttpError(400, "กรุณาเลือก Working Team อย่างน้อย 3 คน");
+  }
+
+  await prisma.$transaction(async (tx) => {
+    const [project, workingUsers, adminUser] = await Promise.all([
+      tx.project.findFirst({
+        where: { projectId, isActive: true },
+        select: {
+          projectId: true,
+          projectCode: true,
+          projectName: true,
+          cycles: {
+            orderBy: { cycleNumber: "desc" },
+            take: 1,
+            select: {
+              cycleId: true,
+              currentStage: true,
+              cycleStatus: true,
+              files: {
+                where: { isActive: true, fileStage: "PLAN" },
+                select: {
+                  versions: {
+                    where: { isLatest: true },
+                    select: { versionId: true, versionLabel: true },
+                  },
+                },
+              },
+              reviewRounds: {
+                where: { reviewStage: "PLAN" },
+                orderBy: { roundNumber: "desc" },
+                take: 1,
+                select: { roundNumber: true },
+              },
+            },
+          },
+        },
+      }),
+      tx.user.findMany({
+        where: {
+          userId: { in: uniqueIds },
+          role: "WORKING_TEAM",
+          isActive: true,
+        },
+        select: { userId: true, fullName: true },
+      }),
+      tx.user.findUnique({
+        where: { userId: adminUserId },
+        select: { fullName: true },
+      }),
+    ]);
+
+    if (!project) {
+      throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+    }
+
+    const cycle = project.cycles[0];
+    if (!cycle) {
+      throw new HttpError(400, "ไม่พบรอบการดำเนินงานของโครงการ");
+    }
+    if (cycle.currentStage !== "PLAN" || cycle.cycleStatus !== "PENDING_REVIEW") {
+      throw new HttpError(
+        400,
+        "โครงการนี้ไม่ได้อยู่ในสถานะรอ Admin ตรวจสอบเอกสารขั้น PLAN"
+      );
+    }
+    if (workingUsers.length !== uniqueIds.length) {
+      throw new HttpError(
+        400,
+        "พบรายชื่อ Working Team ที่ไม่ถูกต้องหรือถูกปิดใช้งาน"
+      );
+    }
+
+    for (const userId of uniqueIds) {
+      await tx.cycleWorkingTeam.upsert({
+        where: {
+          cycleId_userId: {
+            cycleId: cycle.cycleId,
+            userId,
+          },
+        },
+        update: {
+          isActive: true,
+          assignedBy: adminUserId,
+          assignedAt: new Date(),
+        },
+        create: {
+          cycleId: cycle.cycleId,
+          userId,
+          assignedBy: adminUserId,
+          isActive: true,
+        },
+      });
+    }
+
+    const nextRoundNumber = (cycle.reviewRounds[0]?.roundNumber ?? 0) + 1;
+    const latestVersions = cycle.files.flatMap((f) => f.versions);
+    const versionLabel = latestVersions[0]?.versionLabel ?? "PLAN_v1.0";
+
+    const reviewRound = await tx.reviewRound.create({
+      data: {
+        cycleId: cycle.cycleId,
+        versionLabel,
+        reviewStage: "PLAN",
+        roundNumber: nextRoundNumber,
+        reviewerCount: uniqueIds.length,
+        requiredCount: uniqueIds.length,
+        status: "PENDING",
+        startedAt: new Date(),
+      },
+    });
+
+    if (latestVersions.length > 0) {
+      await tx.reviewRoundFile.createMany({
+        data: latestVersions.map((v, idx) => ({
+          reviewRoundId: reviewRound.reviewRoundId,
+          versionId: v.versionId,
+          sortOrder: idx + 1,
+        })),
+        skipDuplicates: true,
+      });
+    }
+
+    await tx.review.createMany({
+      data: uniqueIds.map((reviewerId) => ({
+        reviewRoundId: reviewRound.reviewRoundId,
+        reviewerId,
+        reviewerRole: "WORKING_TEAM",
+        reviewStatus: "PENDING",
+      })),
+      skipDuplicates: true,
+    });
+
+    const trimmedNote = note?.trim();
+    const namesLabel = workingUsers.map((u) => u.fullName).join(", ");
+    const changeReason = trimmedNote
+      ? `มอบหมาย Working Team (${namesLabel}) · ${trimmedNote}`
+      : `มอบหมาย Working Team (${namesLabel})`;
+
+    await tx.statusHistory.create({
+      data: {
+        cycleId: cycle.cycleId,
+        changedBy: adminUserId,
+        actorRole: "ADMIN",
+        oldStage: cycle.currentStage,
+        newStage: cycle.currentStage,
+        oldStatus: cycle.cycleStatus,
+        newStatus: cycle.cycleStatus,
+        actionLabel: "ตรวจสอบเอกสารและมอบหมาย Working Team",
+        changeReason,
+      },
+    });
+
+    await tx.notification.createMany({
+      data: uniqueIds.map((userId) => ({
+        userId,
+        cycleId: cycle.cycleId,
+        eventKey: `ASSIGNED_WORKING_TEAM:${reviewRound.reviewRoundId}:${userId}`,
+        eventType: "ASSIGNED_WORKING_TEAM",
+        recipientRole: "WORKING_TEAM",
+        subject: `ได้รับมอบหมายพิจารณาโครงการ: ${project.projectCode}`,
+        message: `${adminUser?.fullName || "Admin"} ได้มอบหมายให้คุณพิจารณาแผนงานโครงการ "${project.projectName}" (${project.projectCode})`,
+      })),
+      skipDuplicates: true,
+    });
+  });
+
+  return getAdminProjectDetail(projectId);
+}
+
+export async function returnProjectForRevision(
+  projectId: string,
+  adminUserId: string,
+  note: string
+) {
+  if (!UUID_REGEX.test(projectId)) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+  const trimmedNote = note.trim();
+  if (!trimmedNote) {
+    throw new HttpError(400, "กรุณาระบุหมายเหตุหรือสิ่งที่ต้องแก้ไข");
+  }
+
+  await prisma.$transaction(async (tx) => {
+    const project = await tx.project.findFirst({
+      where: { projectId, isActive: true },
+      select: {
+        projectId: true,
+        projectCode: true,
+        projectName: true,
+        ownerId: true,
+        cycles: {
+          orderBy: { cycleNumber: "desc" },
+          take: 1,
+          select: {
+            cycleId: true,
+            currentStage: true,
+            cycleStatus: true,
+          },
+        },
+      },
+    });
+
+    if (!project) {
+      throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+    }
+
+    const cycle = project.cycles[0];
+    if (!cycle) {
+      throw new HttpError(400, "ไม่พบรอบการดำเนินงานของโครงการ");
+    }
+    if (cycle.cycleStatus === "CLOSED" || cycle.cycleStatus === "ARCHIVED") {
+      throw new HttpError(400, "โครงการนี้ถูกปิดไปแล้ว");
+    }
+
+    await tx.projectCycle.update({
+      where: { cycleId: cycle.cycleId },
+      data: { cycleStatus: "REVISION_REQUIRED" },
+    });
+
+    await tx.statusHistory.create({
+      data: {
+        cycleId: cycle.cycleId,
+        changedBy: adminUserId,
+        actorRole: "ADMIN",
+        oldStage: cycle.currentStage,
+        newStage: cycle.currentStage,
+        oldStatus: cycle.cycleStatus,
+        newStatus: "REVISION_REQUIRED",
+        actionLabel: "Admin ส่งกลับให้ผู้ดำเนินโครงการแก้ไข",
+        changeReason: trimmedNote,
+      },
+    });
+
+    await tx.notification.create({
+      data: {
+        userId: project.ownerId,
+        cycleId: cycle.cycleId,
+        eventKey: `ADMIN_RETURN_REVISION:${cycle.cycleId}:${Date.now()}`,
+        eventType: "REVISION_REQUIRED",
+        recipientRole: "USER",
+        subject: `ส่งกลับแก้ไขโครงการ: ${project.projectCode}`,
+        message: `Admin ส่งกลับโครงการ "${project.projectName}" ให้แก้ไข: ${trimmedNote}`,
+      },
+    });
+  });
+
+  return getAdminProjectDetail(projectId);
+}
+
+export async function closeAdminProject(
+  projectId: string,
+  adminUserId: string,
+  note?: string
+) {
+  if (!UUID_REGEX.test(projectId)) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+
+  await prisma.$transaction(async (tx) => {
+    const project = await tx.project.findFirst({
+      where: { projectId, isActive: true },
+      select: {
+        projectId: true,
+        projectCode: true,
+        projectName: true,
+        ownerId: true,
+        cycles: {
+          orderBy: { cycleNumber: "desc" },
+          take: 1,
+          select: {
+            cycleId: true,
+            currentStage: true,
+            cycleStatus: true,
+          },
+        },
+      },
+    });
+
+    if (!project) {
+      throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+    }
+
+    const cycle = project.cycles[0];
+    if (!cycle) {
+      throw new HttpError(400, "ไม่พบรอบการดำเนินงานของโครงการ");
+    }
+    if (cycle.cycleStatus === "CLOSED" || cycle.cycleStatus === "ARCHIVED") {
+      throw new HttpError(400, "โครงการนี้ถูกปิดไปแล้ว");
+    }
+
+    const readyToClose =
+      cycle.currentStage === "CLOSED" ||
+      (cycle.currentStage === "STUDY" && cycle.cycleStatus === "APPROVED");
+
+    if (!readyToClose) {
+      throw new HttpError(
+        400,
+        "โครงการนี้ยังไม่ผ่านการประเมินครบถ้วน ไม่สามารถปิดโครงการได้"
+      );
+    }
+
+    await tx.projectCycle.update({
+      where: { cycleId: cycle.cycleId },
+      data: {
+        currentStage: "CLOSED",
+        cycleStatus: "CLOSED",
+        closedAt: new Date(),
+      },
+    });
+
+    await tx.statusHistory.create({
+      data: {
+        cycleId: cycle.cycleId,
+        changedBy: adminUserId,
+        actorRole: "ADMIN",
+        oldStage: cycle.currentStage,
+        newStage: "CLOSED",
+        oldStatus: cycle.cycleStatus,
+        newStatus: "CLOSED",
+        actionLabel: "Admin ตรวจสอบความครบถ้วนและปิดโครงการ",
+        changeReason: note?.trim() || "ตรวจสอบเอกสารครบถ้วนและปิดโครงการเรียบร้อย",
+      },
+    });
+
+    await tx.notification.create({
+      data: {
+        userId: project.ownerId,
+        cycleId: cycle.cycleId,
+        eventKey: `PROJECT_CLOSED:${cycle.cycleId}`,
+        eventType: "PROJECT_CLOSED",
+        recipientRole: "USER",
+        subject: `ปิดโครงการเรียบร้อย: ${project.projectCode}`,
+        message: `โครงการ "${project.projectName}" (${project.projectCode}) ได้รับการตรวจสอบความครบถ้วนและปิดโครงการเรียบร้อยแล้ว`,
+      },
+    });
+  });
+
+  return getAdminProjectDetail(projectId);
+}
+
+export async function listEligibleProjectOwners(projectId: string) {
+  if (!UUID_REGEX.test(projectId)) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+
+  const project = await prisma.project.findFirst({
+    where: { projectId, isActive: true },
+    select: {
+      projectId: true,
+      ownerId: true,
+      members: {
+        select: { userId: true, memberEmployeeId: true },
+      },
+    },
+  });
+
+  if (!project) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+
+  const memberUserIds = Array.from(
+    new Set(
+      project.members
+        .map((m) => m.userId)
+        .filter((id): id is string => Boolean(id))
+    )
+  );
+  const memberEmployeeIds = Array.from(
+    new Set(
+      project.members
+        .map((m) => m.memberEmployeeId)
+        .filter((id): id is string => Boolean(id))
+    )
+  );
+
+  if (memberUserIds.length === 0 && memberEmployeeIds.length === 0) {
+    return [];
+  }
+
+  const orConditions = [
+    ...(memberUserIds.length > 0 ? [{ userId: { in: memberUserIds } }] : []),
+    ...(memberEmployeeIds.length > 0
+      ? [{ employeeId: { in: memberEmployeeIds } }]
+      : []),
+  ];
+
+  return prisma.user.findMany({
+    where: {
+      isActive: true,
+      role: "USER",
+      OR: orConditions,
+    },
+    orderBy: { fullName: "asc" },
+    select: {
+      userId: true,
+      employeeId: true,
+      fullName: true,
+      email: true,
+      phone: true,
+      position: true,
+      department: {
+        select: { departmentName: true },
+      },
+    },
+  });
+}
+
+export async function changeAdminProjectOwner(
+  projectId: string,
+  newOwnerId: string,
+  adminUserId: string,
+  reason?: string
+) {
+  if (!UUID_REGEX.test(projectId)) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+  if (!UUID_REGEX.test(newOwnerId)) {
+    throw new HttpError(400, "รหัสผู้ใช้งานไม่ถูกต้อง");
+  }
+
+  await prisma.$transaction(async (tx) => {
+    const [project, newOwner, adminUser] = await Promise.all([
+      tx.project.findFirst({
+        where: { projectId, isActive: true },
+        select: {
+          projectId: true,
+          projectCode: true,
+          ownerId: true,
+          owner: { select: { userId: true, fullName: true } },
+          members: { select: { userId: true, memberEmployeeId: true } },
+          cycles: {
+            orderBy: { cycleNumber: "desc" },
+            take: 1,
+            select: {
+              cycleId: true,
+              currentStage: true,
+              cycleStatus: true,
+            },
+          },
+        },
+      }),
+      tx.user.findFirst({
+        where: { userId: newOwnerId, isActive: true, role: "USER" },
+        select: {
+          userId: true,
+          employeeId: true,
+          fullName: true,
+          phone: true,
+        },
+      }),
+      tx.user.findUnique({
+        where: { userId: adminUserId },
+        select: { fullName: true },
+      }),
+    ]);
+
+    if (!project) {
+      throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+    }
+    if (!newOwner) {
+      throw new HttpError(
+        400,
+        "ไม่พบบัญชีผู้ใช้งาน (USER) ที่พร้อมรับสิทธิ์เป็นผู้ดำเนินโครงการ"
+      );
+    }
+    if (project.ownerId === newOwner.userId) {
+      throw new HttpError(400, "ผู้ใช้งานนี้เป็นผู้ดำเนินโครงการอยู่แล้ว");
+    }
+
+    const isProjectMember = project.members.some(
+      (m) =>
+        m.userId === newOwner.userId ||
+        (m.memberEmployeeId != null &&
+          m.memberEmployeeId === newOwner.employeeId)
+    );
+
+    if (!isProjectMember) {
+      throw new HttpError(
+        400,
+        "ผู้ดำเนินโครงการคนใหม่ต้องเป็นสมาชิกที่มีรายชื่ออยู่ในโครงการนี้เท่านั้น"
+      );
+    }
+
+    await tx.project.update({
+      where: { projectId },
+      data: {
+        ownerId: newOwner.userId,
+        ...(newOwner.phone ? { contactPhone: newOwner.phone } : {}),
+      },
+    });
+
+    await tx.projectMember.updateMany({
+      where: {
+        projectId,
+        memberEmployeeId: newOwner.employeeId,
+        userId: null,
+      },
+      data: { userId: newOwner.userId },
+    });
+
+    const trimmedReason = reason?.trim();
+    const changeDescription = trimmedReason
+      ? `เปลี่ยนผู้ดำเนินโครงการจาก ${project.owner.fullName} เป็น ${newOwner.fullName} (${trimmedReason})`
+      : `เปลี่ยนผู้ดำเนินโครงการจาก ${project.owner.fullName} เป็น ${newOwner.fullName}`;
+
+    const latestCycle = project.cycles[0];
+    if (latestCycle) {
+      await tx.statusHistory.create({
+        data: {
+          cycleId: latestCycle.cycleId,
+          changedBy: adminUserId,
+          actorRole: "ADMIN",
+          oldStage: latestCycle.currentStage,
+          newStage: latestCycle.currentStage,
+          oldStatus: latestCycle.cycleStatus,
+          newStatus: latestCycle.cycleStatus,
+          actionLabel: "เปลี่ยนผู้ดำเนินโครงการ",
+          changeReason: changeDescription,
+        },
+      });
+    }
+
+    await tx.auditLog.create({
+      data: {
+        userId: adminUserId,
+        action: "UPDATE",
+        category: "ADMIN",
+        subType: "CHANGE_OWNER",
+        entityType: "PROJECT",
+        entityId: projectId,
+        actorNameSnapshot: adminUser?.fullName || "Admin",
+        actorRole: "ADMIN",
+        description: `[${project.projectCode}] ${changeDescription}`,
+      },
+    });
+  });
+
+  return getAdminProjectDetail(projectId);
+}
+
+
+export async function listAdminProjects() {
+  const projects = await prisma.project.findMany({
+    where: { isActive: true },
+    orderBy: { updatedAt: "desc" },
+    select: {
+      projectId: true,
+      projectCode: true,
+      projectName: true,
+      createdAt: true,
+      updatedAt: true,
+      projectType: {
+        select: { projectTypeId: true, typeName: true },
+      },
+      department: {
+        select: { departmentId: true, departmentName: true },
+      },
+      owner: {
+        select: { userId: true, fullName: true, employeeId: true },
+      },
+      _count: {
+        select: { members: true },
+      },
+      cycles: {
+        orderBy: { cycleNumber: "desc" },
+        take: 1,
+        select: {
+          cycleId: true,
+          cycleNumber: true,
+          currentStage: true,
+          cycleStatus: true,
+          fiscalYear: true,
+          planSummary: true,
+          contestEligible: true,
+          startedAt: true,
+          closedAt: true,
+          createdAt: true,
+          updatedAt: true,
+          finalProgramLevelConfig: {
+            select: {
+              levelCode: true,
+              levelLabel: true,
+              passesTwoThirdsRule: true,
+            },
+          },
+          approvedReviewRound: {
+            select: {
+              averageTotalScore: true,
+              maxTotalScore: true,
+            },
+          },
+          _count: {
+            select: {
+              workingTeams: { where: { isActive: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  return projects.map(({ cycles, _count, ...project }) => {
+    const cycle = cycles[0] ?? null;
+
+    return {
+      ...project,
+      memberCount: _count.members,
+      latestCycle: cycle
+        ? {
+            cycleId: cycle.cycleId,
+            cycleNumber: cycle.cycleNumber,
+            currentStage: cycle.currentStage,
+            cycleStatus: cycle.cycleStatus,
+            fiscalYear: cycle.fiscalYear,
+            planSummary: cycle.planSummary,
+            contestEligible: cycle.contestEligible,
+            startedAt: cycle.startedAt,
+            closedAt: cycle.closedAt,
+            createdAt: cycle.createdAt,
+            updatedAt: cycle.updatedAt,
+            workingTeamCount: cycle._count.workingTeams,
+            averageTotalScore:
+              cycle.approvedReviewRound?.averageTotalScore != null
+                ? Number(cycle.approvedReviewRound.averageTotalScore)
+                : null,
+            maxTotalScore:
+              cycle.approvedReviewRound?.maxTotalScore != null
+                ? Number(cycle.approvedReviewRound.maxTotalScore)
+                : null,
+            finalProgramLevel: cycle.finalProgramLevelConfig ?? null,
+          }
+        : null,
+    };
+  });
+}

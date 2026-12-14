@@ -16,6 +16,10 @@ import UserProjectDetailPage from "../pages/user/projects/UserProjectDetailPage"
 import UserProjectsPage from "../pages/user/projects/UserProjectsPage";
 import UserSubmitPage from "../pages/user/submit/UserSubmitPage";
 import WorkingTeamDashboardPage from "../pages/working-team/dashboard/WorkingTeamDashboardPage";
+import AdminDocumentReviewPage from "../pages/admin/documents/AdminDocumentReviewPage";
+import AdminDocumentsPage from "../pages/admin/documents/AdminDocumentsPage";
+import AdminProjectDetailPage from "../pages/admin/projects/AdminProjectDetailPage";
+import AdminProjectsPage from "../pages/admin/projects/AdminProjectsPage";
 import AdminHomePage from "../pages/admin/home/AdminHomePage";
 import AdminDashboardPage from "../pages/admin/dashboard/AdminDashboardPage";
 import AdminSettingsPage from "../pages/admin/settings/AdminSettingsPage";
@@ -68,8 +72,16 @@ export default function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route path="/admin/home" element={<AdminHomePage />} />
           <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-          <Route path="/admin/projects" element={<div />} />
-          <Route path="/admin/documents" element={<div />} />
+          <Route path="/admin/projects" element={<AdminProjectsPage />} />
+          <Route
+            path="/admin/projects/:projectId"
+            element={<AdminProjectDetailPage />}
+          />
+          <Route path="/admin/documents" element={<AdminDocumentsPage />} />
+          <Route
+            path="/admin/documents/:projectId"
+            element={<AdminDocumentReviewPage />}
+          />
           <Route path="/admin/working-teams" element={<div />} />
           <Route path="/admin/history" element={<div />} />
           <Route path="/admin/profile" element={<ProfilePage />} />
