@@ -15,6 +15,12 @@ export async function login(payload: LoginPayload): Promise<AuthData> {
   });
 }
 
+export async function logout(): Promise<void> {
+  await apiRequest<null>("/api/auth/logout", {
+    method: "POST",
+  });
+}
+
 export async function register(payload: RegisterPayload): Promise<AuthData> {
   return apiRequest<AuthData>("/api/auth/register", {
     method: "POST",

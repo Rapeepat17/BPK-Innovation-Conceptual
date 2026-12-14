@@ -1,5 +1,6 @@
 import prisma from "../../config/prisma.js";
 import { HttpError } from "../../utils/httpError.js";
+import { recordAuditLog } from "../../utils/auditLog.js";
 import { loadProjectDetail } from "../projects/projectDetail.service.js";
 
 const UUID_REGEX =
@@ -194,6 +195,21 @@ export async function assignWorkingTeamAndForward(
       },
     });
 
+    await recordAuditLog(
+      {
+        userId: adminUserId,
+        action: "STAGE_CHANGE",
+        category: "CONFIRM",
+        subType: "ASSIGN_WORKING_TEAM",
+        entityType: "PROJECT",
+        entityId: project.projectId,
+        actorName: adminUser?.fullName || "Admin",
+        actorRole: "ADMIN",
+        description: `มอบหมาย Working Team โครงการ ${project.projectCode} (${namesLabel})`,
+      },
+      tx
+    );
+
     await tx.notification.createMany({
       data: uniqueIds.map((userId) => ({
         userId,
@@ -274,6 +290,26 @@ export async function returnProjectForRevision(
         changeReason: trimmedNote,
       },
     });
+
+    const adminUser = await tx.user.findUnique({
+      where: { userId: adminUserId },
+      select: { fullName: true },
+    });
+
+    await recordAuditLog(
+      {
+        userId: adminUserId,
+        action: "REVIEW",
+        category: "REVIEW",
+        subType: "RETURN_REVISION",
+        entityType: "PROJECT",
+        entityId: project.projectId,
+        actorName: adminUser?.fullName || "Admin",
+        actorRole: "ADMIN",
+        description: `ส่งกลับแก้ไขโครงการ ${project.projectCode}: ${trimmedNote}`,
+      },
+      tx
+    );
 
     await tx.notification.create({
       data: {
@@ -365,6 +401,26 @@ export async function closeAdminProject(
         changeReason: note?.trim() || "ตรวจสอบเอกสารครบถ้วนและปิดโครงการเรียบร้อย",
       },
     });
+
+    const adminUser = await tx.user.findUnique({
+      where: { userId: adminUserId },
+      select: { fullName: true },
+    });
+
+    await recordAuditLog(
+      {
+        userId: adminUserId,
+        action: "STAGE_CHANGE",
+        category: "CONFIRM",
+        subType: "CLOSE_PROJECT",
+        entityType: "PROJECT",
+        entityId: project.projectId,
+        actorName: adminUser?.fullName || "Admin",
+        actorRole: "ADMIN",
+        description: `ตรวจสอบความครบถ้วนและปิดโครงการ ${project.projectCode}`,
+      },
+      tx
+    );
 
     await tx.notification.create({
       data: {

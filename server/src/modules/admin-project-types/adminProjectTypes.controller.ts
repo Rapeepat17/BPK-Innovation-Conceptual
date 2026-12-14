@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { recordAuditLog } from "../../utils/auditLog.js";
 import {
   createProjectType,
   listActiveProjectTypes,
@@ -25,6 +26,17 @@ export async function postProjectType(
 ): Promise<void> {
   try {
     const data = await createProjectType(req.body.typeName);
+    await recordAuditLog({
+      userId: req.user?.userId ?? null,
+      action: "CREATE",
+      category: "ADMIN",
+      subType: "ADMIN_CREATE_PROJECT_TYPE",
+      entityType: "PROJECT_TYPE",
+      entityId: String(data.projectTypeId),
+      actorName: req.user?.fullName || "Admin",
+      actorRole: "ADMIN",
+      description: `เพิ่มประเภทโครงการ: ${data.typeName}`,
+    });
     res.status(201).json({
       success: true,
       data,
@@ -42,6 +54,17 @@ export async function deleteProjectType(
 ): Promise<void> {
   try {
     const data = await removeProjectType(req.params.projectTypeId);
+    await recordAuditLog({
+      userId: req.user?.userId ?? null,
+      action: "DELETE",
+      category: "ADMIN",
+      subType: "ADMIN_DELETE_PROJECT_TYPE",
+      entityType: "PROJECT_TYPE",
+      entityId: req.params.projectTypeId,
+      actorName: req.user?.fullName || "Admin",
+      actorRole: "ADMIN",
+      description: `ลบ/ปิดใช้งานประเภทโครงการ (ID: ${req.params.projectTypeId})`,
+    });
     res.json({
       success: true,
       data,

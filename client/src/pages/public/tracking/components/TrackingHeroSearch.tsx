@@ -50,7 +50,7 @@ export default function TrackingHeroSearch({
                 onChangeQuery("");
               }
             }}
-            placeholder="กรอกรหัสโครงการ (เช่น QC-2569-001) ชื่อโครงการ หรือหน่วยงาน..."
+            placeholder="กรอกรหัสโครงการ (เช่น QC-2026-001) ชื่อโครงการ หรือหน่วยงาน..."
             aria-label="ค้นหารหัสโครงการ ชื่อโครงการ หรือหน่วยงาน"
             className="w-full bg-transparent px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none sm:text-[15px]"
           />

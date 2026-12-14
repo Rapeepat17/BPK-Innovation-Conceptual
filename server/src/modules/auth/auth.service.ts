@@ -3,6 +3,7 @@ import jwt, { type SignOptions } from "jsonwebtoken";
 import prisma from "../../config/prisma.js";
 import type { User } from "../../generated/prisma/index.js";
 import { HttpError } from "../../utils/httpError.js";
+import { recordAuditLog } from "../../utils/auditLog.js";
 
 const JWT_SECRET = process.env.JWT_SECRET || "bpk-innovation-dev-secret-key-2026";
 const JWT_EXPIRES_IN = (process.env.JWT_EXPIRES_IN || "1d") as SignOptions["expiresIn"];
@@ -174,6 +175,17 @@ export async function loginUser(input: LoginInput, meta: RequestMeta) {
 
   const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
   if (!isPasswordValid) {
+    await recordAuditLog({
+      userId: user.userId,
+      action: "LOGIN",
+      category: "AUTH",
+      subType: "LOGIN_FAILED",
+      entityType: "USER",
+      entityId: user.userId,
+      actorName: user.fullName,
+      actorRole: user.role,
+      description: `เข้าสู่ระบบไม่สำเร็จ (รหัสผ่านไม่ถูกต้อง): ${user.employeeId}`,
+    });
     throw new HttpError(401, "รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง");
   }
 
@@ -205,6 +217,31 @@ export async function loginUser(input: LoginInput, meta: RequestMeta) {
     token: signToken(updatedUser),
     user: sanitizeUser(updatedUser),
   };
+}
+
+export async function logoutUser(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { userId },
+    select: {
+      userId: true,
+      fullName: true,
+      role: true,
+      employeeId: true,
+    },
+  });
+  if (!user) return;
+
+  await recordAuditLog({
+    userId: user.userId,
+    action: "LOGIN",
+    category: "AUTH",
+    subType: "LOGOUT",
+    entityType: "USER",
+    entityId: user.userId,
+    actorName: user.fullName,
+    actorRole: user.role,
+    description: `ออกจากระบบ (${user.employeeId})`,
+  });
 }
 
 export async function getPasswordHint(employeeIdRaw: string) {
@@ -294,6 +331,18 @@ export async function updateUserProfile(userId: string, input: UpdateProfileInpu
     },
   });
 
+  await recordAuditLog({
+    userId: updatedUser.userId,
+    action: "UPDATE",
+    category: "AUTH",
+    subType: "UPDATE_PROFILE",
+    entityType: "USER",
+    entityId: updatedUser.userId,
+    actorName: updatedUser.fullName,
+    actorRole: updatedUser.role,
+    description: "แก้ไขข้อมูลโปรไฟล์ส่วนตัว",
+  });
+
   return sanitizeUser(updatedUser);
 }
 
@@ -315,7 +364,11 @@ export async function changeUserPassword(userId: string, input: ChangePasswordIn
 
   const userRecord = await prisma.user.findUnique({
     where: { userId },
-    select: { passwordHash: true },
+    select: {
+      passwordHash: true,
+      fullName: true,
+      role: true,
+    },
   });
 
   if (!userRecord) {
@@ -334,6 +387,18 @@ export async function changeUserPassword(userId: string, input: ChangePasswordIn
       passwordHash: newHash,
       ...(passwordHint !== undefined ? { passwordHint } : {}),
     },
+  });
+
+  await recordAuditLog({
+    userId,
+    action: "UPDATE",
+    category: "AUTH",
+    subType: "CHANGE_PASSWORD",
+    entityType: "USER",
+    entityId: userId,
+    actorName: userRecord.fullName,
+    actorRole: userRecord.role,
+    description: "เปลี่ยนรหัสผ่านบัญชีผู้ใช้",
   });
 }
 
@@ -366,12 +431,29 @@ export async function updateUserUsername(userId: string, usernameRaw?: string) {
     throw new HttpError(409, "Username นี้ถูกใช้งานแล้ว");
   }
 
+  const currentUser = await prisma.user.findUnique({
+    where: { userId },
+    select: { username: true },
+  });
+
   const updated = await prisma.user.update({
     where: { userId },
     data: { username },
     include: {
       department: { select: USER_DEPARTMENT_SELECT },
     },
+  });
+
+  await recordAuditLog({
+    userId: updated.userId,
+    action: "UPDATE",
+    category: "AUTH",
+    subType: "CHANGE_USERNAME",
+    entityType: "USER",
+    entityId: updated.userId,
+    actorName: updated.fullName,
+    actorRole: updated.role,
+    description: `เปลี่ยน Username: ${currentUser?.username || "-"} → ${username}`,
   });
 
   return sanitizeUser(updated);

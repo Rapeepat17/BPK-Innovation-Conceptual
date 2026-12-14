@@ -96,7 +96,7 @@ export default function AdminSettingsPage() {
   const activeTabInfo = SETTINGS_TABS.find((t) => t.key === activeTab);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5">
+    <div className="mx-auto max-w-6xl space-y-5">
       {/* Page Header */}
       <div className="space-y-3">
         <nav className="flex items-center gap-2 text-sm text-slate-400">

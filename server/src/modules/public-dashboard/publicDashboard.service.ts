@@ -114,7 +114,7 @@ function buildLastSixMonths(
 export async function getPublicDashboardSummary(
   requestedFiscalYear?: number
 ): Promise<PublicDashboardData> {
-  const currentFiscalYear = new Date().getFullYear() + 543;
+  const currentFiscalYear = new Date().getFullYear();
 
   const [distinctYears, departments, projectTypes, programLevelConfigs] =
     await Promise.all([

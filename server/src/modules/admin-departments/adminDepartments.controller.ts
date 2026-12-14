@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { recordAuditLog } from "../../utils/auditLog.js";
 import {
   createDepartment,
   listActiveDepartments,
@@ -25,6 +26,17 @@ export async function postDepartment(
 ): Promise<void> {
   try {
     const data = await createDepartment(req.body.departmentName);
+    await recordAuditLog({
+      userId: req.user?.userId ?? null,
+      action: "CREATE",
+      category: "ADMIN",
+      subType: "ADMIN_CREATE_DEPARTMENT",
+      entityType: "DEPARTMENT",
+      entityId: String(data.departmentId),
+      actorName: req.user?.fullName || "Admin",
+      actorRole: "ADMIN",
+      description: `เพิ่มหน่วยงาน/แผนก: ${data.departmentName}`,
+    });
     res.status(201).json({
       success: true,
       data,
@@ -42,6 +54,17 @@ export async function deleteDepartment(
 ): Promise<void> {
   try {
     const data = await removeDepartment(req.params.departmentId);
+    await recordAuditLog({
+      userId: req.user?.userId ?? null,
+      action: "DELETE",
+      category: "ADMIN",
+      subType: "ADMIN_DELETE_DEPARTMENT",
+      entityType: "DEPARTMENT",
+      entityId: req.params.departmentId,
+      actorName: req.user?.fullName || "Admin",
+      actorRole: "ADMIN",
+      description: `ลบ/ปิดใช้งานหน่วยงาน/แผนก (ID: ${req.params.departmentId})`,
+    });
     res.json({
       success: true,
       data,

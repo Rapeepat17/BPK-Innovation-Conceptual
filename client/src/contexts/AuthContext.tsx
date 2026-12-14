@@ -7,6 +7,7 @@ import {
 import {
   fetchCurrentUser,
   login as loginApi,
+  logout as logoutApi,
   register as registerApi,
 } from "../services/authService";
 import type { AuthUser, LoginPayload, RegisterPayload } from "../types/auth";
@@ -74,6 +75,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(() => {
+    if (getStoredToken()) {
+      void logoutApi().catch(() => {});
+    }
     clearStoredToken();
     setUser(null);
   }, []);

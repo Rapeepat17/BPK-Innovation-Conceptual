@@ -26,10 +26,10 @@ export function formatThaiDateTime(iso: string | null | undefined): string {
   if (Number.isNaN(d.getTime())) return "-";
   const day = d.getDate();
   const month = THAI_MONTHS_SHORT[d.getMonth()] ?? "";
-  const buddhistYear = d.getFullYear() + 543;
+  const year = d.getFullYear();
   const hh = String(d.getHours()).padStart(2, "0");
   const mm = String(d.getMinutes()).padStart(2, "0");
-  return `${day} ${month} ${buddhistYear} ${hh}:${mm}`;
+  return `${day} ${month} ${year} ${hh}:${mm}`;
 }
 
 export function formatFileSize(bytes: number): string {
