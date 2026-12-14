@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import bpkLogo from "../../assets/bpk-logo.png";
+import logoBpk from "../../assets/logo-bpk.jpg";
+import logoDpk from "../../assets/logo-dpk.webp";
 import { useAuth } from "../../hooks/useAuth";
 import { getDashboardPathByRole } from "../../utils/roleRoutes";
 
@@ -57,11 +58,18 @@ export default function PublicNavbar() {
     <header className="sticky top-0 z-30 border-t-[3px] border-t-red-600 border-b border-slate-100 bg-white/95 shadow-xs backdrop-blur-xs">
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-6 px-6 py-4 lg:px-10">
         <Link to="/" className="flex shrink-0 items-center gap-3">
-          <img
-            src={bpkLogo}
-            alt="Bangkok Hospital Phuket"
-            className="mx-4 h-11 w-auto shrink-0 scale-150 object-contain mix-blend-multiply"
-          />
+          <div className="flex shrink-0 items-center gap-2.5">
+            <img
+              src={logoBpk}
+              alt="Bangkok Hospital Phuket"
+              className="h-11 w-auto object-contain mix-blend-multiply"
+            />
+            <img
+              src={logoDpk}
+              alt="Dibuk Hospital"
+              className="-my-1 h-12 w-auto object-contain mix-blend-multiply"
+            />
+          </div>
           <span className="hidden h-7 w-px bg-slate-200 sm:inline-block" />
           <span className="hidden whitespace-nowrap text-sm font-semibold text-slate-800 sm:inline">
             BPK &amp; DPK Innovation Conceptual

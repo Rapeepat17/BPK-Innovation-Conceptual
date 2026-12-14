@@ -1,5 +1,6 @@
 import { useState } from "react";
-import bpkLogo from "../../assets/bpk-logo.png";
+import logoBpk from "../../assets/logo-bpk.jpg";
+import logoDpk from "../../assets/logo-dpk.webp";
 import { useAuth } from "../../hooks/useAuth";
 
 interface TopbarProps {
@@ -35,11 +36,18 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
         </button>
 
         <div className="flex items-center gap-3">
-          <img
-            src={bpkLogo}
-            alt="Bangkok Hospital Phuket"
-            className="mx-4 h-11 w-auto shrink-0 scale-150 object-contain mix-blend-multiply"
-          />
+          <div className="flex shrink-0 items-center gap-2.5">
+            <img
+              src={logoBpk}
+              alt="Bangkok Hospital Phuket"
+              className="h-10 w-auto object-contain mix-blend-multiply"
+            />
+            <img
+              src={logoDpk}
+              alt="Dibuk Hospital"
+              className="-my-1 h-11 w-auto object-contain mix-blend-multiply"
+            />
+          </div>
           <div className="border-l border-slate-200 pl-3">
             <p className="text-sm font-bold leading-tight text-slate-900">
               BPK &amp; DPK Innovation Conceptual
