@@ -362,70 +362,99 @@ export default function UserSubmitPage() {
 
   if (submitResult) {
     return (
-      <div className="mx-auto max-w-3xl space-y-6">
-        <div className="rounded-3xl border border-emerald-200 bg-white p-8 shadow-xs">
-          <div className="flex flex-col items-center text-center">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
+      <div className="mx-auto max-w-2xl py-8">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+          <div className="bg-gradient-to-b from-emerald-50/70 via-emerald-50/20 to-white px-6 pt-8 pb-6 text-center sm:px-8">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100/80 text-emerald-600 ring-8 ring-emerald-50">
               <svg
                 className="h-7 w-7"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                strokeWidth={2}
+                strokeWidth={2.2}
               >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  d="M5 13l4 4L19 7"
                 />
               </svg>
             </div>
-            <p className="text-xs font-semibold tracking-wide text-emerald-700">
+
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
               ส่งแผนงาน / บทคัดย่อสำเร็จ
-            </p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">
+            </span>
+
+            <h1 className="mt-3 text-lg font-bold leading-snug text-slate-900 sm:text-xl">
               {submitResult.projectName}
             </h1>
-            <p className="mt-2 text-sm text-slate-600">
-              ระบบได้บันทึกข้อมูลและส่งแจ้งเตือนไปยัง Admin เพื่อมอบหมาย Working Team พิจารณาเรียบร้อยแล้ว
+            <p className="mt-1.5 text-xs text-slate-500 sm:text-sm">
+              บันทึกข้อมูลและส่งแจ้งเตือนไปยัง Admin เพื่อมอบหมาย Working Team เรียบร้อยแล้ว
             </p>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-sm sm:grid-cols-2">
-            <div>
-              <span className="text-xs text-slate-500">รหัสโครงการ</span>
-              <p className="font-semibold text-slate-900">
-                {submitResult.projectCode}
-              </p>
-            </div>
-            <div>
-              <span className="text-xs text-slate-500">สถานะปัจจุบัน</span>
-              <p className="font-semibold text-amber-700">
-                รอ Admin มอบหมาย Working Team
-              </p>
-            </div>
-            <div className="sm:col-span-2">
-              <span className="text-xs text-slate-500">ไฟล์บทคัดย่อที่อัปโหลด</span>
-              <p className="truncate font-medium text-slate-800">
-                {submitResult.fileName}
-              </p>
-            </div>
-          </div>
+          <div className="px-6 pb-7 sm:px-8">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+                <p className="text-[11px] font-medium text-slate-500">
+                  รหัสโครงการ
+                </p>
+                <p className="mt-1 text-sm font-bold tracking-tight text-slate-900">
+                  {submitResult.projectCode}
+                </p>
+              </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={handleResetForm}
-              className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              ส่งโครงการใหม่
-            </button>
-            <Link
-              to="/user/dashboard"
-              className="rounded-xl bg-[#0A2540] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#10355B]"
-            >
-              กลับไปแดชบอร์ด
-            </Link>
+              <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+                <p className="text-[11px] font-medium text-slate-500">
+                  สถานะปัจจุบัน
+                </p>
+                <p className="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-amber-700">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                  รอ Admin มอบหมาย Working Team
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 sm:col-span-2">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 ring-1 ring-slate-200/70">
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-medium text-slate-500">
+                    ไฟล์บทคัดย่อที่อัปโหลด
+                  </p>
+                  <p className="mt-0.5 truncate text-sm font-semibold text-slate-800">
+                    {submitResult.fileName}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={handleResetForm}
+                className="cursor-pointer rounded-xl border border-slate-200 bg-white px-5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+              >
+                ส่งโครงการใหม่
+              </button>
+              <Link
+                to="/user/dashboard"
+                className="rounded-xl bg-[#0A2540] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#10355B] sm:text-sm"
+              >
+                กลับไปแดชบอร์ด
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -433,7 +462,7 @@ export default function UserSubmitPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <div className="space-y-2 border-b border-slate-200/80 pb-5">
         <nav className="flex items-center gap-2 text-sm text-slate-500">
           <Link to="/user/dashboard" className="transition hover:text-slate-800">

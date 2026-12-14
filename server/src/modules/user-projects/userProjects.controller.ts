@@ -9,6 +9,7 @@ import {
   type ConsistencyAnalyzeInput,
 } from "./abstractAi.service.js";
 import {
+  getMyProjectDetail,
   listMyProjects,
   submitUserProject,
   type SubmitAiMetaInput,
@@ -117,6 +118,26 @@ export async function getMyProjects(
     res.json({
       success: true,
       data: projects,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getMyProjectById(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new HttpError(401, "กรุณาเข้าสู่ระบบ");
+    }
+    const projectId = String(req.params.projectId ?? "");
+    const project = await getMyProjectDetail(projectId, req.user.userId);
+    res.json({
+      success: true,
+      data: project,
     });
   } catch (error) {
     next(error);

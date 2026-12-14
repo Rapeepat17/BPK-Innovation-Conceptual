@@ -4,6 +4,7 @@ import type {
   ConsistencyAnalyzePayload,
   ConsistencyAnalyzeResponse,
   ExtractedAbstractResponse,
+  MyProjectDetail,
   MyProjectItem,
   ProjectTypeSummary,
   SubmitProjectPayload,
@@ -76,4 +77,10 @@ export async function submitUserProject(
 
 export async function fetchMyProjects(): Promise<MyProjectItem[]> {
   return apiRequest<MyProjectItem[]>("/api/user/projects");
+}
+
+export async function fetchMyProjectDetail(
+  projectId: string
+): Promise<MyProjectDetail> {
+  return apiRequest<MyProjectDetail>(`/api/user/projects/${projectId}`);
 }

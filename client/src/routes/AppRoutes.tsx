@@ -10,6 +10,10 @@ import PublicDashboardPage from "../pages/public/dashboard/PublicDashboardPage";
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
 import UserDashboardPage from "../pages/user/dashboard/UserDashboardPage";
+import UserHistoryPage from "../pages/user/history/UserHistoryPage";
+import UserProjectHistoryDetailPage from "../pages/user/history/UserProjectHistoryDetailPage";
+import UserProjectDetailPage from "../pages/user/projects/UserProjectDetailPage";
+import UserProjectsPage from "../pages/user/projects/UserProjectsPage";
 import UserSubmitPage from "../pages/user/submit/UserSubmitPage";
 import WorkingTeamDashboardPage from "../pages/working-team/dashboard/WorkingTeamDashboardPage";
 import AdminHomePage from "../pages/admin/home/AdminHomePage";
@@ -36,9 +40,17 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute allowedRoles={["USER"]} />}>
         <Route element={<AppLayout />}>
           <Route path="/user/dashboard" element={<UserDashboardPage />} />
-          <Route path="/user/projects" element={<div />} />
+          <Route path="/user/projects" element={<UserProjectsPage />} />
+          <Route
+            path="/user/projects/:projectId"
+            element={<UserProjectDetailPage />}
+          />
           <Route path="/user/submit" element={<UserSubmitPage />} />
-          <Route path="/user/history" element={<div />} />
+          <Route path="/user/history" element={<UserHistoryPage />} />
+          <Route
+            path="/user/history/:projectId"
+            element={<UserProjectHistoryDetailPage />}
+          />
           <Route path="/user/profile" element={<ProfilePage />} />
         </Route>
       </Route>

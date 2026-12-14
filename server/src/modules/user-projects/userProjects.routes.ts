@@ -3,6 +3,7 @@ import multer from "multer";
 import { authenticate, authorize } from "../../middleware/authMiddleware.js";
 import {
   getAiStatus,
+  getMyProjectById,
   getMyProjects,
   postAnalyzeConsistency,
   postExtractAbstract,
@@ -22,6 +23,7 @@ router.use(authenticate, authorize("USER", "ADMIN", "WORKING_TEAM"));
 
 router.get("/ai-status", getAiStatus);
 router.get("/", getMyProjects);
+router.get("/:projectId", getMyProjectById);
 router.post("/extract-abstract", upload.single("file"), postExtractAbstract);
 router.post("/analyze-consistency", postAnalyzeConsistency);
 router.post("/", upload.single("file"), postSubmitProject);

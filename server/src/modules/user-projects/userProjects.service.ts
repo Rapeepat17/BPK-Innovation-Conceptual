@@ -194,10 +194,31 @@ export async function submitUserProject(input: SubmitProjectInput) {
         },
       });
 
+      const memberEmployeeIds = Array.from(
+        new Set(
+          validMembers
+            .map((m) => m.memberEmployeeId)
+            .filter((id): id is string => Boolean(id))
+        )
+      );
+      const matchedUsers =
+        memberEmployeeIds.length > 0
+          ? await tx.user.findMany({
+              where: { employeeId: { in: memberEmployeeIds } },
+              select: { userId: true, employeeId: true },
+            })
+          : [];
+      const userIdByEmployeeId = new Map(
+        matchedUsers.map((u) => [u.employeeId, u.userId])
+      );
+
       await tx.projectMember.createMany({
         data: validMembers.map((m, index) => ({
           projectId: project.projectId,
-          userId: index === 0 ? submitter.userId : null,
+          userId:
+            (m.memberEmployeeId
+              ? userIdByEmployeeId.get(m.memberEmployeeId)
+              : undefined) ?? (index === 0 ? submitter.userId : null),
           memberEmployeeId: m.memberEmployeeId,
           memberName: m.memberName,
           memberPosition: m.memberPosition,
@@ -346,12 +367,42 @@ export async function submitUserProject(input: SubmitProjectInput) {
   }
 }
 
+async function buildAccessibleProjectWhere(
+  userId: string
+): Promise<Prisma.ProjectWhereInput> {
+  const currentUser = await prisma.user.findUnique({
+    where: { userId },
+    select: { employeeId: true },
+  });
+
+  return {
+    isActive: true,
+    OR: [
+      { ownerId: userId },
+      {
+        members: {
+          some: {
+            OR: [
+              { userId },
+              ...(currentUser?.employeeId
+                ? [{ memberEmployeeId: currentUser.employeeId }]
+                : []),
+            ],
+          },
+        },
+      },
+    ],
+  };
+}
+
 export async function listMyProjects(userId: string) {
+  const accessibleWhere = await buildAccessibleProjectWhere(userId);
   const projects = await prisma.project.findMany({
-    where: { ownerId: userId, isActive: true },
+    where: accessibleWhere,
     orderBy: { createdAt: "desc" },
     select: {
       projectId: true,
+      ownerId: true,
       projectCode: true,
       projectName: true,
       createdAt: true,
@@ -367,15 +418,286 @@ export async function listMyProjects(userId: string) {
           cycleStatus: true,
           fiscalYear: true,
           planSummary: true,
+          contestEligible: true,
+          contestDecision: true,
+          startedAt: true,
+          closedAt: true,
           updatedAt: true,
+          finalProgramLevelConfig: {
+            select: {
+              levelCode: true,
+              levelLabel: true,
+              passesTwoThirdsRule: true,
+            },
+          },
+          approvedReviewRound: {
+            select: {
+              averageTotalScore: true,
+              maxTotalScore: true,
+            },
+          },
+          _count: {
+            select: {
+              workingTeams: { where: { isActive: true } },
+            },
+          },
         },
       },
     },
   });
 
-  return projects.map((p) => ({
-    ...p,
-    latestCycle: p.cycles[0] ?? null,
+  return projects.map((p) => {
+    const c = p.cycles[0] ?? null;
+    const isOwner = p.ownerId === userId;
+    return {
+      ...p,
+      ownerId: undefined,
+      isOwner,
+      latestCycle: c
+        ? {
+            cycleId: c.cycleId,
+            cycleNumber: c.cycleNumber,
+            currentStage: c.currentStage,
+            cycleStatus: c.cycleStatus,
+            fiscalYear: c.fiscalYear,
+            planSummary: c.planSummary,
+            contestEligible: c.contestEligible,
+            contestDecision: c.contestDecision,
+            startedAt: c.startedAt,
+            closedAt: c.closedAt,
+            updatedAt: c.updatedAt,
+            finalProgramLevel: c.finalProgramLevelConfig ?? null,
+            averageTotalScore:
+              c.approvedReviewRound?.averageTotalScore != null
+                ? Number(c.approvedReviewRound.averageTotalScore)
+                : null,
+            maxTotalScore:
+              c.approvedReviewRound?.maxTotalScore != null
+                ? Number(c.approvedReviewRound.maxTotalScore)
+                : null,
+            workingTeamCount: c._count.workingTeams,
+          }
+        : null,
+      cycles: undefined,
+    };
+  });
+}
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function getMyProjectDetail(projectId: string, userId: string) {
+  if (!UUID_REGEX.test(projectId)) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+
+  const accessibleWhere = await buildAccessibleProjectWhere(userId);
+  const project = await prisma.project.findFirst({
+    where: { ...accessibleWhere, projectId },
+    select: {
+      projectId: true,
+      ownerId: true,
+      projectCode: true,
+      projectName: true,
+      description: true,
+      objectives: true,
+      expectedOutcomes: true,
+      contactPhone: true,
+      createdAt: true,
+      updatedAt: true,
+      projectType: {
+        select: { projectTypeId: true, typeCode: true, typeName: true },
+      },
+      department: {
+        select: { departmentId: true, departmentName: true },
+      },
+      owner: {
+        select: {
+          userId: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          employeeId: true,
+        },
+      },
+      members: {
+        orderBy: { sortOrder: "asc" },
+        select: {
+          projectMemberId: true,
+          memberEmployeeId: true,
+          memberName: true,
+          memberPosition: true,
+          memberDepartment: true,
+          isLeader: true,
+          sortOrder: true,
+        },
+      },
+      cycles: {
+        orderBy: { cycleNumber: "desc" },
+        take: 1,
+        select: {
+          cycleId: true,
+          cycleNumber: true,
+          currentStage: true,
+          cycleStatus: true,
+          fiscalYear: true,
+          planSummary: true,
+          abstractText: true,
+          aiConfirmedAt: true,
+          startedAt: true,
+          closedAt: true,
+          createdAt: true,
+          updatedAt: true,
+          workingTeams: {
+            where: { isActive: true },
+            orderBy: { assignedAt: "asc" },
+            select: {
+              cycleWorkingTeamId: true,
+              assignedAt: true,
+              user: {
+                select: {
+                  userId: true,
+                  fullName: true,
+                  email: true,
+                  phone: true,
+                  position: true,
+                  department: { select: { departmentName: true } },
+                },
+              },
+            },
+          },
+          files: {
+            where: { isActive: true },
+            orderBy: { createdAt: "asc" },
+            select: {
+              fileId: true,
+              fileStage: true,
+              documentName: true,
+              description: true,
+              createdAt: true,
+              versions: {
+                orderBy: [{ versionNumber: "desc" }, { fileIndex: "asc" }],
+                select: {
+                  versionId: true,
+                  versionNumber: true,
+                  versionLabel: true,
+                  fileName: true,
+                  storageUrl: true,
+                  fileType: true,
+                  fileSize: true,
+                  isLatest: true,
+                  uploadedAt: true,
+                },
+              },
+            },
+          },
+          reviewRounds: {
+            orderBy: { roundNumber: "desc" },
+            select: {
+              reviewRoundId: true,
+              reviewStage: true,
+              roundNumber: true,
+              versionLabel: true,
+              status: true,
+              averageTotalScore: true,
+              maxTotalScore: true,
+              completedAt: true,
+              reviews: {
+                where: { reviewStatus: "COMPLETED" },
+                select: {
+                  reviewId: true,
+                  reviewerRole: true,
+                  decision: true,
+                  totalScore: true,
+                  maxTotalScore: true,
+                  overallComment: true,
+                  reviewedAt: true,
+                  reviewer: { select: { fullName: true, position: true } },
+                  comments: {
+                    orderBy: { sortOrder: "asc" },
+                    select: {
+                      commentId: true,
+                      targetType: true,
+                      targetNumber: true,
+                      commentText: true,
+                      createdAt: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          statusHistories: {
+            orderBy: { createdAt: "desc" },
+            select: {
+              statusHistoryId: true,
+              actorRole: true,
+              oldStage: true,
+              newStage: true,
+              oldStatus: true,
+              newStatus: true,
+              actionLabel: true,
+              changeReason: true,
+              createdAt: true,
+              changedByUser: { select: { fullName: true } },
+            },
+          },
+          aiJobs: {
+            where: { status: "COMPLETED" },
+            orderBy: { createdAt: "desc" },
+            take: 1,
+            select: {
+              aiJobId: true,
+              resultSummary: true,
+              extractedData: true,
+              modelName: true,
+              extractionSource: true,
+              completedAt: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!project) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+
+  const rawCycle = project.cycles[0] ?? null;
+  const latestCycle = rawCycle
+    ? {
+        ...rawCycle,
+        files: rawCycle.files.map((f) => ({
+          ...f,
+          versions: f.versions.map((v) => ({
+            ...v,
+            fileSize: Number(v.fileSize),
+          })),
+        })),
+        reviewRounds: rawCycle.reviewRounds.map((rr) => ({
+          ...rr,
+          averageTotalScore:
+            rr.averageTotalScore != null ? Number(rr.averageTotalScore) : null,
+          maxTotalScore:
+            rr.maxTotalScore != null ? Number(rr.maxTotalScore) : null,
+          reviews: rr.reviews.map((rev) => ({
+            ...rev,
+            totalScore: rev.totalScore != null ? Number(rev.totalScore) : null,
+            maxTotalScore:
+              rev.maxTotalScore != null ? Number(rev.maxTotalScore) : null,
+          })),
+        })),
+        latestAiJob: rawCycle.aiJobs[0] ?? null,
+        aiJobs: undefined,
+      }
+    : null;
+
+  return {
+    ...project,
+    ownerId: undefined,
+    isOwner: project.ownerId === userId,
+    latestCycle,
     cycles: undefined,
-  }));
+  };
 }
