@@ -9,6 +9,7 @@ import adminUserRoutes from "./modules/admin-users/adminUsers.routes.js";
 import adminDepartmentRoutes from "./modules/admin-departments/adminDepartments.routes.js";
 import adminProjectTypeRoutes from "./modules/admin-project-types/adminProjectTypes.routes.js";
 import adminHeroBannerRoutes from "./modules/admin-hero-banners/adminHeroBanners.routes.js";
+import adminProjectRoutes from "./modules/admin-projects/adminProjects.routes.js";
 import userProjectRoutes from "./modules/user-projects/userProjects.routes.js";
 import publicDashboardRoutes from "./modules/public-dashboard/publicDashboard.routes.js";
 
@@ -46,6 +47,7 @@ app.use("/api/admin/users", adminUserRoutes);
 app.use("/api/admin/departments", adminDepartmentRoutes);
 app.use("/api/admin/project-types", adminProjectTypeRoutes);
 app.use("/api/admin/hero-banners", adminHeroBannerRoutes);
+app.use("/api/admin/projects", adminProjectRoutes);
 app.use("/api/user/projects", userProjectRoutes);
 app.use("/api/public", publicDashboardRoutes);
 app.use("/api", masterRoutes);

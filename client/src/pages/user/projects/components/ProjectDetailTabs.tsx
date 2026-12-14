@@ -9,10 +9,16 @@ type DetailTab = "OVERVIEW" | "FILES" | "FEEDBACK" | "HISTORY";
 
 interface ProjectDetailTabsProps {
   project: MyProjectDetail;
+  /** "admin" = โทนสีสำหรับหน้าผู้ดูแลระบบ (AI Summary เป็น indigo ตามดีไซน์) */
+  variant?: "user" | "admin";
 }
 
-export default function ProjectDetailTabs({ project }: ProjectDetailTabsProps) {
+export default function ProjectDetailTabs({
+  project,
+  variant = "user",
+}: ProjectDetailTabsProps) {
   const [activeTab, setActiveTab] = useState<DetailTab>("OVERVIEW");
+  const isAdminVariant = variant === "admin";
 
   const totalFilesCount = useMemo(() => {
     if (!project.latestCycle) return 0;
@@ -343,7 +349,13 @@ export default function ProjectDetailTabs({ project }: ProjectDetailTabsProps) {
 
               {/* AI Recommendations */}
               {aiReview && (
-                <div className="space-y-3 rounded-xl border border-indigo-200/80 bg-indigo-50/30 p-4 sm:p-5">
+                <div
+                  className={`space-y-3 rounded-xl p-4 sm:p-5 ${
+                    isAdminVariant
+                      ? "border-indigo-200/80 bg-indigo-50/30"
+                      : "border-indigo-200/80 bg-indigo-50/30"
+                  }`}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <svg
