@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import type { UserRole } from "../../types/auth";
@@ -74,81 +75,168 @@ interface SidebarProps {
 export default function Sidebar({ isOpen }: SidebarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
 
-  if (!isOpen || !user) {
+  if (!user) {
     return null;
   }
 
+  const collapsed = !isOpen;
   const menuItems = ROLE_MENUS[user.role];
   const bottomItems = ROLE_BOTTOM_MENUS[user.role] ?? [];
 
   function handleLogout() {
+    setIsLogoutConfirmOpen(false);
     logout();
     navigate("/", { replace: true });
   }
 
   return (
-    <aside className="flex w-68 shrink-0 flex-col justify-between overflow-hidden border-r border-slate-200 bg-white px-4 py-5">
-      <nav className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
-        {menuItems.map((item) => (
-          <SidebarNavItem key={item.to} item={item} />
-        ))}
-      </nav>
+    <>
+      <aside
+        className={`flex shrink-0 flex-col justify-between overflow-hidden border-r border-slate-200 bg-white py-5 ${
+          collapsed ? "w-[72px] px-2" : "w-68 px-4"
+        }`}
+      >
+        <nav className="min-h-0 flex-1 space-y-1.5 overflow-y-auto">
+          {menuItems.map((item) => (
+            <SidebarNavItem key={item.to} item={item} collapsed={collapsed} />
+          ))}
+        </nav>
 
-      <div className="space-y-2 border-t border-slate-100 pt-4">
-        {bottomItems.map((item) => (
-          <SidebarNavItem key={item.to} item={item} />
-        ))}
+        <div className="space-y-2 border-t border-slate-100 pt-4">
+          {bottomItems.map((item) => (
+            <SidebarNavItem key={item.to} item={item} collapsed={collapsed} />
+          ))}
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50/70 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-100/80"
-        >
-          <svg
-            className="h-4 w-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+          <button
+            type="button"
+            onClick={() => setIsLogoutConfirmOpen(true)}
+            title={collapsed ? "ออกจากระบบ" : undefined}
+            className={`flex cursor-pointer items-center justify-center rounded-xl text-sm font-semibold text-red-600 transition ${
+              collapsed
+                ? "mx-auto h-11 w-11 gap-0 p-0 hover:bg-red-50"
+                : "w-full gap-2 border border-red-200 bg-red-50/70 px-4 py-2.5 hover:bg-red-100/80"
+            }`}
           >
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
-          </svg>
-          <span>ออกจากระบบ</span>
-        </button>
-      </div>
-    </aside>
+            <svg
+              className={`shrink-0 ${collapsed ? "h-5 w-5" : "h-4 w-4"}`}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            {!collapsed && (
+              <span className="whitespace-nowrap">ออกจากระบบ</span>
+            )}
+          </button>
+        </div>
+      </aside>
+
+      {isLogoutConfirmOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-confirm-title"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl">
+            <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+              <svg
+                className="h-6 w-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </div>
+
+            <h2
+              id="logout-confirm-title"
+              className="text-base font-bold text-slate-900"
+            >
+              ยืนยันการออกจากระบบ
+            </h2>
+            <p className="mt-1.5 text-xs text-slate-500">
+              คุณต้องการออกจากระบบใช่หรือไม่?
+            </p>
+
+            <div className="mt-5 flex items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setIsLogoutConfirmOpen(false)}
+                className="flex-1 cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                ยกเลิก
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex-1 cursor-pointer rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+              >
+                ออกจากระบบ
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
-function SidebarNavItem({ item }: { item: SidebarItem }) {
+function SidebarNavItem({
+  item,
+  collapsed,
+}: {
+  item: SidebarItem;
+  collapsed: boolean;
+}) {
   return (
     <NavLink
       to={item.to}
       end={item.end}
+      title={collapsed ? item.label : undefined}
       className={({ isActive }) =>
-        `flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+        `flex items-center text-sm font-semibold transition ${
+          collapsed
+            ? "mx-auto h-11 w-11 justify-center rounded-xl p-0"
+            : "w-full justify-between rounded-2xl px-4 py-3"
+        } ${
           isActive
-            ? "bg-gradient-to-r from-[#071c3a] to-[#12396b] text-white shadow-md shadow-[#071c3a]/25"
+            ? "bg-gradient-to-r from-[#071c3a] to-[#12396b] text-white shadow-sm shadow-[#071c3a]/20"
             : "text-slate-700 hover:bg-slate-100"
         }`
       }
     >
       {({ isActive }) => (
         <>
-          <span className="flex items-center gap-3">
+          <span
+            className={`flex items-center ${collapsed ? "gap-0" : "gap-3"}`}
+          >
             <MenuIcon
               icon={item.icon}
-              className={`h-5 w-5 ${isActive ? "text-white" : "text-slate-500"}`}
+              className={`h-5 w-5 shrink-0 ${
+                isActive ? "text-white" : "text-slate-500"
+              }`}
             />
-            <span>{item.label}</span>
+            {!collapsed && (
+              <span className="whitespace-nowrap">{item.label}</span>
+            )}
           </span>
 
-          {typeof item.badge === "number" && item.badge > 0 && (
+          {!collapsed && typeof item.badge === "number" && item.badge > 0 && (
             <span
               className={`text-xs font-bold ${
                 isActive ? "text-white" : "text-red-500"

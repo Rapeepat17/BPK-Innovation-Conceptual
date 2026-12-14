@@ -60,7 +60,7 @@ export default function PublicNavbar() {
           <img
             src={bpkLogo}
             alt="Bangkok Hospital Phuket"
-            className="h-11 w-auto shrink-0 object-contain mix-blend-multiply"
+            className="mx-4 h-11 w-auto shrink-0 scale-150 object-contain mix-blend-multiply"
           />
           <span className="hidden h-7 w-px bg-slate-200 sm:inline-block" />
           <span className="hidden whitespace-nowrap text-sm font-semibold text-slate-800 sm:inline">

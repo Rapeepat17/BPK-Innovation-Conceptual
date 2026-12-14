@@ -38,14 +38,11 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
           <img
             src={bpkLogo}
             alt="Bangkok Hospital Phuket"
-            className="h-10 w-auto shrink-0 object-contain mix-blend-multiply"
+            className="mx-4 h-11 w-auto shrink-0 scale-150 object-contain mix-blend-multiply"
           />
           <div className="border-l border-slate-200 pl-3">
             <p className="text-sm font-bold leading-tight text-slate-900">
               BPK &amp; DPK Innovation Conceptual
-            </p>
-            <p className="text-xs font-medium text-red-500">
-              ศูนย์พัฒนาคุณภาพ
             </p>
           </div>
         </div>
