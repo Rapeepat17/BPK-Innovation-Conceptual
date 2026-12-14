@@ -3,7 +3,9 @@ import { useLocation } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import { getDashboardPathByRole } from "../../../utils/roleRoutes";
 import SmokeBackground from "../../auth/components/SmokeBackground";
+import PublicDashboardSection from "../dashboard/components/PublicDashboardSection";
 import PdcaWorkflowSection from "../pdca/components/PdcaWorkflowSection";
+import PortfolioSection from "../portfolio/components/PortfolioSection";
 import TrackingSection from "../tracking/components/TrackingSection";
 import HeroCarousel from "./components/HeroCarousel";
 import HeroContent from "./components/HeroContent";
@@ -18,7 +20,12 @@ export default function HomePage() {
     isAuthenticated && user ? getDashboardPathByRole(user.role) : "/login";
 
   useEffect(() => {
-    if (hash === "#pdca" || hash === "#tracking") {
+    if (
+      hash === "#pdca" ||
+      hash === "#tracking" ||
+      hash === "#portfolio" ||
+      hash === "#dashboard"
+    ) {
       document
         .getElementById(hash.slice(1))
         ?.scrollIntoView({ behavior: "smooth" });
@@ -70,6 +77,16 @@ export default function HomePage() {
       {/* Section 3: Public Tracking Search */}
       <RevealOnScroll delayMs={100}>
         <TrackingSection />
+      </RevealOnScroll>
+
+      {/* Section 4: Quality Portfolio */}
+      <RevealOnScroll delayMs={100}>
+        <PortfolioSection />
+      </RevealOnScroll>
+
+      {/* Section 5: Public Dashboard */}
+      <RevealOnScroll delayMs={100}>
+        <PublicDashboardSection />
       </RevealOnScroll>
 
       <ScrollToTopButton />

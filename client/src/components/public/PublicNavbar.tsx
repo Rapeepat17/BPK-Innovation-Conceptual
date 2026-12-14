@@ -8,11 +8,11 @@ const NAV_ITEMS = [
   { to: "/", label: "หน้าหลัก", end: true },
   { to: "/#pdca", label: "ขั้นตอน PDCA" },
   { to: "/#tracking", label: "เช็คสถานะผลงาน" },
-  { to: "/portfolio", label: "คลังผลงานคุณภาพ" },
-  { to: "/dashboard", label: "แดชบอร์ด" },
+  { to: "/#portfolio", label: "คลังผลงานคุณภาพ" },
+  { to: "/#dashboard", label: "แดชบอร์ด" },
 ];
 
-type HomeSectionId = "home" | "pdca" | "tracking";
+type HomeSectionId = "home" | "pdca" | "tracking" | "portfolio" | "dashboard";
 
 export default function PublicNavbar() {
   const { isAuthenticated, user } = useAuth();
@@ -26,11 +26,20 @@ export default function PublicNavbar() {
         return;
       }
 
+      const dashboardEl = document.getElementById("dashboard");
+      const portfolioEl = document.getElementById("portfolio");
       const trackingEl = document.getElementById("tracking");
       const pdcaEl = document.getElementById("pdca");
       const offset = 160;
 
-      if (trackingEl && trackingEl.getBoundingClientRect().top <= offset) {
+      if (dashboardEl && dashboardEl.getBoundingClientRect().top <= offset) {
+        setActiveSection("dashboard");
+      } else if (
+        portfolioEl &&
+        portfolioEl.getBoundingClientRect().top <= offset
+      ) {
+        setActiveSection("portfolio");
+      } else if (trackingEl && trackingEl.getBoundingClientRect().top <= offset) {
         setActiveSection("tracking");
       } else if (pdcaEl && pdcaEl.getBoundingClientRect().top <= offset) {
         setActiveSection("pdca");
@@ -63,6 +72,8 @@ export default function PublicNavbar() {
           {NAV_ITEMS.map((item) => {
             const isPdcaItem = item.to === "/#pdca";
             const isTrackingItem = item.to === "/#tracking";
+            const isPortfolioItem = item.to === "/#portfolio";
+            const isDashboardItem = item.to === "/#dashboard";
             const isHomeItem = item.to === "/";
 
             return (
@@ -81,6 +92,16 @@ export default function PublicNavbar() {
                     document
                       .getElementById("tracking")
                       ?.scrollIntoView({ behavior: "smooth" });
+                  } else if (isPortfolioItem && pathname === "/") {
+                    e.preventDefault();
+                    document
+                      .getElementById("portfolio")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  } else if (isDashboardItem && pathname === "/") {
+                    e.preventDefault();
+                    document
+                      .getElementById("dashboard")
+                      ?.scrollIntoView({ behavior: "smooth" });
                   } else if (isHomeItem && pathname === "/") {
                     e.preventDefault();
                     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -92,6 +113,12 @@ export default function PublicNavbar() {
                     : isTrackingItem
                     ? (pathname === "/" && activeSection === "tracking") ||
                       pathname === "/tracking"
+                    : isPortfolioItem
+                    ? (pathname === "/" && activeSection === "portfolio") ||
+                      pathname === "/portfolio"
+                    : isDashboardItem
+                    ? (pathname === "/" && activeSection === "dashboard") ||
+                      pathname === "/dashboard"
                     : isHomeItem
                     ? pathname === "/" && activeSection === "home"
                     : isActive;
