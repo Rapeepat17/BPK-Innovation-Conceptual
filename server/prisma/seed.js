@@ -197,18 +197,21 @@ async function main() {
     },
   ];
 
-  for (const criterion of criteriaSeeds) {
-    await prisma.evaluationCriterion.upsert({
-      where: { criterionCode: criterion.criterionCode },
-      update: {
-        criterionName: criterion.criterionName,
-        description: criterion.description,
-        maxScore: criterion.maxScore,
-        sortOrder: criterion.sortOrder,
-        isActive: true,
-      },
-      create: criterion,
-    });
+  const existingCriteriaCount = await prisma.evaluationCriterion.count();
+  if (existingCriteriaCount === 0) {
+    for (const criterion of criteriaSeeds) {
+      await prisma.evaluationCriterion.upsert({
+        where: { criterionCode: criterion.criterionCode },
+        update: {
+          criterionName: criterion.criterionName,
+          description: criterion.description,
+          maxScore: criterion.maxScore,
+          sortOrder: criterion.sortOrder,
+          isActive: true,
+        },
+        create: criterion,
+      });
+    }
   }
 
   // 4. Seed Program Level Configs
@@ -259,7 +262,8 @@ async function main() {
 
   const userSeeds = [
     {
-      employeeId: "user",
+      employeeId: "100101",
+      username: "user",
       email: "user@bpk.local",
       fullName: "User ทดสอบระบบ",
       departmentId: departmentsByName["Intensive Care Unit"].departmentId,
@@ -268,7 +272,8 @@ async function main() {
       phone: "02-000-0001",
     },
     {
-      employeeId: "admin",
+      employeeId: "100102",
+      username: "admin",
       email: "admin@bpk.local",
       fullName: "Admin ผู้ดูแลระบบ",
       departmentId: departmentsByName["Quality Center"].departmentId,
@@ -277,13 +282,34 @@ async function main() {
       phone: "02-000-0002",
     },
     {
-      employeeId: "working",
+      employeeId: "100103",
+      username: "working",
       email: "workingteam@bpk.local",
-      fullName: "Working Team คณะทำงาน",
+      fullName: "Working Team คณะทำงาน 1",
       departmentId: departmentsByName["Quality Center"].departmentId,
       role: "WORKING_TEAM",
       position: "Working Team",
       phone: "02-000-0003",
+    },
+    {
+      employeeId: "100104",
+      username: "working2",
+      email: "workingteam2@bpk.local",
+      fullName: "Working Team คณะทำงาน 2",
+      departmentId: departmentsByName["Quality Center"].departmentId,
+      role: "WORKING_TEAM",
+      position: "Working Team",
+      phone: "02-000-0004",
+    },
+    {
+      employeeId: "100105",
+      username: "working3",
+      email: "workingteam3@bpk.local",
+      fullName: "Working Team คณะทำงาน 3",
+      departmentId: departmentsByName["Quality Center"].departmentId,
+      role: "WORKING_TEAM",
+      position: "Working Team",
+      phone: "02-000-0005",
     },
   ];
 
@@ -292,7 +318,7 @@ async function main() {
       where: { email: user.email },
       update: {
         employeeId: user.employeeId,
-        username: user.employeeId,
+        username: user.username,
         fullName: user.fullName,
         departmentId: user.departmentId,
         passwordHash: defaultPasswordHash,
@@ -303,7 +329,6 @@ async function main() {
       },
       create: {
         ...user,
-        username: user.employeeId,
         passwordHash: defaultPasswordHash,
       },
     });

@@ -4,10 +4,7 @@ import { fetchAdminProjects } from "../../../services/adminProjectService";
 import { fetchProjectTypes } from "../../../services/userProjectService";
 import type { AdminProjectItem } from "../../../types/adminProject";
 import type { ProjectTypeSummary } from "../../../types/userProject";
-import {
-  isAdminCycleClosed,
-  resolveAdminProjectStatus,
-} from "../../../utils/adminProjectHelpers";
+import { isAdminCycleClosed } from "../../../utils/adminProjectHelpers";
 import AdminProjectCard from "./components/AdminProjectCard";
 import AdminProjectFilterBar from "./components/AdminProjectFilterBar";
 
@@ -22,7 +19,7 @@ export default function AdminProjectsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusTab, setStatusTab] = useState<StatusTab>("ACTIVE");
   const [projectTypeFilter, setProjectTypeFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState("");
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
@@ -47,6 +44,16 @@ export default function AdminProjectsPage() {
     void loadData();
   }, [loadData]);
 
+  const departmentOptions = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const p of projects) {
+      map.set(p.department.departmentId, p.department.departmentName);
+    }
+    return Array.from(map.entries())
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name, "th"));
+  }, [projects]);
+
   const baseFilteredProjects = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
@@ -58,8 +65,8 @@ export default function AdminProjectsPage() {
         return false;
       }
       if (
-        statusFilter &&
-        resolveAdminProjectStatus(project.latestCycle).key !== statusFilter
+        departmentFilter &&
+        String(project.department.departmentId) !== departmentFilter
       ) {
         return false;
       }
@@ -78,23 +85,7 @@ export default function AdminProjectsPage() {
 
       return haystack.includes(q);
     });
-  }, [
-    projects,
-    searchQuery,
-    projectTypeFilter,
-    statusFilter,
-  ]);
-
-  const counts = useMemo(() => {
-    const closed = baseFilteredProjects.filter((project) =>
-      isAdminCycleClosed(project.latestCycle)
-    ).length;
-    return {
-      active: baseFilteredProjects.length - closed,
-      closed,
-      all: baseFilteredProjects.length,
-    };
-  }, [baseFilteredProjects]);
+  }, [projects, searchQuery, projectTypeFilter, departmentFilter]);
 
   const displayedProjects = useMemo(() => {
     if (statusTab === "ACTIVE") {
@@ -113,12 +104,12 @@ export default function AdminProjectsPage() {
   const hasActiveFilters =
     searchQuery.trim() !== "" ||
     projectTypeFilter !== "" ||
-    statusFilter !== "";
+    departmentFilter !== "";
 
   const handleResetFilters = () => {
     setSearchQuery("");
     setProjectTypeFilter("");
-    setStatusFilter("");
+    setDepartmentFilter("");
     setStatusTab("ALL");
   };
 
@@ -135,7 +126,7 @@ export default function AdminProjectsPage() {
           </nav>
 
           <h1 className="pt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
-            จัดการโครงการ ({displayedProjects.length} โครงการ)
+            จัดการโครงการ
           </h1>
 
           <p className="text-sm text-slate-500">
@@ -149,9 +140,9 @@ export default function AdminProjectsPage() {
       <div className="flex flex-wrap items-center gap-2">
         {(
           [
-            { key: "ACTIVE", label: "กำลังดำเนินการ", count: counts.active },
-            { key: "CLOSED", label: "ปิดโครงการแล้ว", count: counts.closed },
-            { key: "ALL", label: "ทั้งหมด", count: counts.all },
+            { key: "ACTIVE", label: "กำลังดำเนินการ" },
+            { key: "CLOSED", label: "ปิดโครงการแล้ว" },
+            { key: "ALL", label: "ทั้งหมด" },
           ] as const
         ).map((tab) => {
           const isActive = statusTab === tab.key;
@@ -166,7 +157,7 @@ export default function AdminProjectsPage() {
                   : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
-              {tab.label} ({tab.count})
+              {tab.label}
             </button>
           );
         })}
@@ -178,8 +169,9 @@ export default function AdminProjectsPage() {
         projectTypes={projectTypes}
         projectTypeFilter={projectTypeFilter}
         onProjectTypeChange={setProjectTypeFilter}
-        statusFilter={statusFilter}
-        onStatusChange={setStatusFilter}
+        departments={departmentOptions}
+        departmentFilter={departmentFilter}
+        onDepartmentChange={setDepartmentFilter}
       />
 
       {isLoading ? (

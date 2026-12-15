@@ -31,6 +31,12 @@ export interface AdminProjectCycle {
   createdAt: string;
   updatedAt: string;
   workingTeamCount: number;
+  statusHistoryCount?: number;
+  latestHistory?: {
+    actionLabel: string;
+    actorName: string;
+    createdAt: string;
+  } | null;
   averageTotalScore: number | null;
   maxTotalScore: number | null;
   finalProgramLevel: {

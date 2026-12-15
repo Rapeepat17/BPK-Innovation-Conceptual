@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import UsersSettingsTab from "./users/UsersSettingsTab";
 import DepartmentsSettingsTab from "./departments/DepartmentsSettingsTab";
 import ProjectTypesSettingsTab from "./project-types/ProjectTypesSettingsTab";
+import CriteriaSettingsTab from "./criteria/CriteriaSettingsTab";
 import HeroBannersSettingsTab from "./hero-banners/HeroBannersSettingsTab";
 
 type SettingsTabKey =
@@ -10,6 +11,7 @@ type SettingsTabKey =
   | "departments"
   | "projectTypes"
   | "criteria"
+  | "awards"
   | "banners"
   | "notifications";
 
@@ -65,6 +67,20 @@ const SETTINGS_TABS: { key: SettingsTabKey; label: string; icon: ReactNode }[] =
         <path d="M12 16h4" />
         <path d="M8 11h.01" />
         <path d="M8 16h.01" />
+      </svg>
+    ),
+  },
+  {
+    key: "awards",
+    label: "รางวัล",
+    icon: (
+      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+        <path d="M4 22h16" />
+        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
       </svg>
     ),
   },
@@ -140,6 +156,8 @@ export default function AdminSettingsPage() {
         <DepartmentsSettingsTab />
       ) : activeTab === "projectTypes" ? (
         <ProjectTypesSettingsTab />
+      ) : activeTab === "criteria" ? (
+        <CriteriaSettingsTab />
       ) : activeTab === "banners" ? (
         <HeroBannersSettingsTab />
       ) : (

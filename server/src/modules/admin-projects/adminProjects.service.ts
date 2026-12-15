@@ -692,6 +692,20 @@ export async function listAdminProjects() {
           _count: {
             select: {
               workingTeams: { where: { isActive: true } },
+              statusHistories: true,
+            },
+          },
+          statusHistories: {
+            orderBy: { createdAt: "desc" },
+            take: 1,
+            select: {
+              actionLabel: true,
+              createdAt: true,
+              changedByUser: {
+                select: {
+                  fullName: true,
+                },
+              },
             },
           },
         },
@@ -719,6 +733,16 @@ export async function listAdminProjects() {
             createdAt: cycle.createdAt,
             updatedAt: cycle.updatedAt,
             workingTeamCount: cycle._count.workingTeams,
+            statusHistoryCount: cycle._count.statusHistories,
+            latestHistory: cycle.statusHistories[0]
+              ? {
+                  actionLabel: cycle.statusHistories[0].actionLabel,
+                  actorName:
+                    cycle.statusHistories[0].changedByUser?.fullName ??
+                    "ระบบอัตโนมัติ",
+                  createdAt: cycle.statusHistories[0].createdAt,
+                }
+              : null,
             averageTotalScore:
               cycle.approvedReviewRound?.averageTotalScore != null
                 ? Number(cycle.approvedReviewRound.averageTotalScore)

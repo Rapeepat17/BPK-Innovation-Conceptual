@@ -169,10 +169,9 @@ export default function AdminDashboardPage() {
       {/* KPI Row */}
       <AdminDashboardStatCards
         totalProjects={data?.summary.totalProjects ?? 0}
+        inProgressCount={data?.summary.inProgressCount ?? 0}
         closedCount={data?.summary.closedCount ?? 0}
-        contestEligibleCount={data?.contestSummary.eligibleCount ?? 0}
-        averageScore={data?.scoreSummary.averageScore ?? null}
-        evaluatedProjectCount={data?.scoreSummary.evaluatedProjectCount ?? 0}
+        contestSubmittedCount={data?.contestSummary.willSubmitCount ?? 0}
         isLoading={isLoading}
       />
 

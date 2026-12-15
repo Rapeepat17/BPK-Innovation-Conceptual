@@ -50,7 +50,6 @@ export default function AdminDocumentsPage() {
     [projects]
   );
 
-  const totalCount = planProjects.length + closeProjects.length;
   const displayedProjects = activeTab === "PLAN" ? planProjects : closeProjects;
 
   return (
@@ -65,7 +64,7 @@ export default function AdminDocumentsPage() {
         </nav>
 
         <h1 className="pt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
-          ตรวจสอบเอกสาร ({totalCount} โครงการ)
+          ตรวจสอบเอกสาร
         </h1>
 
         <p className="text-sm text-slate-500">
