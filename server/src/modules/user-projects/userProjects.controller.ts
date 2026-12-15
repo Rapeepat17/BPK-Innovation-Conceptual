@@ -11,6 +11,7 @@ import {
 import {
   getMyProjectDetail,
   listMyProjects,
+  submitUserDoStage,
   submitUserProject,
   type SubmitAiMetaInput,
   type SubmitMemberInput,
@@ -192,6 +193,40 @@ export async function postSubmitProject(
       success: true,
       data: created,
       message: "ส่งแผนงานและบทคัดย่อโครงการสำเร็จ",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function postSubmitDoStage(
+  req: Request<{ projectId: string }, unknown, { note?: string }>,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new HttpError(401, "กรุณาเข้าสู่ระบบ");
+    }
+    const files = Array.isArray(req.files) ? req.files : [];
+    if (files.length === 0) {
+      throw new HttpError(
+        400,
+        "กรุณาแนบไฟล์ผลงานฉบับเต็มอย่างน้อย 1 ไฟล์ (PDF, PPT, PPTX หรือ DOCX)"
+      );
+    }
+
+    const updated = await submitUserDoStage({
+      projectId: req.params.projectId,
+      userId: req.user.userId,
+      note: req.body?.note,
+      files,
+    });
+
+    res.json({
+      success: true,
+      data: updated,
+      message: "ส่งผลงานฉบับเต็มเข้าสู่ขั้นตอน STUDY เรียบร้อยแล้ว",
     });
   } catch (error) {
     next(error);

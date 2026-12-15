@@ -11,6 +11,7 @@ import {
 import ProjectDetailTabs from "./components/ProjectDetailTabs";
 import ProjectMembersTable from "./components/ProjectMembersTable";
 import ProjectStepper from "./components/ProjectStepper";
+import SubmitDoActionCard from "./components/SubmitDoActionCard";
 
 export default function UserProjectDetailPage() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -18,6 +19,13 @@ export default function UserProjectDetailPage() {
   const [project, setProject] = useState<MyProjectDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
 
   const loadDetail = useCallback(async () => {
     if (!projectId) return;
@@ -112,6 +120,19 @@ export default function UserProjectDetailPage() {
         <span className="font-medium text-slate-800">รายละเอียดโครงการ</span>
       </nav>
 
+      {feedback && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+          <span>{feedback}</span>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            className="cursor-pointer text-sm font-bold text-emerald-700"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div className="rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-2xs">
         <p className="text-xs font-semibold text-rose-600">
           สถานะและการดำเนินการขั้นถัดไป
@@ -125,6 +146,14 @@ export default function UserProjectDetailPage() {
           </p>
         )}
       </div>
+
+      <SubmitDoActionCard
+        project={project}
+        onSubmitted={(updated) => {
+          setProject(updated);
+          setFeedback("ส่งผลงานฉบับเต็มเข้าสู่ขั้นตอน STUDY เรียบร้อยแล้ว");
+        }}
+      />
 
       <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">

@@ -16,6 +16,9 @@ import UserProjectDetailPage from "../pages/user/projects/UserProjectDetailPage"
 import UserProjectsPage from "../pages/user/projects/UserProjectsPage";
 import UserSubmitPage from "../pages/user/submit/UserSubmitPage";
 import WorkingTeamDashboardPage from "../pages/working-team/dashboard/WorkingTeamDashboardPage";
+import WorkingTeamProjectsPage from "../pages/working-team/projects/WorkingTeamProjectsPage";
+import WorkingTeamAssignedPage from "../pages/working-team/assigned/WorkingTeamAssignedPage";
+import WorkingTeamReviewPage from "../pages/working-team/assigned/WorkingTeamReviewPage";
 import AdminDocumentReviewPage from "../pages/admin/documents/AdminDocumentReviewPage";
 import AdminDocumentsPage from "../pages/admin/documents/AdminDocumentsPage";
 import AdminProjectDetailPage from "../pages/admin/projects/AdminProjectDetailPage";
@@ -64,7 +67,18 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute allowedRoles={["WORKING_TEAM"]} />}>
         <Route element={<AppLayout />}>
           <Route path="/working-team/dashboard" element={<WorkingTeamDashboardPage />} />
-          <Route path="/working-team/assigned" element={<div />} />
+          <Route
+            path="/working-team/projects"
+            element={<WorkingTeamProjectsPage />}
+          />
+          <Route
+            path="/working-team/assigned"
+            element={<WorkingTeamAssignedPage />}
+          />
+          <Route
+            path="/working-team/assigned/:projectId"
+            element={<WorkingTeamReviewPage />}
+          />
           <Route path="/working-team/history" element={<div />} />
           <Route path="/working-team/profile" element={<ProfilePage />} />
         </Route>

@@ -7,6 +7,7 @@ import {
   getMyProjects,
   postAnalyzeConsistency,
   postExtractAbstract,
+  postSubmitDoStage,
   postSubmitProject,
 } from "./userProjects.controller.js";
 
@@ -27,5 +28,6 @@ router.get("/:projectId", getMyProjectById);
 router.post("/extract-abstract", upload.single("file"), postExtractAbstract);
 router.post("/analyze-consistency", postAnalyzeConsistency);
 router.post("/", upload.single("file"), postSubmitProject);
+router.post("/:projectId/submit-do", upload.array("files", 10), postSubmitDoStage);
 
 export default router;

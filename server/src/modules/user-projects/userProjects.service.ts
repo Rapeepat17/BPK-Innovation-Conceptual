@@ -45,6 +45,8 @@ export interface SubmitProjectInput {
 function resolveFileType(originalName: string): FileType {
   const ext = path.extname(originalName).toLowerCase();
   if (ext === ".pdf") return "PDF";
+  if (ext === ".ppt") return "PPT";
+  if (ext === ".pptx") return "PPTX";
   if (ext === ".docx") return "DOCX";
   return "OTHER";
 }
@@ -506,4 +508,246 @@ export async function getMyProjectDetail(projectId: string, userId: string) {
     scopeWhere: accessibleWhere,
     viewerUserId: userId,
   });
+}
+
+export interface SubmitDoStageInput {
+  projectId: string;
+  userId: string;
+  note?: string;
+  files: Express.Multer.File[];
+}
+
+export async function submitUserDoStage(input: SubmitDoStageInput) {
+  if (!input.files || input.files.length === 0) {
+    throw new HttpError(400, "กรุณาแนบไฟล์ผลงานฉบับเต็มอย่างน้อย 1 ไฟล์");
+  }
+  if (input.files.length > 10) {
+    throw new HttpError(400, "อัปโหลดไฟล์ได้สูงสุด 10 ไฟล์ต่อครั้ง");
+  }
+
+  const allowedExts = new Set([".pdf", ".ppt", ".pptx", ".docx"]);
+  for (const file of input.files) {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!allowedExts.has(ext)) {
+      throw new HttpError(
+        400,
+        "รองรับเฉพาะไฟล์ PDF, PPT, PPTX หรือ DOCX สำหรับส่งผลงานฉบับเต็ม"
+      );
+    }
+    if (!file.buffer || file.size <= 0) {
+      throw new HttpError(400, "ไฟล์ที่อัปโหลดต้องไม่เป็นไฟล์ว่าง");
+    }
+  }
+
+  const [project, submitter] = await Promise.all([
+    prisma.project.findFirst({
+      where: { projectId: input.projectId, isActive: true },
+      select: {
+        projectId: true,
+        projectCode: true,
+        projectName: true,
+        ownerId: true,
+        cycles: {
+          orderBy: { cycleNumber: "desc" },
+          take: 1,
+          select: {
+            cycleId: true,
+            currentStage: true,
+            cycleStatus: true,
+            workingTeams: {
+              where: { isActive: true },
+              select: { userId: true },
+            },
+            reviewRounds: {
+              where: { reviewStage: "STUDY" },
+              orderBy: { roundNumber: "desc" },
+              take: 1,
+              select: { roundNumber: true },
+            },
+          },
+        },
+      },
+    }),
+    prisma.user.findUnique({
+      where: { userId: input.userId },
+      select: { userId: true, fullName: true, role: true },
+    }),
+  ]);
+
+  if (!submitter) {
+    throw new HttpError(401, "ไม่พบข้อมูลผู้ใช้งาน");
+  }
+  if (!project) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+  if (project.ownerId !== input.userId) {
+    throw new HttpError(
+      403,
+      "เฉพาะผู้ดำเนินโครงการเท่านั้นที่สามารถส่งผลงานขั้น DO ได้"
+    );
+  }
+
+  const cycle = project.cycles[0];
+  if (!cycle) {
+    throw new HttpError(400, "ไม่พบข้อมูลรอบการดำเนินงานของโครงการ");
+  }
+  if (cycle.currentStage !== "DO") {
+    throw new HttpError(400, "โครงการนี้ไม่ได้อยู่ในขั้นตอน DO");
+  }
+
+  fs.mkdirSync(PROJECTS_UPLOAD_DIR, { recursive: true });
+  const trimmedNote = (input.note ?? "").trim();
+
+  const preparedFiles = await Promise.all(
+    input.files.map(async (file) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      const storedFileName = `${Date.now()}-${crypto.randomUUID()}${ext}`;
+      const absoluteFilePath = path.join(PROJECTS_UPLOAD_DIR, storedFileName);
+      const storageKey = `projects/${storedFileName}`;
+      const storageUrl = `/uploads/projects/${storedFileName}`;
+      const checksumSha256 = crypto
+        .createHash("sha256")
+        .update(file.buffer)
+        .digest("hex");
+      const cleanOriginalName = sanitizeOriginalFilename(file.originalname);
+      const fileType = resolveFileType(cleanOriginalName);
+
+      await fs.promises.writeFile(absoluteFilePath, file.buffer);
+
+      return {
+        absoluteFilePath,
+        storedFileName,
+        storageKey,
+        storageUrl,
+        checksumSha256,
+        cleanOriginalName,
+        fileType,
+        mimeType: file.mimetype || "application/octet-stream",
+        size: file.size,
+      };
+    })
+  );
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const projectFile = await tx.projectFile.create({
+        data: {
+          cycleId: cycle.cycleId,
+          fileStage: "DO",
+          documentName: "ผลงานฉบับเต็ม (Full Report / DO)",
+          description:
+            trimmedNote || "ไฟล์ผลงานฉบับเต็มที่อัปโหลดในขั้นตอน DO",
+        },
+      });
+
+      const requiredCount = Math.max(1, cycle.workingTeams.length);
+      const nextRoundNumber = (cycle.reviewRounds[0]?.roundNumber ?? 0) + 1;
+
+      const reviewRound = await tx.reviewRound.create({
+        data: {
+          cycleId: cycle.cycleId,
+          versionLabel: `STUDY_v${nextRoundNumber}.0`,
+          reviewStage: "STUDY",
+          roundNumber: nextRoundNumber,
+          reviewerCount: requiredCount,
+          requiredCount,
+          status: "PENDING",
+          startedAt: new Date(),
+        },
+      });
+
+      for (const [idx, item] of preparedFiles.entries()) {
+        const fileVersion = await tx.fileVersion.create({
+          data: {
+            fileId: projectFile.fileId,
+            versionNumber: "1.0",
+            fileIndex: idx + 1,
+            versionLabel: "DO_v1.0",
+            fileName: item.cleanOriginalName.slice(0, 255),
+            storedFileName: item.storedFileName,
+            storageProvider: "LOCAL",
+            storageContainer: "projects",
+            storageKey: item.storageKey,
+            storageUrl: item.storageUrl,
+            fileType: item.fileType,
+            mimeType: item.mimeType,
+            fileSize: BigInt(item.size),
+            checksumSha256: item.checksumSha256,
+            uploadedBy: submitter.userId,
+            isLatest: true,
+          },
+        });
+
+        await tx.reviewRoundFile.create({
+          data: {
+            reviewRoundId: reviewRound.reviewRoundId,
+            versionId: fileVersion.versionId,
+            sortOrder: idx + 1,
+          },
+        });
+      }
+
+      await tx.projectCycle.update({
+        where: { cycleId: cycle.cycleId },
+        data: {
+          currentStage: "STUDY",
+          cycleStatus: "PENDING_REVIEW",
+        },
+      });
+
+      await tx.statusHistory.create({
+        data: {
+          cycleId: cycle.cycleId,
+          changedBy: submitter.userId,
+          actorRole: "USER",
+          oldStage: cycle.currentStage,
+          newStage: "STUDY",
+          oldStatus: cycle.cycleStatus,
+          newStatus: "PENDING_REVIEW",
+          actionLabel: "ส่งผลงานฉบับเต็ม (DO) เข้าสู่การประเมิน",
+          changeReason:
+            trimmedNote ||
+            `ผู้ดำเนินโครงการส่งผลงานฉบับเต็ม (${preparedFiles.length} ไฟล์) เข้าสู่ขั้นตอน STUDY เพื่อให้ Working Team ประเมินผล`,
+        },
+      });
+
+      for (const wt of cycle.workingTeams) {
+        await tx.notification.create({
+          data: {
+            userId: wt.userId,
+            cycleId: cycle.cycleId,
+            eventKey: `DO_SUBMITTED:${reviewRound.reviewRoundId}:${wt.userId}`,
+            eventType: "DO_SUBMITTED",
+            recipientRole: "WORKING_TEAM",
+            subject: `มีผลงานฉบับเต็มรอประเมิน (STUDY): ${project.projectCode}`,
+            message: `ผู้ดำเนินโครงการ "${project.projectName}" (${project.projectCode}) ส่งผลงานฉบับเต็ม (${preparedFiles.length} ไฟล์) เรียบร้อยแล้ว กรุณาเข้าประเมินผลในขั้นตอน STUDY`,
+          },
+        });
+      }
+
+      await recordAuditLog(
+        {
+          userId: submitter.userId,
+          action: "UPLOAD",
+          category: "SUBMISSION",
+          subType: "SUBMIT_DO",
+          entityType: "PROJECT",
+          entityId: project.projectId,
+          actorName: submitter.fullName,
+          actorRole: submitter.role,
+          description: `ส่งผลงานฉบับเต็ม (DO) โครงการ ${project.projectCode} จำนวน ${preparedFiles.length} ไฟล์ เข้าสู่ขั้นตอน STUDY`,
+        },
+        tx
+      );
+    });
+  } catch (err) {
+    await Promise.all(
+      preparedFiles.map((item) =>
+        fs.promises.unlink(item.absoluteFilePath).catch(() => undefined)
+      )
+    );
+    throw err;
+  }
+
+  return getMyProjectDetail(input.projectId, input.userId);
 }

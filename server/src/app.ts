@@ -13,6 +13,7 @@ import adminCriteriaRoutes from "./modules/admin-criteria/adminCriteria.routes.j
 import adminProjectRoutes from "./modules/admin-projects/adminProjects.routes.js";
 import adminDashboardRoutes from "./modules/admin-dashboard/adminDashboard.routes.js";
 import userProjectRoutes from "./modules/user-projects/userProjects.routes.js";
+import workingTeamRoutes from "./modules/working-team/workingTeam.routes.js";
 import publicDashboardRoutes from "./modules/public-dashboard/publicDashboard.routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -53,6 +54,7 @@ app.use("/api/admin/criteria", adminCriteriaRoutes);
 app.use("/api/admin/projects", adminProjectRoutes);
 app.use("/api/admin/dashboard", adminDashboardRoutes);
 app.use("/api/user/projects", userProjectRoutes);
+app.use("/api/working-team", workingTeamRoutes);
 app.use("/api/public", publicDashboardRoutes);
 app.use("/api", masterRoutes);
 

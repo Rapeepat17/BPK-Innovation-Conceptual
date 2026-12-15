@@ -105,7 +105,10 @@ export function getStatusBadgeInfo(cycle: CycleLike | null | undefined): {
       };
     case "IN_PROGRESS":
       return {
-        label: `กำลังดำเนินการ (${getStageLabel(stage)})`,
+        label:
+          stage === "DO"
+            ? "กำลังดำเนินโครงการ · รอส่งผลงานฉบับเต็ม"
+            : `กำลังดำเนินการ (${getStageLabel(stage)})`,
         className: "border-sky-200 bg-sky-50 text-sky-700",
       };
     case "REVISION_REQUIRED":

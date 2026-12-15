@@ -102,24 +102,35 @@ export default function ActiveProjectsCard({
                   <span className="text-[11px] text-slate-400">
                     {formatThaiDateTime(updatedAt)}
                   </span>
-                  <Link
-                    to={`/user/projects/${project.projectId}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                  >
-                    <svg
-                      className="h-3.5 w-3.5 text-slate-500"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                  {project.latestCycle?.currentStage === "DO" &&
+                  project.isOwner !== false ? (
+                    <Link
+                      to={`/user/projects/${project.projectId}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700"
                     >
-                      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                    รายละเอียด
-                  </Link>
+                      <span>ส่งผลงานฉบับเต็ม</span>
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  ) : (
+                    <Link
+                      to={`/user/projects/${project.projectId}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    >
+                      <svg
+                        className="h-3.5 w-3.5 text-slate-500"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                      รายละเอียด
+                    </Link>
+                  )}
                 </div>
               </div>
             );
