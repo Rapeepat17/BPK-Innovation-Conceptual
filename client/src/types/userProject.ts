@@ -196,6 +196,8 @@ export interface ProjectDetailReviewRound {
     reviewId: string;
     reviewerRole: string;
     decision: string | null;
+    assessedLevel?: string | null;
+    assessedProjectTypeId?: number | null;
     totalScore: number | null;
     maxTotalScore: number | null;
     overallComment: string | null;
@@ -204,6 +206,22 @@ export interface ProjectDetailReviewRound {
       fullName: string;
       position: string | null;
     };
+    assessedLevelConfig?: {
+      levelCode: string;
+      levelLabel: string;
+    } | null;
+    assessedProjectTypeConfig?: {
+      projectTypeId: number;
+      typeName: string;
+    } | null;
+    scores?: Array<{
+      scoreId: string;
+      criterionId: number;
+      score: number | null;
+      ratingLabel: string | null;
+      criterionTitleSnapshot: string;
+      maxScoreSnapshot: number;
+    }>;
     comments: Array<{
       commentId: string;
       targetType: string;

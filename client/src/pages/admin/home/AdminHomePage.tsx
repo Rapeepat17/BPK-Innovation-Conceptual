@@ -110,7 +110,7 @@ export default function AdminHomePage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
-      <div>
+      <div className="border-b border-slate-200/80 pb-5">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
           หน้าหลักผู้ดูแลระบบ
         </h1>

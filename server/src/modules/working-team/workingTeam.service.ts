@@ -135,6 +135,116 @@ export async function listManagedProjects(
   return queryWorkingTeamProjects(workingTeamUserId, false);
 }
 
+export interface WorkingTeamReviewHistoryItem {
+  reviewId: string;
+  reviewStage: string;
+  roundNumber: number;
+  versionLabel: string;
+  decision: string | null;
+  overallComment: string | null;
+  totalScore: number | null;
+  maxTotalScore: number | null;
+  reviewedAt: string | null;
+  projectId: string;
+  projectCode: string;
+  projectName: string;
+  projectTypeName: string;
+  departmentName: string;
+  ownerName: string;
+  currentStage: string;
+  cycleStatus: string;
+  attachments: Array<{
+    attachmentId: string;
+    fileName: string;
+    storageUrl: string | null;
+    fileType: string;
+    fileSize: number;
+  }>;
+}
+
+export async function listReviewHistory(
+  workingTeamUserId: string
+): Promise<WorkingTeamReviewHistoryItem[]> {
+  const reviews = await prisma.review.findMany({
+    where: {
+      reviewerId: workingTeamUserId,
+      reviewStatus: "COMPLETED",
+      reviewRound: {
+        cycle: {
+          project: { isActive: true },
+        },
+      },
+    },
+    orderBy: [{ reviewedAt: "desc" }, { createdAt: "desc" }],
+    select: {
+      reviewId: true,
+      decision: true,
+      overallComment: true,
+      totalScore: true,
+      maxTotalScore: true,
+      reviewedAt: true,
+      reviewRound: {
+        select: {
+          reviewStage: true,
+          roundNumber: true,
+          versionLabel: true,
+          cycle: {
+            select: {
+              currentStage: true,
+              cycleStatus: true,
+              project: {
+                select: {
+                  projectId: true,
+                  projectCode: true,
+                  projectName: true,
+                  projectType: { select: { typeName: true } },
+                  department: { select: { departmentName: true } },
+                  owner: { select: { fullName: true } },
+                },
+              },
+            },
+          },
+        },
+      },
+      attachments: {
+        orderBy: { uploadedAt: "asc" },
+        select: {
+          attachmentId: true,
+          fileName: true,
+          storageUrl: true,
+          fileType: true,
+          fileSize: true,
+        },
+      },
+    },
+  });
+
+  return reviews.map((rev) => ({
+    reviewId: rev.reviewId,
+    reviewStage: rev.reviewRound.reviewStage,
+    roundNumber: rev.reviewRound.roundNumber,
+    versionLabel: rev.reviewRound.versionLabel,
+    decision: rev.decision,
+    overallComment: rev.overallComment,
+    totalScore: rev.totalScore != null ? Number(rev.totalScore) : null,
+    maxTotalScore:
+      rev.maxTotalScore != null ? Number(rev.maxTotalScore) : null,
+    reviewedAt: rev.reviewedAt ? rev.reviewedAt.toISOString() : null,
+    projectId: rev.reviewRound.cycle.project.projectId,
+    projectCode: rev.reviewRound.cycle.project.projectCode,
+    projectName: rev.reviewRound.cycle.project.projectName,
+    projectTypeName: rev.reviewRound.cycle.project.projectType.typeName,
+    departmentName: rev.reviewRound.cycle.project.department.departmentName,
+    ownerName: rev.reviewRound.cycle.project.owner.fullName,
+    currentStage: rev.reviewRound.cycle.currentStage,
+    cycleStatus: rev.reviewRound.cycle.cycleStatus,
+    attachments: rev.attachments.map((att) => ({
+      ...att,
+      fileSize: Number(att.fileSize),
+    })),
+  }));
+}
+
 export async function getAssignedProjectDetail(
   projectId: string,
   workingTeamUserId: string
@@ -508,6 +618,557 @@ export async function submitPlanReview(input: SubmitPlanReviewInput) {
       );
     }
   });
+
+  return getAssignedProjectDetail(input.projectId, input.reviewerId);
+}
+
+export async function getStudyEvaluationSetup() {
+  const [criteria, programLevels, projectTypes] = await Promise.all([
+    prisma.evaluationCriterion.findMany({
+      where: { isActive: true, parentCriterionId: null },
+      orderBy: [{ sortOrder: "asc" }, { criterionId: "asc" }],
+      select: {
+        criterionId: true,
+        criterionCode: true,
+        criterionName: true,
+        description: true,
+        maxScore: true,
+        scoreType: true,
+        ratingOptions: true,
+        sortOrder: true,
+        subCriteria: {
+          where: { isActive: true },
+          orderBy: [{ sortOrder: "asc" }, { criterionId: "asc" }],
+          select: {
+            criterionId: true,
+            criterionCode: true,
+            criterionName: true,
+            description: true,
+            maxScore: true,
+            scoreType: true,
+            ratingOptions: true,
+            sortOrder: true,
+          },
+        },
+      },
+    }),
+    prisma.programLevelConfig.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { levelId: "asc" }],
+      select: {
+        levelId: true,
+        levelCode: true,
+        levelLabel: true,
+        passesTwoThirdsRule: true,
+      },
+    }),
+    prisma.projectType.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { projectTypeId: "asc" }],
+      select: {
+        projectTypeId: true,
+        typeCode: true,
+        typeName: true,
+      },
+    }),
+  ]);
+
+  return {
+    criteria: criteria.map((c) => ({
+      ...c,
+      maxScore: Number(c.maxScore),
+      subCriteria: c.subCriteria.map((sub) => ({
+        ...sub,
+        maxScore: Number(sub.maxScore),
+      })),
+    })),
+    programLevels,
+    projectTypes,
+  };
+}
+
+export interface StudyPageCommentInput {
+  targetType: "PAGE" | "SLIDE";
+  targetNumber: string;
+  commentText: string;
+}
+
+export interface StudyScoreInput {
+  criterionId: number;
+  score?: number;
+  ratingLabel?: string;
+}
+
+export interface SubmitStudyReviewInput {
+  projectId: string;
+  reviewerId: string;
+  decision: "PASS" | "REVISION";
+  comment?: string;
+  pageComments?: StudyPageCommentInput[];
+  scores?: StudyScoreInput[];
+  assessedLevel?: string;
+  assessedProjectTypeId?: number;
+  files?: Express.Multer.File[];
+}
+
+export async function submitStudyReview(input: SubmitStudyReviewInput) {
+  if (input.decision !== "PASS" && input.decision !== "REVISION") {
+    throw new HttpError(400, "ผลการพิจารณาไม่ถูกต้อง");
+  }
+
+  const trimmedComment = (input.comment ?? "").trim();
+  const validPageComments = (input.pageComments ?? [])
+    .map((item) => ({
+      targetType: item.targetType === "SLIDE" ? ("SLIDE" as const) : ("PAGE" as const),
+      targetNumber: String(item.targetNumber ?? "").trim(),
+      commentText: String(item.commentText ?? "").trim(),
+    }))
+    .filter((item) => item.commentText.length > 0);
+
+  if (
+    input.decision === "REVISION" &&
+    validPageComments.length === 0 &&
+    !trimmedComment
+  ) {
+    throw new HttpError(
+      400,
+      "กรุณาระบุข้อเสนอแนะระบุหน้า/สไลด์ หรือความเห็นภาพรวมก่อนส่งกลับแก้ไข"
+    );
+  }
+
+  const uploadedFiles = input.files ?? [];
+  if (uploadedFiles.length > 10) {
+    throw new HttpError(400, "แนบไฟล์ PDF ได้สูงสุด 10 ไฟล์ต่อครั้ง");
+  }
+
+  for (const file of uploadedFiles) {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (ext !== ".pdf") {
+      throw new HttpError(400, "รองรับเฉพาะไฟล์แนบ .pdf เท่านั้น");
+    }
+  }
+
+  fs.mkdirSync(REVIEWS_UPLOAD_DIR, { recursive: true });
+  const savedAttachments = await Promise.all(
+    uploadedFiles.map(async (file) => {
+      const storedFileName = `${Date.now()}-${crypto.randomUUID()}.pdf`;
+      const absPath = path.join(REVIEWS_UPLOAD_DIR, storedFileName);
+      await fs.promises.writeFile(absPath, file.buffer);
+      return {
+        absPath,
+        originalName: file.originalname.slice(0, 255),
+        storedFileName,
+        storageKey: `reviews/${storedFileName}`,
+        storageUrl: `/uploads/reviews/${storedFileName}`,
+        mimeType: file.mimetype || "application/pdf",
+        size: file.size,
+        checksumSha256: crypto
+          .createHash("sha256")
+          .update(file.buffer)
+          .digest("hex"),
+      };
+    })
+  );
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const project = await tx.project.findFirst({
+        where: { projectId: input.projectId, isActive: true },
+        select: {
+          projectId: true,
+          projectCode: true,
+          projectName: true,
+          ownerId: true,
+          cycles: {
+            orderBy: { cycleNumber: "desc" },
+            take: 1,
+            select: {
+              cycleId: true,
+              currentStage: true,
+              cycleStatus: true,
+              workingTeams: {
+                where: { isActive: true },
+                select: { userId: true },
+              },
+              reviewRounds: {
+                where: { reviewStage: "STUDY" },
+                orderBy: { roundNumber: "desc" },
+                take: 1,
+                select: {
+                  reviewRoundId: true,
+                  requiredCount: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      if (!project || !project.cycles[0]) {
+        throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+      }
+
+      const cycle = project.cycles[0];
+      if (cycle.currentStage !== "STUDY") {
+        throw new HttpError(400, "โครงการไม่ได้อยู่ในขั้นตอน STUDY");
+      }
+
+      const isAssigned = cycle.workingTeams.some(
+        (wt) => wt.userId === input.reviewerId
+      );
+      if (!isAssigned) {
+        throw new HttpError(403, "คุณไม่ได้รับมอบหมายให้ตรวจโครงการนี้");
+      }
+
+      let round = cycle.reviewRounds[0];
+      if (!round) {
+        const requiredCount = Math.max(1, cycle.workingTeams.length);
+        round = await tx.reviewRound.create({
+          data: {
+            cycleId: cycle.cycleId,
+            versionLabel: "STUDY_v1.0",
+            reviewStage: "STUDY",
+            roundNumber: 1,
+            reviewerCount: requiredCount,
+            requiredCount,
+            status: "IN_PROGRESS",
+            startedAt: new Date(),
+          },
+          select: { reviewRoundId: true, requiredCount: true },
+        });
+      }
+
+      const reviewerUser = await tx.user.findUnique({
+        where: { userId: input.reviewerId },
+        select: { fullName: true },
+      });
+      const reviewerName = reviewerUser?.fullName ?? "Working Team";
+
+      let totalScore: number | null = null;
+      let maxTotalScore: number | null = null;
+      const scoreRows: Array<{
+        criterionId: number;
+        score: number | null;
+        ratingLabel: string | null;
+        criterionTitleSnapshot: string;
+        maxScoreSnapshot: number;
+      }> = [];
+
+      if (input.scores && input.scores.length > 0) {
+        const criteriaIds = input.scores.map((s) => s.criterionId);
+        const dbCriteria = await tx.evaluationCriterion.findMany({
+          where: { criterionId: { in: criteriaIds } },
+          select: {
+            criterionId: true,
+            criterionName: true,
+            maxScore: true,
+          },
+        });
+        const criteriaMap = new Map(
+          dbCriteria.map((c) => [c.criterionId, c])
+        );
+
+        let sumScore = 0;
+        let sumMax = 0;
+        for (const s of input.scores) {
+          const crit = criteriaMap.get(s.criterionId);
+          if (!crit) continue;
+          const maxNum = Number(crit.maxScore);
+          const numScore = s.score != null ? Number(s.score) : null;
+          if (numScore != null) sumScore += numScore;
+          sumMax += maxNum;
+          scoreRows.push({
+            criterionId: crit.criterionId,
+            score: numScore,
+            ratingLabel: s.ratingLabel ?? null,
+            criterionTitleSnapshot: crit.criterionName.slice(0, 255),
+            maxScoreSnapshot: maxNum,
+          });
+        }
+        totalScore = sumScore;
+        maxTotalScore = sumMax > 0 ? sumMax : null;
+      }
+
+      const existingReview = await tx.review.findUnique({
+        where: {
+          reviewRoundId_reviewerId: {
+            reviewRoundId: round.reviewRoundId,
+            reviewerId: input.reviewerId,
+          },
+        },
+      });
+
+      const review = existingReview
+        ? await tx.review.update({
+            where: { reviewId: existingReview.reviewId },
+            data: {
+              reviewStatus: "COMPLETED",
+              decision: input.decision,
+              assessedLevel: input.assessedLevel || null,
+              assessedProjectTypeId: input.assessedProjectTypeId ?? null,
+              totalScore,
+              maxTotalScore,
+              overallComment: trimmedComment || null,
+              reviewedAt: new Date(),
+            },
+          })
+        : await tx.review.create({
+            data: {
+              reviewRoundId: round.reviewRoundId,
+              reviewerId: input.reviewerId,
+              reviewerRole: "WORKING_TEAM",
+              reviewStatus: "COMPLETED",
+              decision: input.decision,
+              assessedLevel: input.assessedLevel || null,
+              assessedProjectTypeId: input.assessedProjectTypeId ?? null,
+              totalScore,
+              maxTotalScore,
+              overallComment: trimmedComment || null,
+              startedAt: new Date(),
+              reviewedAt: new Date(),
+            },
+          });
+
+      if (scoreRows.length > 0) {
+        await tx.reviewScore.deleteMany({
+          where: { reviewId: review.reviewId },
+        });
+        await tx.reviewScore.createMany({
+          data: scoreRows.map((row) => ({
+            reviewId: review.reviewId,
+            criterionId: row.criterionId,
+            score: row.score,
+            ratingLabel: row.ratingLabel,
+            criterionTitleSnapshot: row.criterionTitleSnapshot,
+            maxScoreSnapshot: row.maxScoreSnapshot,
+          })),
+        });
+      }
+
+      if (validPageComments.length > 0) {
+        for (const [idx, pc] of validPageComments.entries()) {
+          await tx.reviewComment.create({
+            data: {
+              reviewId: review.reviewId,
+              userId: input.reviewerId,
+              targetType: pc.targetType,
+              targetNumber: pc.targetNumber || null,
+              commentText: pc.commentText,
+              sortOrder: idx + 1,
+            },
+          });
+        }
+      } else if (trimmedComment) {
+        await tx.reviewComment.create({
+          data: {
+            reviewId: review.reviewId,
+            userId: input.reviewerId,
+            targetType: "GENERAL",
+            commentText: trimmedComment,
+          },
+        });
+      }
+
+      for (const att of savedAttachments) {
+        await tx.reviewAttachment.create({
+          data: {
+            reviewId: review.reviewId,
+            uploadedBy: input.reviewerId,
+            fileName: att.originalName,
+            storedFileName: att.storedFileName,
+            storageProvider: "LOCAL",
+            storageContainer: "reviews",
+            storageKey: att.storageKey,
+            storageUrl: att.storageUrl,
+            fileType: "PDF",
+            mimeType: att.mimeType,
+            fileSize: BigInt(att.size),
+            checksumSha256: att.checksumSha256,
+          },
+        });
+      }
+
+      const allReviews = await tx.review.findMany({
+        where: { reviewRoundId: round.reviewRoundId },
+        select: {
+          reviewStatus: true,
+          decision: true,
+          totalScore: true,
+          maxTotalScore: true,
+          assessedLevel: true,
+        },
+      });
+
+      const completedReviews = allReviews.filter(
+        (r) => r.reviewStatus === "COMPLETED"
+      );
+      const completedCount = completedReviews.length;
+      const hasRevision = completedReviews.some(
+        (r) => r.decision === "REVISION"
+      );
+      const requiredCount = Math.max(
+        round.requiredCount,
+        cycle.workingTeams.length
+      );
+      const allReviewed = completedCount >= requiredCount;
+
+      if (!allReviewed) {
+        await tx.reviewRound.update({
+          where: { reviewRoundId: round.reviewRoundId },
+          data: {
+            reviewedCount: completedCount,
+            status: "IN_PROGRESS",
+          },
+        });
+
+        await tx.statusHistory.create({
+          data: {
+            cycleId: cycle.cycleId,
+            changedBy: input.reviewerId,
+            actorRole: "WORKING_TEAM",
+            oldStage: cycle.currentStage,
+            newStage: cycle.currentStage,
+            oldStatus: cycle.cycleStatus,
+            newStatus: cycle.cycleStatus,
+            actionLabel: `Working Team ตรวจผลงานฉบับเต็ม (${completedCount}/${requiredCount} คน)`,
+            changeReason:
+              trimmedComment ||
+              `บันทึกผลการประเมินจาก ${reviewerName} แล้ว รอสมาชิก Working Team ท่านอื่น`,
+          },
+        });
+      } else if (hasRevision) {
+        await tx.reviewRound.update({
+          where: { reviewRoundId: round.reviewRoundId },
+          data: {
+            reviewedCount: completedCount,
+            status: "COMPLETED",
+            completedAt: new Date(),
+          },
+        });
+
+        await tx.projectCycle.update({
+          where: { cycleId: cycle.cycleId },
+          data: {
+            currentStage: "DO",
+            cycleStatus: "REVISION_REQUIRED",
+          },
+        });
+
+        await tx.statusHistory.create({
+          data: {
+            cycleId: cycle.cycleId,
+            changedBy: input.reviewerId,
+            actorRole: "WORKING_TEAM",
+            oldStage: cycle.currentStage,
+            newStage: "DO",
+            oldStatus: cycle.cycleStatus,
+            newStatus: "REVISION_REQUIRED",
+            actionLabel:
+              "Working Team ตรวจผลงานครบทุกคน · ส่งกลับแก้ไขผลงาน (DO)",
+            changeReason:
+              trimmedComment ||
+              "กรุณาตรวจสอบข้อเสนอแนะและอัปโหลดไฟล์ผลงานแก้ไขใหม่",
+          },
+        });
+
+        await tx.notification.create({
+          data: {
+            userId: project.ownerId,
+            cycleId: cycle.cycleId,
+            eventKey: `STUDY_REVISION:${round.reviewRoundId}:${Date.now()}`,
+            eventType: "REVISION_REQUIRED",
+            recipientRole: "USER",
+            subject: `ส่งกลับแก้ไขผลงานฉบับเต็ม: ${project.projectCode}`,
+            message: `คณะทำงานตรวจผลงานโครงการ "${project.projectName}" (${project.projectCode}) ครบทุกคนแล้ว กรุณาตรวจสอบข้อเสนอแนะและส่งผลงานแก้ไข`,
+          },
+        });
+      } else {
+        const scoredReviews = completedReviews.filter(
+          (r) => r.totalScore != null
+        );
+        const avgTotal =
+          scoredReviews.length > 0
+            ? scoredReviews.reduce((s, r) => s + Number(r.totalScore), 0) /
+              scoredReviews.length
+            : null;
+        const maxTotal =
+          scoredReviews.find((r) => r.maxTotalScore != null)?.maxTotalScore ??
+          null;
+
+        await tx.reviewRound.update({
+          where: { reviewRoundId: round.reviewRoundId },
+          data: {
+            reviewedCount: completedCount,
+            averageTotalScore: avgTotal,
+            maxTotalScore: maxTotal != null ? Number(maxTotal) : null,
+            status: "COMPLETED",
+            completedAt: new Date(),
+          },
+        });
+
+        await tx.projectCycle.update({
+          where: { cycleId: cycle.cycleId },
+          data: {
+            currentStage: "CLOSED",
+            cycleStatus: "PENDING_REVIEW",
+            approvedReviewRoundId: round.reviewRoundId,
+          },
+        });
+
+        await tx.statusHistory.create({
+          data: {
+            cycleId: cycle.cycleId,
+            changedBy: input.reviewerId,
+            actorRole: "WORKING_TEAM",
+            oldStage: cycle.currentStage,
+            newStage: "CLOSED",
+            oldStatus: cycle.cycleStatus,
+            newStatus: "PENDING_REVIEW",
+            actionLabel:
+              "Working Team ประเมินผลงานครบทุกคน · รอ Admin ปิดโครงการ",
+            changeReason:
+              trimmedComment ||
+              "คณะทำงานประเมินผลงานครบทุกคนแล้ว ส่งต่อให้ Admin ตรวจสอบและปิดโครงการ",
+          },
+        });
+
+        await tx.notification.create({
+          data: {
+            userId: project.ownerId,
+            cycleId: cycle.cycleId,
+            eventKey: `STUDY_APPROVED:${round.reviewRoundId}`,
+            eventType: "STUDY_APPROVED",
+            recipientRole: "USER",
+            subject: `ผลงานผ่านการประเมิน (STUDY): ${project.projectCode}`,
+            message: `ผลงานโครงการ "${project.projectName}" (${project.projectCode}) ผ่านการประเมินจากคณะทำงานครบทุกคนแล้ว รอ Admin ตรวจสอบและปิดโครงการ`,
+          },
+        });
+      }
+
+      await recordAuditLog(
+        {
+          userId: input.reviewerId,
+          action: "REVIEW",
+          category: "REVIEW",
+          subType:
+            input.decision === "PASS" ? "APPROVE_STUDY" : "RETURN_STUDY",
+          entityType: "PROJECT",
+          entityId: project.projectId,
+          actorName: reviewerName,
+          actorRole: "WORKING_TEAM",
+          description: `บันทึกผลตรวจ STUDY โครงการ ${project.projectCode} (${input.decision})`,
+        },
+        tx
+      );
+    });
+  } catch (err) {
+    await Promise.all(
+      savedAttachments.map((att) =>
+        fs.promises.unlink(att.absPath).catch(() => undefined)
+      )
+    );
+    throw err;
+  }
 
   return getAssignedProjectDetail(input.projectId, input.reviewerId);
 }

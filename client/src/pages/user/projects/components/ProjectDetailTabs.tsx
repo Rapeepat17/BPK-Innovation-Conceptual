@@ -304,20 +304,45 @@ export default function ProjectDetailTabs({
                             </p>
                           </div>
 
-                          {review.decision && (
-                            <span
-                              className={`rounded-lg px-2.5 py-0.5 text-xs font-bold ${
-                                review.decision === "PASS"
-                                  ? "bg-emerald-50 text-emerald-700"
-                                  : "bg-rose-50 text-rose-700"
-                              }`}
-                            >
-                              {review.decision === "PASS"
-                                ? "ผ่านการพิจารณา"
-                                : "ส่งกลับแก้ไข"}
-                            </span>
-                          )}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {review.totalScore != null && (
+                              <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-800">
+                                {review.totalScore} / {review.maxTotalScore ?? 100}
+                              </span>
+                            )}
+                            {review.decision && (
+                              <span
+                                className={`rounded-lg px-2.5 py-0.5 text-xs font-bold ${
+                                  review.decision === "PASS"
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : "bg-rose-50 text-rose-700"
+                                }`}
+                              >
+                                {review.decision === "PASS"
+                                  ? "ผ่านการพิจารณา"
+                                  : "ส่งกลับแก้ไข"}
+                              </span>
+                            )}
+                          </div>
                         </div>
+
+                        {(review.assessedProjectTypeConfig ||
+                          review.assessedLevelConfig) && (
+                          <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+                            {review.assessedProjectTypeConfig && (
+                              <span className="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">
+                                ประเภทที่ประเมิน:{" "}
+                                {review.assessedProjectTypeConfig.typeName}
+                              </span>
+                            )}
+                            {review.assessedLevelConfig && (
+                              <span className="rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 font-semibold text-sky-700">
+                                ระดับที่ประเมิน:{" "}
+                                {review.assessedLevelConfig.levelLabel}
+                              </span>
+                            )}
+                          </div>
+                        )}
 
                         {review.overallComment && (
                           <p className="mt-2.5 whitespace-pre-line text-sm text-slate-700">
