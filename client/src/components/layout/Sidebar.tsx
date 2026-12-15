@@ -11,6 +11,7 @@ export type SidebarIconKey =
   | "history"
   | "assigned"
   | "users"
+  | "trophy"
   | "profile"
   | "settings";
 
@@ -55,9 +56,9 @@ const ROLE_MENUS: Record<UserRole, SidebarItem[]> = {
     { to: "/admin/projects", label: "จัดการโครงการ", icon: "projects" },
     { to: "/admin/documents", label: "ตรวจสอบเอกสาร", icon: "assigned" },
     {
-      to: "/admin/working-teams",
-      label: "จัดการ Working Team",
-      icon: "users",
+      to: "/admin/contests",
+      label: "จัดการเวทีประกวด",
+      icon: "trophy",
     },
     { to: "/admin/history", label: "ประวัติผลงานทั้งหมด", icon: "history" },
     { to: "/admin/profile", label: "โปรไฟล์", icon: "profile" },
@@ -340,6 +341,25 @@ function MenuIcon({
           <rect x="8" y="2" width="8" height="4" rx="1" />
           <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
           <path d="m9 14 2 2 4-4" />
+        </svg>
+      );
+    case "trophy":
+      return (
+        <svg
+          className={className}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
         </svg>
       );
     case "users":

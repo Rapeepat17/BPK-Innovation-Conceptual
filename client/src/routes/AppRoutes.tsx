@@ -22,6 +22,8 @@ import AdminProjectDetailPage from "../pages/admin/projects/AdminProjectDetailPa
 import AdminProjectsPage from "../pages/admin/projects/AdminProjectsPage";
 import AdminHomePage from "../pages/admin/home/AdminHomePage";
 import AdminDashboardPage from "../pages/admin/dashboard/AdminDashboardPage";
+import AdminHistoryPage from "../pages/admin/history/AdminHistoryPage";
+import AdminProjectHistoryDetailPage from "../pages/admin/history/AdminProjectHistoryDetailPage";
 import AdminSettingsPage from "../pages/admin/settings/AdminSettingsPage";
 import ProfilePage from "../pages/shared/profile/ProfilePage";
 import ProtectedRoute from "./ProtectedRoute";
@@ -82,8 +84,12 @@ export default function AppRoutes() {
             path="/admin/documents/:projectId"
             element={<AdminDocumentReviewPage />}
           />
-          <Route path="/admin/working-teams" element={<div />} />
-          <Route path="/admin/history" element={<div />} />
+          <Route path="/admin/contests" element={<div />} />
+          <Route path="/admin/history" element={<AdminHistoryPage />} />
+          <Route
+            path="/admin/history/:projectId"
+            element={<AdminProjectHistoryDetailPage />}
+          />
           <Route path="/admin/profile" element={<ProfilePage />} />
           <Route path="/admin/settings" element={<AdminSettingsPage />} />
         </Route>
