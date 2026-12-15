@@ -11,6 +11,7 @@ import type {
   WorkingTeamCandidate,
 } from "../../../../types/adminProject";
 import { resolveAdminProjectStatus } from "../../../../utils/adminProjectHelpers";
+import { formatThaiDateTime } from "../../../../utils/projectHelpers";
 
 interface AdminReviewActionCardProps {
   project: AdminProjectDetail;
@@ -59,6 +60,64 @@ export default function AdminReviewActionCard({
         .filter((c): c is WorkingTeamCandidate => Boolean(c)),
     [candidates, selectedIds]
   );
+
+  const studyEvaluationSummary = useMemo(() => {
+    const studyRound =
+      project.latestCycle?.reviewRounds.find((r) => r.reviewStage === "STUDY") ??
+      null;
+    if (!studyRound) return null;
+
+    const reviews = studyRound.reviews;
+    const scoredReviews = reviews.filter((r) => r.totalScore != null);
+    const avgTotal =
+      studyRound.averageTotalScore != null
+        ? studyRound.averageTotalScore
+        : scoredReviews.length > 0
+          ? scoredReviews.reduce((sum, r) => sum + (r.totalScore ?? 0), 0) /
+            scoredReviews.length
+          : null;
+    const maxTotal =
+      studyRound.maxTotalScore ??
+      scoredReviews.find((r) => r.maxTotalScore != null)?.maxTotalScore ??
+      100;
+
+    const criterionMap = new Map<
+      string,
+      { title: string; sum: number; count: number; maxScore: number }
+    >();
+    for (const rev of reviews) {
+      for (const s of rev.scores ?? []) {
+        if (s.score == null) continue;
+        const key = `${s.criterionId}:${s.criterionTitleSnapshot}`;
+        const existing = criterionMap.get(key);
+        if (existing) {
+          existing.sum += s.score;
+          existing.count += 1;
+        } else {
+          criterionMap.set(key, {
+            title: s.criterionTitleSnapshot,
+            sum: s.score,
+            count: 1,
+            maxScore: s.maxScoreSnapshot,
+          });
+        }
+      }
+    }
+
+    const criterionAverages = Array.from(criterionMap.values()).map((c) => ({
+      title: c.title,
+      avg: c.count > 0 ? c.sum / c.count : 0,
+      maxScore: c.maxScore,
+    }));
+
+    return {
+      versionLabel: studyRound.versionLabel.replace(/_/g, " "),
+      reviews,
+      avgTotal,
+      maxTotal,
+      criterionAverages,
+    };
+  }, [project.latestCycle]);
 
   const handleAddWorkingTeam = (userId: string) => {
     if (!userId || selectedIds.includes(userId)) return;
@@ -257,6 +316,131 @@ export default function AdminReviewActionCard({
           </div>
         </div>
       )}
+
+      {isCloseReview &&
+        studyEvaluationSummary &&
+        studyEvaluationSummary.reviews.length > 0 && (
+          <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-800 sm:text-sm">
+                <svg
+                  className="h-4 w-4 text-slate-500"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="8" r="6" />
+                  <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+                </svg>
+                <span>
+                  ผลการประเมินของ Working Team (
+                  {studyEvaluationSummary.reviews.length} ท่าน · มุมมอง Admin)
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {studyEvaluationSummary.avgTotal != null && (
+                  <span className="rounded-lg bg-[#0A2540] px-3 py-1 text-xs font-bold text-white">
+                    คะแนนเฉลี่ยรวม{" "}
+                    {Number(studyEvaluationSummary.avgTotal.toFixed(1))} /{" "}
+                    {studyEvaluationSummary.maxTotal}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {studyEvaluationSummary.criterionAverages.length > 0 && (
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+                {studyEvaluationSummary.criterionAverages.map((crit) => (
+                  <div
+                    key={crit.title}
+                    className="rounded-xl border border-slate-200/80 bg-white px-3 py-2.5"
+                  >
+                    <p
+                      title={crit.title}
+                      className="truncate text-[11px] font-medium text-slate-500"
+                    >
+                      {crit.title}
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-slate-900">
+                      {Number(crit.avg.toFixed(1))}{" "}
+                      <span className="text-xs font-normal text-slate-400">
+                        / {crit.maxScore}
+                      </span>
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="space-y-3">
+              {studyEvaluationSummary.reviews.map((rev, idx) => (
+                <div
+                  key={rev.reviewId}
+                  className="rounded-xl border border-slate-200/80 bg-white p-3.5 sm:p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-bold text-slate-400">
+                        #{idx + 1}
+                      </span>
+                      <span className="font-bold text-slate-900">
+                        {rev.reviewer.fullName}
+                      </span>
+                      <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                        {studyEvaluationSummary.versionLabel}
+                      </span>
+                      {rev.assessedProjectTypeConfig && (
+                        <span className="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                          {rev.assessedProjectTypeConfig.typeName}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {rev.totalScore != null && (
+                        <span className="rounded-md bg-[#0A2540] px-2.5 py-0.5 text-xs font-bold text-white">
+                          {rev.totalScore} / {rev.maxTotalScore ?? 100}
+                        </span>
+                      )}
+                      {rev.reviewedAt && (
+                        <span className="text-[11px] text-slate-400">
+                          {formatThaiDateTime(rev.reviewedAt)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {rev.scores && rev.scores.length > 0 && (
+                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                      {rev.scores.map((s) => (
+                        <div
+                          key={s.scoreId}
+                          className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs"
+                        >
+                          <span
+                            title={s.criterionTitleSnapshot}
+                            className="min-w-0 truncate text-slate-600"
+                          >
+                            {s.criterionTitleSnapshot}
+                          </span>
+                          <span className="shrink-0 font-bold text-slate-900">
+                            {s.ratingLabel
+                              ? `${s.ratingLabel} (${s.score ?? 0})`
+                              : `${s.score ?? 0}/${s.maxScoreSnapshot}`}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
       <div className="space-y-1.5">
         <label

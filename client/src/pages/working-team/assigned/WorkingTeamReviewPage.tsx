@@ -3,10 +3,14 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   fetchWorkingTeamProjectDetail,
   submitWorkingTeamPlanReview,
+  submitWorkingTeamStudyReview,
+  type StudyPageCommentPayload,
+  type StudyScorePayload,
 } from "../../../services/workingTeamService";
 import type { AdminProjectDetail } from "../../../types/adminProject";
 import WorkingTeamProjectDetailContent from "./components/WorkingTeamProjectDetailContent";
 import PlanReviewActionCard from "./components/PlanReviewActionCard";
+import StudyReviewActionCard from "./components/StudyReviewActionCard";
 
 export default function WorkingTeamReviewPage() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -63,6 +67,31 @@ export default function WorkingTeamReviewPage() {
         payload.decision === "PASS"
           ? "อนุมัติแผนงานเรียบร้อยแล้ว"
           : "ส่งกลับแผนงานให้ผู้ดำเนินโครงการแก้ไขเรียบร้อยแล้ว"
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleStudyReview = async (payload: {
+    decision: "PASS" | "REVISION";
+    comment?: string;
+    pageComments?: StudyPageCommentPayload[];
+    scores?: StudyScorePayload[];
+    assessedLevel?: string;
+    assessedProjectTypeId?: number;
+    files?: File[];
+  }) => {
+    if (!projectId) return;
+    setIsSubmitting(true);
+    setFeedback(null);
+    try {
+      const updated = await submitWorkingTeamStudyReview(projectId, payload);
+      setProject(updated);
+      setFeedback(
+        payload.decision === "PASS"
+          ? "บันทึกผลการประเมินผลงานเรียบร้อยแล้ว"
+          : "ส่งกลับผลงานให้ผู้ดำเนินโครงการแก้ไขเรียบร้อยแล้ว"
       );
     } finally {
       setIsSubmitting(false);
@@ -164,6 +193,12 @@ export default function WorkingTeamReviewPage() {
       <PlanReviewActionCard
         project={project}
         onSubmitReview={handlePlanReview}
+        isSubmitting={isSubmitting}
+      />
+
+      <StudyReviewActionCard
+        project={project}
+        onSubmitStudyReview={handleStudyReview}
         isSubmitting={isSubmitting}
       />
 

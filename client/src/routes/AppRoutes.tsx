@@ -17,6 +17,7 @@ import UserProjectsPage from "../pages/user/projects/UserProjectsPage";
 import UserSubmitPage from "../pages/user/submit/UserSubmitPage";
 import WorkingTeamDashboardPage from "../pages/working-team/dashboard/WorkingTeamDashboardPage";
 import WorkingTeamProjectsPage from "../pages/working-team/projects/WorkingTeamProjectsPage";
+import WorkingTeamHistoryPage from "../pages/working-team/history/WorkingTeamHistoryPage";
 import WorkingTeamAssignedPage from "../pages/working-team/assigned/WorkingTeamAssignedPage";
 import WorkingTeamReviewPage from "../pages/working-team/assigned/WorkingTeamReviewPage";
 import AdminDocumentReviewPage from "../pages/admin/documents/AdminDocumentReviewPage";
@@ -79,7 +80,10 @@ export default function AppRoutes() {
             path="/working-team/assigned/:projectId"
             element={<WorkingTeamReviewPage />}
           />
-          <Route path="/working-team/history" element={<div />} />
+          <Route
+            path="/working-team/history"
+            element={<WorkingTeamHistoryPage />}
+          />
           <Route path="/working-team/profile" element={<ProfilePage />} />
         </Route>
       </Route>

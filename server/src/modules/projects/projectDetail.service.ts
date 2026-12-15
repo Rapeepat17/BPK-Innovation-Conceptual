@@ -151,11 +151,30 @@ export async function loadProjectDetail(
                   reviewId: true,
                   reviewerRole: true,
                   decision: true,
+                  assessedLevel: true,
+                  assessedProjectTypeId: true,
                   totalScore: true,
                   maxTotalScore: true,
                   overallComment: true,
                   reviewedAt: true,
                   reviewer: { select: { fullName: true, position: true } },
+                  assessedLevelConfig: {
+                    select: { levelCode: true, levelLabel: true },
+                  },
+                  assessedProjectTypeConfig: {
+                    select: { projectTypeId: true, typeName: true },
+                  },
+                  scores: {
+                    orderBy: { criterionId: "asc" },
+                    select: {
+                      scoreId: true,
+                      criterionId: true,
+                      score: true,
+                      ratingLabel: true,
+                      criterionTitleSnapshot: true,
+                      maxScoreSnapshot: true,
+                    },
+                  },
                   comments: {
                     orderBy: { sortOrder: "asc" },
                     select: {
@@ -253,6 +272,11 @@ export async function loadProjectDetail(
             totalScore: rev.totalScore != null ? Number(rev.totalScore) : null,
             maxTotalScore:
               rev.maxTotalScore != null ? Number(rev.maxTotalScore) : null,
+            scores: rev.scores.map((s) => ({
+              ...s,
+              score: s.score != null ? Number(s.score) : null,
+              maxScoreSnapshot: Number(s.maxScoreSnapshot),
+            })),
             attachments: rev.attachments.map((att) => ({
               ...att,
               fileSize: Number(att.fileSize),

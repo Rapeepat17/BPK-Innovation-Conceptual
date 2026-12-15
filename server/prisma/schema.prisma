@@ -242,7 +242,8 @@ model ProjectType {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  projects Project[]
+  projects        Project[]
+  assessedReviews Review[]  @relation("AssessedProjectType")
 
   @@map("project_types")
 }
@@ -557,19 +558,21 @@ model Review {
   reviewerId     String          @map("reviewer_id") @db.Uuid
   reviewerRole   ReviewerRole    @map("reviewer_role")
   reviewStatus   ReviewStatus    @default(PENDING) @map("review_status")
-  decision       ReviewDecision?
-  assessedLevel  String?         @map("assessed_level") @db.VarChar(40)
-  totalScore     Decimal?        @map("total_score") @db.Decimal(6, 2)
-  maxTotalScore  Decimal?        @map("max_total_score") @db.Decimal(6, 2)
-  overallComment String?         @map("overall_comment") @db.Text
-  startedAt      DateTime?       @map("started_at") @db.Timestamptz(6)
-  reviewedAt     DateTime?       @map("reviewed_at") @db.Timestamptz(6)
-  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  decision              ReviewDecision?
+  assessedLevel         String?         @map("assessed_level") @db.VarChar(40)
+  assessedProjectTypeId Int?            @map("assessed_project_type_id")
+  totalScore            Decimal?        @map("total_score") @db.Decimal(6, 2)
+  maxTotalScore         Decimal?        @map("max_total_score") @db.Decimal(6, 2)
+  overallComment        String?         @map("overall_comment") @db.Text
+  startedAt             DateTime?       @map("started_at") @db.Timestamptz(6)
+  reviewedAt            DateTime?       @map("reviewed_at") @db.Timestamptz(6)
+  createdAt             DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  reviewRound         ReviewRound         @relation(fields: [reviewRoundId], references: [reviewRoundId], onDelete: Cascade)
-  reviewer            User                @relation(fields: [reviewerId], references: [userId])
-  assessedLevelConfig ProgramLevelConfig? @relation(fields: [assessedLevel], references: [levelCode], onDelete: SetNull)
+  reviewRound               ReviewRound         @relation(fields: [reviewRoundId], references: [reviewRoundId], onDelete: Cascade)
+  reviewer                  User                @relation(fields: [reviewerId], references: [userId])
+  assessedLevelConfig       ProgramLevelConfig? @relation(fields: [assessedLevel], references: [levelCode], onDelete: SetNull)
+  assessedProjectTypeConfig ProjectType?        @relation("AssessedProjectType", fields: [assessedProjectTypeId], references: [projectTypeId], onDelete: SetNull)
   scores              ReviewScore[]
   comments            ReviewComment[]
   attachments         ReviewAttachment[]
