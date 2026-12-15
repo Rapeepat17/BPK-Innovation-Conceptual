@@ -6,9 +6,9 @@ interface ContestLevelCardProps {
 }
 
 const LEVEL_BAR_COLORS = [
-  "bg-slate-500",
-  "bg-blue-600",
-  "bg-gradient-to-r from-[#071c3a] to-red-600",
+  "bg-slate-400",
+  "bg-[#2563EB]",
+  "bg-gradient-to-r from-[#102A50] to-[#C59B43]",
 ];
 
 export default function ContestLevelCard({
@@ -18,10 +18,10 @@ export default function ContestLevelCard({
   const willSubmitAnim = Math.round(useCountUp(contestSummary.willSubmitCount));
 
   return (
-    <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_6px_24px_-8px_rgba(15,23,42,0.06)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/70">
+    <div className="bpk-card p-6 sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FBF6EC] text-[#C59B43] ring-1 ring-[#C59B43]/25">
             <svg
               className="h-4 w-4"
               viewBox="0 0 24 24"
@@ -39,68 +39,73 @@ export default function ContestLevelCard({
               <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
             </svg>
           </span>
-          <h2 className="text-base font-bold tracking-tight text-slate-900">
-            ผลงานส่งประกวดและระดับการประเมิน
-          </h2>
+          <div>
+            <h2 className="text-base font-bold tracking-tight text-[#0F1C33]">
+              ผลงานส่งประกวดและระดับการประเมิน
+            </h2>
+            <p className="text-xs text-[#5B6B82]">
+              สรุปจำนวนผลงานที่ผ่านเกณฑ์และระดับการพิจารณารายโครงการ
+            </p>
+          </div>
         </div>
       </div>
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-12">
+      <div className="mt-6 grid gap-5 lg:grid-cols-12">
         {/* Left: 2 Contest Highlight Cards */}
-        <div className="grid gap-3 sm:grid-cols-2 lg:col-span-5">
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5">
+          <div className="flex flex-col justify-between rounded-2xl bg-[#F6F8FC] p-5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-700">
+              <span className="text-xs font-semibold text-[#0F1C33]">
                 ผ่านเกณฑ์ส่งประกวด
               </span>
-              <span className="h-2 w-2 rounded-full bg-blue-600" />
+              <span className="h-2 w-2 rounded-full bg-[#2563EB]" />
             </div>
-            <div className="mt-3">
-              <p className="text-2xl font-bold tabular-nums text-slate-900">
+            <div className="mt-4">
+              <p className="text-3xl font-bold text-[#0F1C33] tabular-nums">
                 {eligibleAnim}
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-500">
+              <p className="mt-1 text-xs text-[#5B6B82]">
                 โครงการที่ได้สิทธิ์เข้าเกณฑ์
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4">
+          <div className="flex flex-col justify-between rounded-2xl bg-emerald-50/70 p-5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-emerald-800">
+              <span className="text-xs font-semibold text-[#059669]">
                 ยืนยันส่งประกวดแล้ว
               </span>
-              <span className="h-2 w-2 rounded-full bg-emerald-600" />
+              <span className="h-2 w-2 rounded-full bg-[#059669]" />
             </div>
-            <div className="mt-3">
-              <p className="text-2xl font-bold tabular-nums text-emerald-700">
+            <div className="mt-4">
+              <p className="text-3xl font-bold text-[#059669] tabular-nums">
                 {willSubmitAnim}
               </p>
-              <p className="mt-0.5 text-[11px] text-emerald-700/80">
-                ส่งต่อระดับองค์กร/ภายนอก
+              <p className="mt-1 text-xs text-[#059669]/80">
+                ส่งต่อระดับองค์กร / ภายนอก
               </p>
             </div>
           </div>
         </div>
 
         {/* Right: Program Level Breakdown */}
-        <div className="flex flex-col justify-center space-y-3.5 rounded-2xl border border-slate-100 bg-slate-50/40 p-4 lg:col-span-7">
+        <div className="flex flex-col justify-center space-y-4 rounded-2xl bg-[#F6F8FC] p-5 lg:col-span-7">
           {contestSummary.programLevels.map((level, idx) => {
             const barClass = LEVEL_BAR_COLORS[idx % LEVEL_BAR_COLORS.length];
             return (
               <div key={level.levelCode}>
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-[#0F1C33]">
                     {level.levelLabel}
                   </span>
-                  <span className="tabular-nums text-slate-500">
-                    <strong className="font-bold text-slate-900">
+                  <span className="text-[#5B6B82] tabular-nums">
+                    <strong className="font-bold text-[#0F1C33]">
                       {level.count}
                     </strong>{" "}
                     ({level.percentage}%)
                   </span>
                 </div>
-                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200/70">
+                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
                   <div
                     className={`h-full rounded-full ${barClass} transition-all duration-500`}
                     style={{

@@ -3,6 +3,7 @@ import type { MyProjectDetail } from "../../../../types/userProject";
 import {
   formatFileSize,
   formatThaiDateTime,
+  isCycleClosed,
 } from "../../../../utils/projectHelpers";
 
 type DetailTab = "OVERVIEW" | "FILES" | "FEEDBACK" | "HISTORY";
@@ -19,6 +20,8 @@ export default function ProjectDetailTabs({
 }: ProjectDetailTabsProps) {
   const [activeTab, setActiveTab] = useState<DetailTab>("OVERVIEW");
   const isAdminVariant = variant === "admin";
+  const canShowScores =
+    isAdminVariant || isCycleClosed(project.latestCycle);
 
   const totalFilesCount = useMemo(() => {
     if (!project.latestCycle) return 0;
@@ -305,7 +308,7 @@ export default function ProjectDetailTabs({
                           </div>
 
                           <div className="flex flex-wrap items-center gap-1.5">
-                            {review.totalScore != null && (
+                            {canShowScores && review.totalScore != null && (
                               <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-800">
                                 {review.totalScore} / {review.maxTotalScore ?? 100}
                               </span>

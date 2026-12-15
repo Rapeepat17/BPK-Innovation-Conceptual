@@ -330,7 +330,8 @@ export async function returnProjectForRevision(
 export async function closeAdminProject(
   projectId: string,
   adminUserId: string,
-  note?: string
+  note?: string,
+  projectTypeId?: number
 ) {
   if (!UUID_REGEX.test(projectId)) {
     throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
@@ -343,6 +344,7 @@ export async function closeAdminProject(
         projectId: true,
         projectCode: true,
         projectName: true,
+        projectTypeId: true,
         ownerId: true,
         cycles: {
           orderBy: { cycleNumber: "desc" },
@@ -377,6 +379,22 @@ export async function closeAdminProject(
         400,
         "โครงการนี้ยังไม่ผ่านการประเมินครบถ้วน ไม่สามารถปิดโครงการได้"
       );
+    }
+
+    if (projectTypeId !== undefined) {
+      const targetType = await tx.projectType.findFirst({
+        where: { projectTypeId, isActive: true },
+        select: { projectTypeId: true },
+      });
+      if (!targetType) {
+        throw new HttpError(400, "ไม่พบประเภทโครงการที่เลือก");
+      }
+      if (project.projectTypeId !== targetType.projectTypeId) {
+        await tx.project.update({
+          where: { projectId: project.projectId },
+          data: { projectTypeId: targetType.projectTypeId },
+        });
+      }
     }
 
     await tx.projectCycle.update({

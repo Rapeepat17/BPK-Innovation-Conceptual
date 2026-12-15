@@ -5,7 +5,6 @@ import {
   getStageStepBadge,
 } from "../../../../utils/projectHelpers";
 import {
-  canCloseAdminProject,
   getAdminStageBadgeStyle,
   resolveAdminProjectStatus,
 } from "../../../../utils/adminProjectHelpers";
@@ -18,7 +17,6 @@ export default function AdminProjectCard({ project }: AdminProjectCardProps) {
   const cycle = project.latestCycle;
   const statusInfo = resolveAdminProjectStatus(cycle);
   const updatedAt = cycle?.updatedAt ?? project.updatedAt;
-  const isClosePending = canCloseAdminProject(cycle);
 
   return (
     <article className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs transition hover:border-slate-300 hover:shadow-xs sm:flex-row sm:items-center">
@@ -73,30 +71,6 @@ export default function AdminProjectCard({ project }: AdminProjectCardProps) {
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-        {isClosePending && (
-          <span title="ฟังก์ชันปิดโครงการจะเปิดใช้งานในขั้นตอนถัดไป">
-            <button
-              type="button"
-              disabled
-              className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white opacity-60"
-            >
-              <svg
-                className="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-              ปิดโครงการ
-            </button>
-          </span>
-        )}
-
         <Link
           to={`/admin/projects/${project.projectId}`}
           className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"

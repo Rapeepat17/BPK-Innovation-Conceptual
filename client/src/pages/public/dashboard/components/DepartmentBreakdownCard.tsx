@@ -6,9 +6,9 @@ interface DepartmentBreakdownCardProps {
 }
 
 const RANK_BADGE_CLASSES = [
-  "bg-amber-100 text-amber-800 border-amber-200",
-  "bg-slate-200 text-slate-700 border-slate-300",
-  "bg-orange-100 text-orange-800 border-orange-200",
+  "bg-[#FBF6EC] text-[#8C691F] ring-1 ring-[#C59B43]/35",
+  "bg-slate-100 text-[#0F1C33] ring-1 ring-slate-200",
+  "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
 ];
 
 export default function DepartmentBreakdownCard({
@@ -35,10 +35,10 @@ export default function DepartmentBreakdownCard({
   }, [departments, onlyActive, searchQuery]);
 
   return (
-    <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_6px_24px_-8px_rgba(15,23,42,0.06)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#071c3a]/5 text-[#0b1f3b] ring-1 ring-[#071c3a]/10">
+    <div className="bpk-card p-6 sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#102A50]/[0.07] text-[#102A50]">
             <svg
               className="h-4 w-4"
               viewBox="0 0 24 24"
@@ -61,19 +61,24 @@ export default function DepartmentBreakdownCard({
               <path d="M8 14h.01" />
             </svg>
           </span>
-          <h2 className="text-base font-bold tracking-tight text-slate-900">
-            แยกผลงานตามแผนก / หน่วยงาน
-          </h2>
+          <div>
+            <h2 className="text-base font-bold tracking-tight text-[#0F1C33]">
+              แยกผลงานตามแผนก / หน่วยงาน
+            </h2>
+            <p className="text-xs text-[#5B6B82]">
+              จำนวนโครงการจำแนกตามหน่วยงานเจ้าของผลงาน
+            </p>
+          </div>
         </div>
 
-        <div className="inline-flex rounded-xl bg-slate-100/90 p-0.5 text-[11px] font-semibold">
+        <div className="inline-flex rounded-full bg-[#F6F8FC] p-1 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setOnlyActive(false)}
-            className={`cursor-pointer rounded-lg px-2.5 py-1 transition ${
+            className={`cursor-pointer rounded-full px-3 py-1 transition ${
               !onlyActive
-                ? "bg-white text-slate-900 shadow-2xs"
-                : "text-slate-500 hover:text-slate-800"
+                ? "bg-white text-[#102A50] shadow-xs"
+                : "text-[#5B6B82] hover:text-[#0F1C33]"
             }`}
           >
             ทั้งหมด ({departments.length})
@@ -81,10 +86,10 @@ export default function DepartmentBreakdownCard({
           <button
             type="button"
             onClick={() => setOnlyActive(true)}
-            className={`cursor-pointer rounded-lg px-2.5 py-1 transition ${
+            className={`cursor-pointer rounded-full px-3 py-1 transition ${
               onlyActive
-                ? "bg-white text-[#0b1f3b] shadow-2xs"
-                : "text-slate-500 hover:text-slate-800"
+                ? "bg-white text-[#102A50] shadow-xs"
+                : "text-[#5B6B82] hover:text-[#0F1C33]"
             }`}
           >
             ที่มีผลงาน ({activeDepartmentCount})
@@ -93,9 +98,9 @@ export default function DepartmentBreakdownCard({
       </div>
 
       {/* Quick Filter */}
-      <div className="relative mt-4">
+      <div className="relative mt-5">
         <svg
-          className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#5B6B82]"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -111,14 +116,14 @@ export default function DepartmentBreakdownCard({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="ค้นหาชื่อแผนก หรือรหัสหน่วยงาน..."
-          className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pr-8 pl-9 text-xs text-slate-800 placeholder-slate-400 transition focus:border-[#0b1f3b] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0b1f3b]/10"
+          className="w-full rounded-full border border-[#102A50]/10 bg-[#F6F8FC] py-2.5 pr-10 pl-10 text-xs text-[#0F1C33] placeholder-[#5B6B82] transition focus:border-[#C59B43]/60 focus:bg-white focus:ring-3 focus:ring-[#C59B43]/15 focus:outline-none"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery("")}
             aria-label="ล้างคำค้นหาแผนก"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-xs text-slate-400 hover:text-slate-700"
+            className="absolute top-1/2 right-3.5 -translate-y-1/2 cursor-pointer text-xs text-[#5B6B82] hover:text-[#0F1C33]"
           >
             ✕
           </button>
@@ -126,11 +131,11 @@ export default function DepartmentBreakdownCard({
       </div>
 
       {/* Scrollable Department Progress Bars */}
-      <div className="mt-4 max-h-[290px] space-y-3 overflow-y-auto pr-2">
+      <div className="mt-5 max-h-[290px] space-y-2.5 overflow-y-auto pr-1.5">
         {filteredDepartments.length === 0 ? (
-          <p className="py-8 text-center text-xs text-slate-400">
+          <p className="py-8 text-center text-xs text-[#5B6B82]">
             {onlyActive && activeDepartmentCount === 0
-              ? "ยังไม่มีแผนกที่ส่งผลงานในปีนี้"
+              ? "ยังไม่มีแผนกที่ส่งผลงานในปีงบประมาณนี้"
               : `ไม่พบแผนกที่ตรงกับ "${searchQuery}"`}
           </p>
         ) : (
@@ -139,31 +144,31 @@ export default function DepartmentBreakdownCard({
             return (
               <div
                 key={dept.departmentId}
-                className="group rounded-xl border border-transparent px-2 py-1.5 transition hover:border-slate-100 hover:bg-slate-50/70"
+                className="group rounded-2xl px-3 py-2.5 transition hover:bg-[#F6F8FC]"
               >
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <div className="flex min-w-0 items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     {showRankBadge && (
                       <span
-                        className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[10px] font-bold ${RANK_BADGE_CLASSES[index]}`}
+                        className={`inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${RANK_BADGE_CLASSES[index]}`}
                       >
                         #{index + 1}
                       </span>
                     )}
-                    <span className="truncate font-semibold text-slate-800 group-hover:text-[#0b1f3b]">
+                    <span className="truncate font-semibold text-[#0F1C33] group-hover:text-[#102A50]">
                       {dept.departmentName}
                     </span>
                   </div>
-                  <span className="shrink-0 tabular-nums text-slate-500">
-                    <strong className="font-bold text-slate-900">
+                  <span className="shrink-0 text-[#5B6B82] tabular-nums">
+                    <strong className="font-bold text-[#0F1C33]">
                       {dept.count}
                     </strong>{" "}
                     ({dept.percentage}%)
                   </span>
                 </div>
-                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#071c3a] to-[#1d4ed8] transition-all duration-500"
+                    className="h-full rounded-full bg-gradient-to-r from-[#102A50] to-[#2563EB] transition-all duration-500"
                     style={{
                       width:
                         dept.count > 0

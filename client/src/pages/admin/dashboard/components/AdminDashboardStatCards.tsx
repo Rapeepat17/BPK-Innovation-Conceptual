@@ -14,19 +14,30 @@ export default function AdminDashboardStatCards({
   isLoading,
 }: AdminDashboardStatCardsProps) {
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-slate-500">
-            โครงการทั้งหมด
-          </span>
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="bpk-card-interactive relative flex flex-col justify-between overflow-hidden p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className="text-[13px] font-semibold text-[#5B6B82]">
+              โครงการทั้งหมดในระบบ
+            </span>
+            <div className="mt-3">
+              {isLoading ? (
+                <div className="h-9 w-14 animate-pulse rounded-lg bg-slate-100" />
+              ) : (
+                <p className="text-[34px] leading-none font-bold tracking-tight text-[#0F1C33] tabular-nums">
+                  {totalProjects}
+                </p>
+              )}
+            </div>
+          </div>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0A1B36] to-[#173A6E] text-[#E2C275] shadow-md shadow-[#0A1B36]/15">
             <svg
-              className="h-4 w-4"
+              className="h-5 w-5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -34,29 +45,32 @@ export default function AdminDashboardStatCards({
             </svg>
           </span>
         </div>
-        <div className="mt-3">
-          {isLoading ? (
-            <div className="h-8 w-12 animate-pulse rounded-lg bg-slate-100" />
-          ) : (
-            <p className="text-3xl font-extrabold tracking-tight text-slate-900">
-              {totalProjects}
-            </p>
-          )}
-        </div>
+        <p className="mt-4 text-xs text-[#5B6B82]">รวมโครงการทุกขั้นตอน PDCA</p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-slate-500">
-            กำลังดำเนินการ
-          </span>
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+      <div className="bpk-card-interactive relative flex flex-col justify-between overflow-hidden p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className="text-[13px] font-semibold text-[#5B6B82]">
+              กำลังดำเนินการ
+            </span>
+            <div className="mt-3">
+              {isLoading ? (
+                <div className="h-9 w-14 animate-pulse rounded-lg bg-slate-100" />
+              ) : (
+                <p className="text-[34px] leading-none font-bold tracking-tight text-[#2563EB] tabular-nums">
+                  {inProgressCount}
+                </p>
+              )}
+            </div>
+          </div>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#2563EB] ring-1 ring-blue-100">
             <svg
-              className="h-4 w-4"
+              className="h-5 w-5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -65,60 +79,70 @@ export default function AdminDashboardStatCards({
             </svg>
           </span>
         </div>
-        <div className="mt-3">
-          {isLoading ? (
-            <div className="h-8 w-12 animate-pulse rounded-lg bg-slate-100" />
-          ) : (
-            <p className="text-3xl font-extrabold tracking-tight text-sky-600">
-              {inProgressCount}
-            </p>
-          )}
-        </div>
+        <p className="mt-4 text-xs text-[#5B6B82]">
+          อยู่ระหว่าง PLAN · DO · STUDY
+        </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-slate-500">
-            ปิดโครงการแล้ว
-          </span>
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+      <div className="bpk-card-interactive relative flex flex-col justify-between overflow-hidden p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className="text-[13px] font-semibold text-[#5B6B82]">
+              ปิดโครงการแล้ว
+            </span>
+            <div className="mt-3">
+              {isLoading ? (
+                <div className="h-9 w-14 animate-pulse rounded-lg bg-slate-100" />
+              ) : (
+                <p className="text-[34px] leading-none font-bold tracking-tight text-[#059669] tabular-nums">
+                  {closedCount}
+                </p>
+              )}
+            </div>
+          </div>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-[#059669] ring-1 ring-emerald-100">
             <svg
-              className="h-4 w-4"
+              className="h-5 w-5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-              <path d="m9 10 2 2 4-4" />
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
             </svg>
           </span>
         </div>
-        <div className="mt-3">
-          {isLoading ? (
-            <div className="h-8 w-12 animate-pulse rounded-lg bg-slate-100" />
-          ) : (
-            <p className="text-3xl font-extrabold tracking-tight text-emerald-600">
-              {closedCount}
-            </p>
-          )}
-        </div>
+        <p className="mt-4 text-xs text-[#5B6B82]">
+          ผ่านการพิจารณาและปิดโครงการแล้ว
+        </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-slate-500">
-            ส่งประกวดแล้ว
-          </span>
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+      <div className="bpk-card-interactive relative flex flex-col justify-between overflow-hidden p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className="text-[13px] font-semibold text-[#5B6B82]">
+              ส่งประกวดแล้ว
+            </span>
+            <div className="mt-3">
+              {isLoading ? (
+                <div className="h-9 w-14 animate-pulse rounded-lg bg-slate-100" />
+              ) : (
+                <p className="text-[34px] leading-none font-bold tracking-tight text-[#B47B17] tabular-nums">
+                  {contestSubmittedCount}
+                </p>
+              )}
+            </div>
+          </div>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FBF6EC] text-[#C59B43] ring-1 ring-[#C59B43]/25">
             <svg
-              className="h-4 w-4"
+              className="h-5 w-5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -127,15 +151,9 @@ export default function AdminDashboardStatCards({
             </svg>
           </span>
         </div>
-        <div className="mt-3">
-          {isLoading ? (
-            <div className="h-8 w-12 animate-pulse rounded-lg bg-slate-100" />
-          ) : (
-            <p className="text-3xl font-extrabold tracking-tight text-amber-600">
-              {contestSubmittedCount}
-            </p>
-          )}
-        </div>
+        <p className="mt-4 text-xs text-[#5B6B82]">
+          ยืนยันส่งต่อระดับองค์กร / ภายนอก
+        </p>
       </div>
     </div>
   );

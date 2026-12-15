@@ -39,14 +39,14 @@ export default function PdcaWorkflowSection() {
   return (
     <section
       id="pdca"
-      className="scroll-mt-20 bg-white pt-14 pb-10 sm:pt-16 sm:pb-12"
+      className="scroll-mt-20 bg-gradient-to-b from-white via-[#FAFBFD] to-[#F6F8FC] pt-16 pb-12 sm:pt-20 sm:pb-16"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="mx-auto max-w-7xl px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <PdcaHeader />
 
-        <div className="mt-10 grid items-stretch gap-8 lg:grid-cols-12">
+        <div className="mt-10 grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
           <PdcaStepList
             steps={PDCA_STEPS}
             activeStepIndex={activeStepIndex}

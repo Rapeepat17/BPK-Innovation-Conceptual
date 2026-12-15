@@ -33,7 +33,7 @@ export default function HomePage() {
   }, [hash]);
 
   return (
-    <main className="bg-[#f4f7fb] text-slate-900">
+    <main className="bg-[#F6F8FC] text-[#0F1C33]">
       {/* Section 1: Hero */}
       <section className="relative flex min-h-[calc(100dvh-76px)] flex-col justify-center overflow-hidden bg-[#060c22] text-white">
         <SmokeBackground />

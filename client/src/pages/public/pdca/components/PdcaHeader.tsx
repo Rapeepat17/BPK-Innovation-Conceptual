@@ -5,21 +5,23 @@ export default function PdcaHeader() {
     <SectionHeader
       eyebrow="มาตรฐานกระบวนการคุณภาพ"
       title="Workflow การดำเนินงาน 4 ขั้นตอน (PDCA)"
-      description="คลิกเลือกแต่ละขั้นตอนเพื่อดูรายละเอียดกระบวนการทำงาน เงื่อนไข และผลการพิจารณา"
+      description="คลิกเลือกแต่ละขั้นตอนเพื่อดูรายละเอียดกระบวนการทำงาน เงื่อนไข และผลการพิจารณาในแต่ละระยะ"
       badge={
-        <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-200/90 bg-slate-50/90 px-3.5 py-2 text-xs font-medium text-slate-600">
-          <svg
-            className="h-4 w-4 text-red-500"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="m9 12 2 2 4-4" />
-          </svg>
+        <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-[#C59B43]/30 bg-[#FBF6EC] px-4 py-2 text-xs font-semibold text-[#7A5B1A] shadow-2xs">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C59B43]/15 text-[#9E7829]">
+            <svg
+              className="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </span>
           <span>ควบคุมลำดับขั้นตอนทีละขั้น</span>
         </div>
       }

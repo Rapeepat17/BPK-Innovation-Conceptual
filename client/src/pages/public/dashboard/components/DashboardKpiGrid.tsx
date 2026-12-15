@@ -35,24 +35,24 @@ function YoyBadge({
   const isPositive = delta > 0;
   const isNegative = delta < 0;
   const badgeColor = isPositive
-    ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70"
+    ? "bg-emerald-50 text-[#059669]"
     : isNegative
-    ? "bg-rose-50 text-rose-700 ring-1 ring-rose-200/70"
-    : "bg-slate-100 text-slate-500";
+    ? "bg-rose-50 text-[#D92638]"
+    : "bg-slate-100 text-[#5B6B82]";
   const sign = isPositive ? "+" : "";
   const pctText =
     typeof percent === "number" ? ` (${sign}${percent}%)` : "";
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${badgeColor}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${badgeColor}`}
     >
       <span>
         {sign}
         {delta}
         {pctText}
       </span>
-      <span className="font-normal opacity-75">vs {prevChristianYear}</span>
+      <span className="font-normal opacity-80">vs {prevChristianYear}</span>
     </span>
   );
 }
@@ -65,10 +65,14 @@ export default function DashboardKpiGrid({
   const inProgressAnim = Math.round(useCountUp(summary.inProgressCount));
   const pendingAnim = Math.round(useCountUp(summary.pendingReviewCount));
   const closedAnim = Math.round(useCountUp(summary.closedCount));
-  const closureRateAnim = useCountUp(summary.closureRate);
+  const safeClosureRate =
+    summary.totalProjects > 0 && Number.isFinite(summary.closureRate)
+      ? summary.closureRate
+      : 0;
+  const closureRateAnim = useCountUp(safeClosureRate);
 
   return (
-    <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
       {/* Card 1: Total Projects */}
       <Link
         to="/#tracking"
@@ -78,20 +82,38 @@ export default function DashboardKpiGrid({
             scrollToSection("tracking");
           }
         }}
-        className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
+        className="bpk-card-interactive group relative flex flex-col justify-between overflow-hidden p-6"
       >
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#071c3a] to-[#1d4ed8]" />
-        <div className="flex items-center justify-between gap-2.5 pt-0.5">
-          <p className="text-xs font-semibold text-slate-600">
-            โครงการทั้งหมดในระบบ
-          </p>
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#071c3a] transition group-hover:bg-[#071c3a] group-hover:text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(197,155,67,0.12)_0%,rgba(255,255,255,0)_70%)]"
+        />
+
+        <div className="relative flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[13px] font-semibold text-[#5B6B82]">
+              โครงการทั้งหมดในระบบ
+            </p>
+            <div className="mt-3 flex flex-wrap items-baseline gap-2">
+              <span className="text-[34px] leading-none font-bold tracking-tight text-[#0F1C33] tabular-nums">
+                {totalAnim}
+              </span>
+              <YoyBadge
+                delta={yoy.totalDelta}
+                previousYear={yoy.previousFiscalYear}
+                hasPreviousData={yoy.hasPreviousYearData}
+                percent={yoy.totalGrowthPercent}
+              />
+            </div>
+          </div>
+
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0A1B36] to-[#173A6E] text-[#E2C275] shadow-md shadow-[#0A1B36]/15 transition-transform duration-200 group-hover:scale-105">
             <svg
-              className="h-3.5 w-3.5"
+              className="h-5 w-5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -99,36 +121,46 @@ export default function DashboardKpiGrid({
             </svg>
           </span>
         </div>
-        <div className="mt-2.5 flex items-end justify-between gap-2">
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold tabular-nums tracking-tight text-slate-900">
-              {totalAnim}
-            </span>
-            <YoyBadge
-              delta={yoy.totalDelta}
-              previousYear={yoy.previousFiscalYear}
-              hasPreviousData={yoy.hasPreviousYearData}
-              percent={yoy.totalGrowthPercent}
-            />
-          </div>
-          <span className="text-[11px] font-semibold text-slate-400 transition group-hover:text-[#0b1f3b]">
-            เช็คสถานะ
+
+        <div className="relative mt-5 flex items-center justify-between gap-2 text-xs">
+          <span className="text-[#5B6B82]">รวมทุกขั้นตอน PDCA</span>
+          <span className="shrink-0 font-semibold text-[#9E7829] transition group-hover:translate-x-0.5 group-hover:text-[#102A50]">
+            เช็คสถานะ →
           </span>
         </div>
       </Link>
 
       {/* Card 2: In Progress */}
-      <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-blue-600 to-sky-400" />
-        <div className="flex items-center justify-between gap-2.5 pt-0.5">
-          <p className="text-xs font-semibold text-slate-600">กำลังดำเนินการ</p>
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+      <div className="bpk-card-interactive group relative flex flex-col justify-between overflow-hidden p-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.10)_0%,rgba(255,255,255,0)_70%)]"
+        />
+
+        <div className="relative flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[13px] font-semibold text-[#5B6B82]">
+              กำลังดำเนินการ
+            </p>
+            <div className="mt-3 flex flex-wrap items-baseline gap-2">
+              <span className="text-[34px] leading-none font-bold tracking-tight text-[#2563EB] tabular-nums">
+                {inProgressAnim}
+              </span>
+              <YoyBadge
+                delta={yoy.inProgressDelta}
+                previousYear={yoy.previousFiscalYear}
+                hasPreviousData={yoy.hasPreviousYearData}
+              />
+            </div>
+          </div>
+
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#2563EB] ring-1 ring-blue-100 transition-transform duration-200 group-hover:scale-105">
             <svg
-              className="h-3.5 w-3.5"
+              className="h-5 w-5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -137,35 +169,46 @@ export default function DashboardKpiGrid({
             </svg>
           </span>
         </div>
-        <div className="mt-2.5 flex items-end justify-between gap-2">
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold tabular-nums tracking-tight text-blue-600">
-              {inProgressAnim}
-            </span>
-            <YoyBadge
-              delta={yoy.inProgressDelta}
-              previousYear={yoy.previousFiscalYear}
-              hasPreviousData={yoy.hasPreviousYearData}
-            />
-          </div>
-          <span className="text-[10px] font-bold tracking-wider text-slate-400">
+
+        <div className="relative mt-5 flex items-center justify-between gap-2 text-xs">
+          <span className="text-[#5B6B82]">อยู่ระหว่างดำเนินงาน</span>
+          <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB]">
             PLAN · DO · STUDY
           </span>
         </div>
       </div>
 
       {/* Card 3: Pending Review */}
-      <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-md">
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-500 to-orange-400" />
-        <div className="flex items-center justify-between gap-2.5 pt-0.5">
-          <p className="text-xs font-semibold text-slate-600">รอการพิจารณา</p>
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 transition group-hover:bg-amber-500 group-hover:text-white">
+      <div className="bpk-card-interactive group relative flex flex-col justify-between overflow-hidden p-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(197,155,67,0.14)_0%,rgba(255,255,255,0)_70%)]"
+        />
+
+        <div className="relative flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[13px] font-semibold text-[#5B6B82]">
+              รอการพิจารณา
+            </p>
+            <div className="mt-3 flex flex-wrap items-baseline gap-2">
+              <span className="text-[34px] leading-none font-bold tracking-tight text-[#B47B17] tabular-nums">
+                {pendingAnim}
+              </span>
+              <YoyBadge
+                delta={yoy.pendingReviewDelta}
+                previousYear={yoy.previousFiscalYear}
+                hasPreviousData={yoy.hasPreviousYearData}
+              />
+            </div>
+          </div>
+
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FBF6EC] text-[#C59B43] ring-1 ring-[#C59B43]/25 transition-transform duration-200 group-hover:scale-105">
             <svg
-              className="h-3.5 w-3.5"
+              className="h-5 w-5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -174,37 +217,46 @@ export default function DashboardKpiGrid({
             </svg>
           </span>
         </div>
-        <div className="mt-2.5 flex items-end justify-between gap-2">
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold tabular-nums tracking-tight text-amber-600">
-              {pendingAnim}
-            </span>
-            <YoyBadge
-              delta={yoy.pendingReviewDelta}
-              previousYear={yoy.previousFiscalYear}
-              hasPreviousData={yoy.hasPreviousYearData}
-            />
-          </div>
-          <span className="text-[11px] font-medium text-slate-400">
+
+        <div className="relative mt-5 flex items-center justify-between gap-2 text-xs">
+          <span className="text-[#5B6B82]">รอตรวจรับและประเมิน</span>
+          <span className="shrink-0 rounded-full bg-[#FBF6EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#8C691F] tabular-nums">
             แก้ไข {summary.revisionRequiredCount}
           </span>
         </div>
       </div>
 
       {/* Card 4: Closed Projects */}
-      <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md">
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-600 to-teal-400" />
-        <div className="flex items-center justify-between gap-2.5 pt-0.5">
-          <p className="text-xs font-semibold text-slate-600">
-            ปิดโครงการแล้ว
-          </p>
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 transition group-hover:bg-emerald-600 group-hover:text-white">
+      <div className="bpk-card-interactive group relative flex flex-col justify-between overflow-hidden p-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(5,150,105,0.11)_0%,rgba(255,255,255,0)_70%)]"
+        />
+
+        <div className="relative flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[13px] font-semibold text-[#5B6B82]">
+              ปิดโครงการแล้ว
+            </p>
+            <div className="mt-3 flex flex-wrap items-baseline gap-2">
+              <span className="text-[34px] leading-none font-bold tracking-tight text-[#059669] tabular-nums">
+                {closedAnim}
+              </span>
+              <YoyBadge
+                delta={yoy.closedDelta}
+                previousYear={yoy.previousFiscalYear}
+                hasPreviousData={yoy.hasPreviousYearData}
+              />
+            </div>
+          </div>
+
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-[#059669] ring-1 ring-emerald-100 transition-transform duration-200 group-hover:scale-105">
             <svg
-              className="h-3.5 w-3.5"
+              className="h-5 w-5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.9"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -213,18 +265,10 @@ export default function DashboardKpiGrid({
             </svg>
           </span>
         </div>
-        <div className="mt-2.5 flex items-end justify-between gap-2">
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold tabular-nums tracking-tight text-emerald-600">
-              {closedAnim}
-            </span>
-            <YoyBadge
-              delta={yoy.closedDelta}
-              previousYear={yoy.previousFiscalYear}
-              hasPreviousData={yoy.hasPreviousYearData}
-            />
-          </div>
-          <span className="text-[11px] font-semibold tabular-nums text-emerald-600">
+
+        <div className="relative mt-5 flex items-center justify-between gap-2 text-xs">
+          <span className="text-[#5B6B82]">เสร็จสิ้นสมบูรณ์ตามเกณฑ์</span>
+          <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#059669] tabular-nums">
             {closureRateAnim.toFixed(1)}%
           </span>
         </div>

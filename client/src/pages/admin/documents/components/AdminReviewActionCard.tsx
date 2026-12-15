@@ -6,16 +6,43 @@ import {
   fetchWorkingTeamCandidates,
   returnProjectRevision,
 } from "../../../../services/adminProjectService";
+import { fetchProjectTypes } from "../../../../services/userProjectService";
 import type {
   AdminProjectDetail,
   WorkingTeamCandidate,
 } from "../../../../types/adminProject";
+import type { ProjectTypeSummary } from "../../../../types/userProject";
 import { resolveAdminProjectStatus } from "../../../../utils/adminProjectHelpers";
 import { formatThaiDateTime } from "../../../../utils/projectHelpers";
 
 interface AdminReviewActionCardProps {
   project: AdminProjectDetail;
   onUpdated: (updated: AdminProjectDetail) => void;
+}
+
+const PROJECT_TYPE_BADGE_PALETTE = [
+  "border-sky-200 bg-sky-50 text-sky-700",
+  "border-emerald-200 bg-emerald-50 text-emerald-700",
+  "border-violet-200 bg-violet-50 text-violet-700",
+  "border-amber-200 bg-amber-50 text-amber-800",
+  "border-rose-200 bg-rose-50 text-rose-700",
+  "border-teal-200 bg-teal-50 text-teal-700",
+];
+
+function getProjectTypeBadgeStyle(
+  projectTypeId: number,
+  typeName: string
+): string {
+  const lower = typeName.toLowerCase();
+  if (lower.includes("simple")) return PROJECT_TYPE_BADGE_PALETTE[0];
+  if (lower.includes("intermediate")) return PROJECT_TYPE_BADGE_PALETTE[1];
+  if (lower.includes("stronger")) return PROJECT_TYPE_BADGE_PALETTE[2];
+  if (lower.includes("r2r") || lower.includes("research")) {
+    return PROJECT_TYPE_BADGE_PALETTE[3];
+  }
+  return PROJECT_TYPE_BADGE_PALETTE[
+    Math.abs(projectTypeId) % PROJECT_TYPE_BADGE_PALETTE.length
+  ];
 }
 
 export default function AdminReviewActionCard({
@@ -28,6 +55,10 @@ export default function AdminReviewActionCard({
 
   const [candidates, setCandidates] = useState<WorkingTeamCandidate[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [projectTypes, setProjectTypes] = useState<ProjectTypeSummary[]>([]);
+  const [selectedProjectTypeId, setSelectedProjectTypeId] = useState<number>(
+    project.projectType.projectTypeId
+  );
   const [note, setNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -47,6 +78,48 @@ export default function AdminReviewActionCard({
       active = false;
     };
   }, [isPlanReview]);
+
+  useEffect(() => {
+    if (!isCloseReview) return;
+    let active = true;
+    fetchProjectTypes()
+      .then((data) => {
+        if (active) setProjectTypes(data);
+      })
+      .catch(() => {
+        // Ignore silent fetch error
+      });
+    return () => {
+      active = false;
+    };
+  }, [isCloseReview]);
+
+  useEffect(() => {
+    const studyRound =
+      project.latestCycle?.reviewRounds.find((r) => r.reviewStage === "STUDY") ??
+      null;
+    if (!studyRound) {
+      setSelectedProjectTypeId(project.projectType.projectTypeId);
+      return;
+    }
+
+    const typeCounts = new Map<number, number>();
+    for (const rev of studyRound.reviews) {
+      const typeId = rev.assessedProjectTypeConfig?.projectTypeId;
+      if (typeId) {
+        typeCounts.set(typeId, (typeCounts.get(typeId) ?? 0) + 1);
+      }
+    }
+    let bestTypeId = project.projectType.projectTypeId;
+    let bestCount = 0;
+    for (const [id, cnt] of typeCounts.entries()) {
+      if (cnt > bestCount) {
+        bestTypeId = id;
+        bestCount = cnt;
+      }
+    }
+    setSelectedProjectTypeId(bestTypeId);
+  }, [project]);
 
   const availableCandidates = useMemo(
     () => candidates.filter((c) => !selectedIds.includes(c.userId)),
@@ -180,6 +253,7 @@ export default function AdminReviewActionCard({
     try {
       const updated = await closeAdminProject(project.projectId, {
         note: note.trim() || undefined,
+        projectTypeId: selectedProjectTypeId,
       });
       setSuccessMessage("ตรวจสอบความครบถ้วนและปิดโครงการเรียบร้อยแล้ว");
       onUpdated(updated);
@@ -394,7 +468,12 @@ export default function AdminReviewActionCard({
                         {studyEvaluationSummary.versionLabel}
                       </span>
                       {rev.assessedProjectTypeConfig && (
-                        <span className="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                        <span
+                          className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${getProjectTypeBadgeStyle(
+                            rev.assessedProjectTypeConfig.projectTypeId,
+                            rev.assessedProjectTypeConfig.typeName
+                          )}`}
+                        >
                           {rev.assessedProjectTypeConfig.typeName}
                         </span>
                       )}
@@ -441,6 +520,53 @@ export default function AdminReviewActionCard({
             </div>
           </div>
         )}
+
+      {isCloseReview && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 sm:flex-row sm:items-center">
+          <div>
+            <label
+              htmlFor="admin-close-project-type"
+              className="block text-xs font-bold text-slate-800 sm:text-sm"
+            >
+              สรุปประเภทโครงการ <span className="text-rose-600">*</span>
+            </label>
+            <p className="mt-0.5 text-xs text-slate-500">
+              ประเภทปัจจุบัน: {project.projectType.typeName}
+            </p>
+          </div>
+          <div className="relative w-full sm:w-72">
+            <select
+              id="admin-close-project-type"
+              value={selectedProjectTypeId}
+              onChange={(e) => setSelectedProjectTypeId(Number(e.target.value))}
+              className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white pr-9 pl-3.5 text-xs font-semibold text-slate-800 focus:border-[#0A2540] focus:outline-none"
+            >
+              {projectTypes.length === 0 ? (
+                <option value={project.projectType.projectTypeId}>
+                  {project.projectType.typeName}
+                </option>
+              ) : (
+                projectTypes.map((pt) => (
+                  <option key={pt.projectTypeId} value={pt.projectTypeId}>
+                    {pt.typeName}
+                  </option>
+                ))
+              )}
+            </select>
+            <svg
+              className="pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+        </div>
+      )}
 
       <div className="space-y-1.5">
         <label

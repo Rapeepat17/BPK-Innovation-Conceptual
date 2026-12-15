@@ -40,9 +40,8 @@ export function formatFileSize(bytes: number): string {
 }
 
 export function isCycleClosed(cycle: CycleLike | null | undefined): boolean {
-  const stage = cycle?.currentStage;
   const status = cycle?.cycleStatus;
-  return stage === "CLOSED" || status === "CLOSED" || status === "ARCHIVED";
+  return status === "CLOSED" || status === "ARCHIVED";
 }
 
 export function getStageLabel(stage: string | undefined): string {
@@ -82,7 +81,7 @@ export function getStatusBadgeInfo(cycle: CycleLike | null | undefined): {
   const stage = cycle?.currentStage;
   const status = cycle?.cycleStatus;
 
-  if (status === "CLOSED" || status === "ARCHIVED" || stage === "CLOSED") {
+  if (status === "CLOSED" || status === "ARCHIVED") {
     return {
       label: "ปิดโครงการแล้ว",
       className: "border-slate-200 bg-slate-100 text-slate-600",
@@ -100,7 +99,9 @@ export function getStatusBadgeInfo(cycle: CycleLike | null | undefined): {
         label:
           stage === "PLAN"
             ? "รอ Admin ตรวจสอบ & มอบหมาย Working Team"
-            : `รอพิจารณา (${getStageLabel(stage)})`,
+            : stage === "CLOSED"
+              ? "รอ Admin ตรวจสอบ & ปิดโครงการ"
+              : `รอพิจารณา (${getStageLabel(stage)})`,
         className: "border-amber-200 bg-amber-50 text-amber-700",
       };
     case "IN_PROGRESS":

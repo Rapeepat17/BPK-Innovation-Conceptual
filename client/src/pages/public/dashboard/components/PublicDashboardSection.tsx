@@ -86,83 +86,101 @@ export default function PublicDashboardSection() {
     <section
       ref={sectionRef}
       id="dashboard"
-      className="scroll-mt-20 border-t border-slate-200/70 bg-[#f4f7fb] py-12 text-slate-900 sm:py-16"
+      className="scroll-mt-20 border-t border-[#102A50]/[0.06] bg-gradient-to-b from-[#F6F8FC] via-[#F4F7FC] to-[#F6F8FC] py-16 text-[#0F1C33] sm:py-20"
     >
       <DashboardAnimationProvider isVisible={hasEnteredView}>
-        <div className="mx-auto max-w-7xl space-y-6 px-6">
-        {isLoading && !data ? (
-          <>
-            <div className="h-16 animate-pulse rounded-2xl bg-white/80" />
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {[1, 2, 3, 4].map((item) => (
-                <div
-                  key={item}
-                  className="h-28 animate-pulse rounded-2xl bg-white/80"
+        <div className="mx-auto max-w-7xl space-y-7 px-4 sm:px-6">
+          {isLoading && !data ? (
+            <>
+              <div className="h-20 animate-pulse rounded-3xl bg-white/80 shadow-xs" />
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                {[1, 2, 3, 4].map((item) => (
+                  <div
+                    key={item}
+                    className="h-36 animate-pulse rounded-3xl bg-white/80 shadow-xs"
+                  />
+                ))}
+              </div>
+              <div className="grid gap-6 lg:grid-cols-12">
+                <div className="h-96 animate-pulse rounded-3xl bg-white/80 shadow-xs lg:col-span-7" />
+                <div className="h-96 animate-pulse rounded-3xl bg-white/80 shadow-xs lg:col-span-5" />
+              </div>
+            </>
+          ) : errorMessage && !data ? (
+            <div className="bpk-card mx-auto max-w-xl p-10 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-[#D92638]">
+                <svg
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" x2="12" y1="8" y2="12" />
+                  <line x1="12" x2="12.01" y1="16" y2="16" />
+                </svg>
+              </div>
+              <p className="mt-4 text-base font-bold text-[#0F1C33]">
+                ไม่สามารถโหลดข้อมูลแดชบอร์ดได้
+              </p>
+              <p className="mt-1.5 text-sm text-[#D92638]">{errorMessage}</p>
+              <button
+                type="button"
+                onClick={() => void loadDashboard(selectedFiscalYear)}
+                className="mt-6 cursor-pointer rounded-full bg-gradient-to-r from-[#0A1B36] to-[#16386B] px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.98]"
+              >
+                ลองใหม่อีกครั้ง
+              </button>
+            </div>
+          ) : data ? (
+            <>
+              <DashboardHeader
+                selectedFiscalYear={data.selectedFiscalYear}
+                availableFiscalYears={data.availableFiscalYears}
+                onChangeFiscalYear={setSelectedFiscalYear}
+                onRefresh={() =>
+                  void loadDashboard(data.selectedFiscalYear, true)
+                }
+                isRefreshing={isRefreshing}
+              />
+
+              {errorMessage && (
+                <div className="flex items-center gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs font-medium text-amber-900">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#D97706]" />
+                  <span>ไม่สามารถอัปเดตข้อมูลล่าสุดได้: {errorMessage}</span>
+                </div>
+              )}
+
+              <DashboardKpiGrid summary={data.summary} yoy={data.yoy} />
+
+              <div className="grid items-stretch gap-6 lg:grid-cols-12">
+                <PdcaTrendCard
+                  summary={data.summary}
+                  stageBreakdown={data.stageBreakdown}
+                  monthlyTrend={data.monthlyTrend}
                 />
-              ))}
-            </div>
-            <div className="grid gap-6 lg:grid-cols-12">
-              <div className="h-96 animate-pulse rounded-3xl bg-white/80 lg:col-span-7" />
-              <div className="h-96 animate-pulse rounded-3xl bg-white/80 lg:col-span-5" />
-            </div>
-          </>
-        ) : errorMessage && !data ? (
-          <div className="mx-auto max-w-xl rounded-3xl border border-red-200 bg-white p-8 text-center shadow-xs">
-            <p className="text-base font-bold text-slate-900">
-              ไม่สามารถโหลดข้อมูลแดชบอร์ดได้
-            </p>
-            <p className="mt-1.5 text-xs text-red-600">{errorMessage}</p>
-            <button
-              type="button"
-              onClick={() => void loadDashboard(selectedFiscalYear)}
-              className="mt-5 cursor-pointer rounded-xl bg-[#071c3a] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#12396b]"
-            >
-              ลองใหม่อีกครั้ง
-            </button>
-          </div>
-        ) : data ? (
-          <>
-            <DashboardHeader
-              selectedFiscalYear={data.selectedFiscalYear}
-              availableFiscalYears={data.availableFiscalYears}
-              onChangeFiscalYear={setSelectedFiscalYear}
-              onRefresh={() =>
-                void loadDashboard(data.selectedFiscalYear, true)
-              }
-              isRefreshing={isRefreshing}
-            />
 
-            {errorMessage && (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800">
-                ไม่สามารถอัปเดตข้อมูลล่าสุดได้: {errorMessage}
+                <div className="flex flex-col gap-6 lg:col-span-5">
+                  <SubmissionBannerCard authTarget={authTarget} />
+                  <ClosureGaugeCard summary={data.summary} />
+                </div>
               </div>
-            )}
 
-            <DashboardKpiGrid summary={data.summary} yoy={data.yoy} />
-
-            <div className="grid items-stretch gap-6 lg:grid-cols-12">
-              <PdcaTrendCard
-                summary={data.summary}
-                stageBreakdown={data.stageBreakdown}
-                monthlyTrend={data.monthlyTrend}
-              />
-
-              <div className="flex flex-col gap-6 lg:col-span-5">
-                <SubmissionBannerCard authTarget={authTarget} />
-                <ClosureGaugeCard summary={data.summary} />
+              <div className="grid gap-6 lg:grid-cols-2">
+                <DepartmentBreakdownCard
+                  departments={data.departmentBreakdown}
+                />
+                <ProjectTypeBreakdownCard
+                  projectTypes={data.projectTypeBreakdown}
+                />
               </div>
-            </div>
 
-            <div className="grid gap-6 lg:grid-cols-2">
-              <DepartmentBreakdownCard departments={data.departmentBreakdown} />
-              <ProjectTypeBreakdownCard
-                projectTypes={data.projectTypeBreakdown}
-              />
-            </div>
-
-            <ContestLevelCard contestSummary={data.contestSummary} />
-          </>
-        ) : null}
+              <ContestLevelCard contestSummary={data.contestSummary} />
+            </>
+          ) : null}
         </div>
       </DashboardAnimationProvider>
     </section>

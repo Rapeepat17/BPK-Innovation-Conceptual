@@ -7,29 +7,24 @@ interface ProjectTypeBreakdownCardProps {
 
 const TYPE_STYLES = [
   {
-    bar: "bg-[#071c3a]",
-    ring: "hover:border-slate-300",
-    dot: "bg-[#071c3a]",
+    bar: "bg-gradient-to-r from-[#0A1B36] to-[#173A6E]",
+    dot: "bg-[#102A50]",
   },
   {
-    bar: "bg-red-600",
-    ring: "hover:border-red-200",
-    dot: "bg-red-600",
+    bar: "bg-[#2563EB]",
+    dot: "bg-[#2563EB]",
   },
   {
-    bar: "bg-emerald-600",
-    ring: "hover:border-emerald-200",
-    dot: "bg-emerald-600",
+    bar: "bg-[#059669]",
+    dot: "bg-[#059669]",
   },
   {
-    bar: "bg-amber-500",
-    ring: "hover:border-amber-200",
-    dot: "bg-amber-500",
+    bar: "bg-[#C59B43]",
+    dot: "bg-[#C59B43]",
   },
   {
-    bar: "bg-blue-600",
-    ring: "hover:border-blue-200",
-    dot: "bg-blue-600",
+    bar: "bg-[#D92638]",
+    dot: "bg-[#D92638]",
   },
 ];
 
@@ -53,28 +48,26 @@ function ProjectTypeCard({
   const { title, subtitle } = splitTypeName(item.typeName, item.typeCode);
 
   return (
-    <div
-      className={`group rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-xs ${style.ring}`}
-    >
+    <div className="group rounded-2xl bg-[#F6F8FC] p-4.5 transition-all duration-200 hover:bg-white hover:shadow-[0_10px_26px_-14px_rgba(10,27,54,0.16)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className={`h-2 w-2 shrink-0 rounded-full ${style.dot}`} />
-            <p className="truncate text-sm font-bold text-slate-900 group-hover:text-[#0b1f3b]">
+            <p className="truncate text-sm font-bold text-[#0F1C33]">
               {title}
             </p>
           </div>
-          <p className="mt-1 pl-4 truncate text-[11px] font-medium text-slate-400">
+          <p className="mt-1 truncate pl-4 text-xs font-medium text-[#5B6B82]">
             {subtitle}
           </p>
         </div>
-        <span className="shrink-0 text-xl font-bold tabular-nums text-slate-900">
+        <span className="shrink-0 text-xl font-bold text-[#0F1C33] tabular-nums">
           {animatedCount}
         </span>
       </div>
 
-      <div className="mt-3.5 flex items-center gap-3">
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200/70">
+      <div className="mt-4 flex items-center gap-3">
+        <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200/80">
           <div
             className={`h-full rounded-full ${style.bar} transition-all duration-500`}
             style={{
@@ -83,7 +76,7 @@ function ProjectTypeCard({
             }}
           />
         </div>
-        <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-500">
+        <span className="shrink-0 text-xs font-semibold text-[#5B6B82] tabular-nums">
           {item.percentage}%
         </span>
       </div>
@@ -95,10 +88,10 @@ export default function ProjectTypeBreakdownCard({
   projectTypes,
 }: ProjectTypeBreakdownCardProps) {
   return (
-    <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_6px_24px_-8px_rgba(15,23,42,0.06)]">
-      <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-100">
+    <div className="bpk-card p-6 sm:p-7">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FBF6EC] text-[#9E7829]">
             <svg
               className="h-4 w-4"
               viewBox="0 0 24 24"
@@ -113,17 +106,22 @@ export default function ProjectTypeBreakdownCard({
               <polyline points="2 12 12 17 22 12" />
             </svg>
           </span>
-          <h2 className="text-base font-bold tracking-tight text-slate-900">
-            แยกผลงานตามประเภทงาน
-          </h2>
+          <div>
+            <h2 className="text-base font-bold tracking-tight text-[#0F1C33]">
+              แยกผลงานตามประเภทงาน
+            </h2>
+            <p className="text-xs text-[#5B6B82]">
+              สัดส่วนโครงการแบ่งตามหมวดหมู่คุณภาพ
+            </p>
+          </div>
         </div>
 
-        <span className="rounded-full border border-rose-200/70 bg-rose-50 px-3 py-1 text-xs font-bold text-red-600">
-          {projectTypes.length}
+        <span className="rounded-full bg-[#FBF6EC] px-3 py-1 text-xs font-bold text-[#8C691F] tabular-nums">
+          {projectTypes.length} ประเภท
         </span>
       </div>
 
-      <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
+      <div className="mt-6 grid gap-3.5 sm:grid-cols-2">
         {projectTypes.map((item, idx) => (
           <ProjectTypeCard
             key={item.projectTypeId}

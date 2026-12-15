@@ -8,14 +8,14 @@ export default function TrackingEmptyState({
   onReset,
 }: TrackingEmptyStateProps) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+    <div className="rounded-2xl border border-dashed border-slate-300 bg-[#F5F7FB]/60 p-10 text-center">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-[#102A50] shadow-2xs">
         <svg
-          className="h-6 w-6"
+          className="h-5 w-5"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.8"
+          strokeWidth="1.9"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
@@ -24,19 +24,19 @@ export default function TrackingEmptyState({
         </svg>
       </div>
 
-      <h3 className="mt-4 text-base font-bold text-slate-900">
+      <h3 className="mt-4 text-base font-bold text-[#172033]">
         ไม่พบผลงานที่ตรงกับ &ldquo;{query}&rdquo;
       </h3>
-      <p className="mt-1.5 text-sm text-slate-500">
-        กรุณาตรวจสอบรหัสโครงการ (เช่น QC-2026-001) หรือลองค้นหาด้วยชื่อหน่วยงาน/คำสำคัญอื่น
+      <p className="mt-1.5 text-sm text-[#64748B]">
+        กรุณาตรวจสอบรหัสโครงการ (เช่น QC-2026-001) หรือลองค้นหาด้วยชื่อหน่วยงานหรือคำสำคัญอื่น
       </p>
 
       <button
         type="button"
         onClick={onReset}
-        className="mt-5 cursor-pointer rounded-xl bg-[#0b1f3b] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#12396b]"
+        className="mt-5 cursor-pointer rounded-xl bg-[#102A50] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#183B6E] active:scale-[0.98]"
       >
-        แสดงรายการตัวอย่างทั้งหมด
+        ล้างคำค้นหา
       </button>
     </div>
   );
