@@ -1,0 +1,167 @@
+import type { AdminProjectDetail } from "../../../../types/adminProject";
+import {
+  formatThaiDateTime,
+  resolveCurrentStepNumber,
+} from "../../../../utils/projectHelpers";
+import {
+  getAdminStageBadgeStyle,
+  resolveAdminProjectStatus,
+} from "../../../../utils/adminProjectHelpers";
+import ProjectDetailTabs from "../../../user/projects/components/ProjectDetailTabs";
+import ProjectMembersTable from "../../../user/projects/components/ProjectMembersTable";
+import ProjectStepper from "../../../user/projects/components/ProjectStepper";
+
+interface WorkingTeamProjectDetailContentProps {
+  project: AdminProjectDetail;
+}
+
+export default function WorkingTeamProjectDetailContent({
+  project,
+}: WorkingTeamProjectDetailContentProps) {
+  const cycle = project.latestCycle;
+  const statusInfo = resolveAdminProjectStatus(cycle);
+  const currentStep = resolveCurrentStepNumber(cycle);
+  const submittedAt =
+    cycle?.startedAt ?? cycle?.createdAt ?? project.createdAt;
+  const updatedAt = cycle?.updatedAt ?? project.updatedAt;
+  const workingTeams = cycle?.workingTeams ?? [];
+
+  return (
+    <>
+      <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600">
+              {project.projectCode}
+            </span>
+            <span className="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+              {project.projectType.typeName}
+            </span>
+            {cycle?.currentStage && (
+              <span
+                className={`rounded-lg border px-2.5 py-0.5 text-xs font-semibold ${getAdminStageBadgeStyle(cycle.currentStage)}`}
+              >
+                {cycle.currentStage}
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-col items-start gap-1 sm:items-end">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-0.5 text-xs font-semibold ${statusInfo.className}`}
+            >
+              <svg
+                className="h-3.5 w-3.5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              {statusInfo.label}
+            </span>
+            <span className="text-[11px] text-slate-400">
+              อัปเดตล่าสุด {formatThaiDateTime(updatedAt)}
+            </span>
+          </div>
+        </div>
+
+        <h2 className="text-xl font-bold leading-snug text-slate-900 sm:text-2xl">
+          {project.projectName}
+        </h2>
+
+        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 sm:p-5">
+          <ProjectStepper currentStep={currentStep} submittedAt={submittedAt} />
+        </div>
+
+        <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200/80 bg-slate-50/40 px-4 py-3.5 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-[11px] font-semibold text-slate-400">
+              ผู้ดำเนินโครงการ
+            </p>
+            <p className="mt-0.5 text-sm font-bold text-slate-900">
+              {project.owner.fullName}{" "}
+              <span className="font-normal text-slate-500">
+                · {project.department.departmentName}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-1 text-xs text-slate-600 sm:items-end">
+            <span className="inline-flex items-center gap-1.5">
+              <svg
+                className="h-3.5 w-3.5 text-slate-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+              {project.contactPhone || project.owner.phone || "-"}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <svg
+                className="h-3.5 w-3.5 text-slate-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              {project.owner.email}
+            </span>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/40 px-4 py-3.5">
+          <p className="text-xs font-semibold text-slate-600">
+            Working Team ผู้ตรวจโครงการ ({workingTeams.length} คน)
+          </p>
+          {workingTeams.length === 0 ? (
+            <p className="mt-1.5 text-xs text-slate-500">
+              ยังไม่ได้มอบหมาย Working Team สำหรับโครงการนี้
+            </p>
+          ) : (
+            <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+              {workingTeams.map((wt) => (
+                <div
+                  key={wt.cycleWorkingTeamId}
+                  className="flex items-center justify-between rounded-lg border border-slate-200/70 bg-white px-3 py-2 text-xs"
+                >
+                  <div>
+                    <p className="font-bold text-slate-800">
+                      {wt.user.fullName}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {wt.user.position || "คณะทำงาน"} ·{" "}
+                      {wt.user.department.departmentName}
+                    </p>
+                  </div>
+                  <div className="text-right text-[11px] text-slate-500">
+                    <p>{wt.user.phone || "-"}</p>
+                    <p>{wt.user.email}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <ProjectMembersTable members={project.members} />
+      </section>
+
+      <ProjectDetailTabs project={project} />
+    </>
+  );
+}

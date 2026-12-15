@@ -84,3 +84,24 @@ export async function fetchMyProjectDetail(
 ): Promise<MyProjectDetail> {
   return apiRequest<MyProjectDetail>(`/api/user/projects/${projectId}`);
 }
+
+export async function submitMyProjectDoStage(
+  projectId: string,
+  payload: { files: File[]; note?: string }
+): Promise<MyProjectDetail> {
+  const formData = new FormData();
+  for (const file of payload.files) {
+    formData.append("files", file);
+  }
+  if (payload.note?.trim()) {
+    formData.append("note", payload.note.trim());
+  }
+
+  return apiRequest<MyProjectDetail>(
+    `/api/user/projects/${projectId}/submit-do`,
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+}

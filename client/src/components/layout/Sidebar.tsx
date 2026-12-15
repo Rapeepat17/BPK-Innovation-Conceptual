@@ -39,6 +39,11 @@ const ROLE_MENUS: Record<UserRole, SidebarItem[]> = {
       end: true,
     },
     {
+      to: "/working-team/projects",
+      label: "โครงการที่ดูแล",
+      icon: "projects",
+    },
+    {
       to: "/working-team/assigned",
       label: "งานที่ได้รับมอบหมาย",
       icon: "assigned",

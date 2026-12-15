@@ -211,6 +211,14 @@ export interface ProjectDetailReviewRound {
       commentText: string;
       createdAt: string;
     }>;
+    attachments?: Array<{
+      attachmentId: string;
+      fileName: string;
+      storageUrl: string | null;
+      fileType: string;
+      fileSize: number;
+      uploadedAt: string;
+    }>;
   }>;
 }
 

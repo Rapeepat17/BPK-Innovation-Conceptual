@@ -166,6 +166,17 @@ export async function loadProjectDetail(
                       createdAt: true,
                     },
                   },
+                  attachments: {
+                    orderBy: { uploadedAt: "asc" },
+                    select: {
+                      attachmentId: true,
+                      fileName: true,
+                      storageUrl: true,
+                      fileType: true,
+                      fileSize: true,
+                      uploadedAt: true,
+                    },
+                  },
                 },
               },
             },
@@ -242,6 +253,10 @@ export async function loadProjectDetail(
             totalScore: rev.totalScore != null ? Number(rev.totalScore) : null,
             maxTotalScore:
               rev.maxTotalScore != null ? Number(rev.maxTotalScore) : null,
+            attachments: rev.attachments.map((att) => ({
+              ...att,
+              fileSize: Number(att.fileSize),
+            })),
           })),
         })),
         latestAiJob: rawCycle.aiJobs[0] ?? null,
