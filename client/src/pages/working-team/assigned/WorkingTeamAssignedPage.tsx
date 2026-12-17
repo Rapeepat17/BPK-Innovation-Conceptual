@@ -4,7 +4,10 @@ import {
   fetchWorkingTeamAssignedProjects,
   type WorkingTeamAssignedProjectItem,
 } from "../../../services/workingTeamService";
-import { formatThaiDateTime } from "../../../utils/projectHelpers";
+import {
+  formatThaiDateTime,
+  getProjectTypeBadgeClass,
+} from "../../../utils/projectHelpers";
 
 type AssignedTab = "ALL" | "PLAN" | "STUDY";
 
@@ -174,7 +177,12 @@ export default function WorkingTeamAssignedPage() {
                       {project.currentStage}
                     </span>
 
-                    <span className="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700">
+                    <span
+                      className={`rounded-lg border px-2.5 py-0.5 font-semibold ${getProjectTypeBadgeClass(
+                        project.projectType.projectTypeId,
+                        project.projectType.typeName
+                      )}`}
+                    >
                       {project.projectType.typeName}
                     </span>
 

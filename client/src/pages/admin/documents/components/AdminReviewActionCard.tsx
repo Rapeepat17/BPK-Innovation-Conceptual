@@ -13,37 +13,21 @@ import type {
 } from "../../../../types/adminProject";
 import type { ProjectTypeSummary } from "../../../../types/userProject";
 import { resolveAdminProjectStatus } from "../../../../utils/adminProjectHelpers";
-import { formatThaiDateTime } from "../../../../utils/projectHelpers";
+import {
+  formatThaiDateTime,
+  getProjectTypeBadgeClass,
+} from "../../../../utils/projectHelpers";
 
 interface AdminReviewActionCardProps {
   project: AdminProjectDetail;
   onUpdated: (updated: AdminProjectDetail) => void;
 }
 
-const PROJECT_TYPE_BADGE_PALETTE = [
-  "border-sky-200 bg-sky-50 text-sky-700",
-  "border-emerald-200 bg-emerald-50 text-emerald-700",
-  "border-violet-200 bg-violet-50 text-violet-700",
-  "border-amber-200 bg-amber-50 text-amber-800",
-  "border-rose-200 bg-rose-50 text-rose-700",
-  "border-teal-200 bg-teal-50 text-teal-700",
-];
-
-function getProjectTypeBadgeStyle(
-  projectTypeId: number,
-  typeName: string
-): string {
-  const lower = typeName.toLowerCase();
-  if (lower.includes("simple")) return PROJECT_TYPE_BADGE_PALETTE[0];
-  if (lower.includes("intermediate")) return PROJECT_TYPE_BADGE_PALETTE[1];
-  if (lower.includes("stronger")) return PROJECT_TYPE_BADGE_PALETTE[2];
-  if (lower.includes("r2r") || lower.includes("research")) {
-    return PROJECT_TYPE_BADGE_PALETTE[3];
-  }
-  return PROJECT_TYPE_BADGE_PALETTE[
-    Math.abs(projectTypeId) % PROJECT_TYPE_BADGE_PALETTE.length
-  ];
-}
+const CONTEST_STAGE_OPTIONS = [
+  "เวทีประกวด 1",
+  "เวทีประกวด 2",
+  "เวทีประกวด 3",
+] as const;
 
 export default function AdminReviewActionCard({
   project,
@@ -58,6 +42,9 @@ export default function AdminReviewActionCard({
   const [projectTypes, setProjectTypes] = useState<ProjectTypeSummary[]>([]);
   const [selectedProjectTypeId, setSelectedProjectTypeId] = useState<number>(
     project.projectType.projectTypeId
+  );
+  const [selectedContestStages, setSelectedContestStages] = useState<string[]>(
+    []
   );
   const [note, setNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -254,6 +241,7 @@ export default function AdminReviewActionCard({
       const updated = await closeAdminProject(project.projectId, {
         note: note.trim() || undefined,
         projectTypeId: selectedProjectTypeId,
+        recommendedContests: selectedContestStages,
       });
       setSuccessMessage("ตรวจสอบความครบถ้วนและปิดโครงการเรียบร้อยแล้ว");
       onUpdated(updated);
@@ -469,7 +457,7 @@ export default function AdminReviewActionCard({
                       </span>
                       {rev.assessedProjectTypeConfig && (
                         <span
-                          className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${getProjectTypeBadgeStyle(
+                          className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${getProjectTypeBadgeClass(
                             rev.assessedProjectTypeConfig.projectTypeId,
                             rev.assessedProjectTypeConfig.typeName
                           )}`}
@@ -522,48 +510,100 @@ export default function AdminReviewActionCard({
         )}
 
       {isCloseReview && (
-        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 sm:flex-row sm:items-center">
-          <div>
-            <label
-              htmlFor="admin-close-project-type"
-              className="block text-xs font-bold text-slate-800 sm:text-sm"
-            >
-              สรุปประเภทโครงการ <span className="text-rose-600">*</span>
-            </label>
-            <p className="mt-0.5 text-xs text-slate-500">
-              ประเภทปัจจุบัน: {project.projectType.typeName}
-            </p>
-          </div>
-          <div className="relative w-full sm:w-72">
-            <select
-              id="admin-close-project-type"
-              value={selectedProjectTypeId}
-              onChange={(e) => setSelectedProjectTypeId(Number(e.target.value))}
-              className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white pr-9 pl-3.5 text-xs font-semibold text-slate-800 focus:border-[#0A2540] focus:outline-none"
-            >
-              {projectTypes.length === 0 ? (
-                <option value={project.projectType.projectTypeId}>
-                  {project.projectType.typeName}
-                </option>
-              ) : (
-                projectTypes.map((pt) => (
-                  <option key={pt.projectTypeId} value={pt.projectTypeId}>
-                    {pt.typeName}
+        <div className="space-y-3">
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 sm:flex-row sm:items-center">
+            <div>
+              <label
+                htmlFor="admin-close-project-type"
+                className="block text-xs font-bold text-slate-800 sm:text-sm"
+              >
+                สรุปประเภทโครงการ <span className="text-rose-600">*</span>
+              </label>
+              <p className="mt-0.5 text-xs text-slate-500">
+                ประเภทปัจจุบัน: {project.projectType.typeName}
+              </p>
+            </div>
+            <div className="relative w-full sm:w-72">
+              <select
+                id="admin-close-project-type"
+                value={selectedProjectTypeId}
+                onChange={(e) =>
+                  setSelectedProjectTypeId(Number(e.target.value))
+                }
+                className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white pr-9 pl-3.5 text-xs font-semibold text-slate-800 focus:border-[#0A2540] focus:outline-none"
+              >
+                {projectTypes.length === 0 ? (
+                  <option value={project.projectType.projectTypeId}>
+                    {project.projectType.typeName}
                   </option>
-                ))
+                ) : (
+                  projectTypes.map((pt) => (
+                    <option key={pt.projectTypeId} value={pt.projectTypeId}>
+                      {pt.typeName}
+                    </option>
+                  ))
+                )}
+              </select>
+              <svg
+                className="pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-slate-800 sm:text-sm">
+                  แนะนำเวทีประกวด
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  เลือกเวทีประกวดที่เหมาะสมกับผลงานนี้ (เลือกได้มากกว่า 1 เวที)
+                </p>
+              </div>
+              {selectedContestStages.length > 0 && (
+                <span className="rounded-full bg-[#0A2540]/8 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A2540]">
+                  เลือกแล้ว {selectedContestStages.length} เวที
+                </span>
               )}
-            </select>
-            <svg
-              className="pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
+            </div>
+
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+              {CONTEST_STAGE_OPTIONS.map((stage) => {
+                const isChecked = selectedContestStages.includes(stage);
+                return (
+                  <label
+                    key={stage}
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
+                      isChecked
+                        ? "border-[#0A2540] bg-white text-[#0A2540] shadow-2xs"
+                        : "border-slate-200 bg-white/80 text-slate-700 hover:border-slate-300 hover:bg-white"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() =>
+                        setSelectedContestStages((prev) =>
+                          prev.includes(stage)
+                            ? prev.filter((item) => item !== stage)
+                            : [...prev, stage]
+                        )
+                      }
+                      className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#0A2540]"
+                    />
+                    <span>{stage}</span>
+                  </label>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

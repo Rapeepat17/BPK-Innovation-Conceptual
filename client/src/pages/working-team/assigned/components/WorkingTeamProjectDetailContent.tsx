@@ -1,6 +1,8 @@
 import type { AdminProjectDetail } from "../../../../types/adminProject";
 import {
   formatThaiDateTime,
+  getProjectTypeBadgeClass,
+  isCycleClosed,
   resolveCurrentStepNumber,
 } from "../../../../utils/projectHelpers";
 import {
@@ -10,6 +12,7 @@ import {
 import ProjectDetailTabs from "../../../user/projects/components/ProjectDetailTabs";
 import ProjectMembersTable from "../../../user/projects/components/ProjectMembersTable";
 import ProjectStepper from "../../../user/projects/components/ProjectStepper";
+import WorkingTeamListCard from "../../../user/projects/components/WorkingTeamListCard";
 
 interface WorkingTeamProjectDetailContentProps {
   project: AdminProjectDetail;
@@ -34,16 +37,49 @@ export default function WorkingTeamProjectDetailContent({
             <span className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600">
               {project.projectCode}
             </span>
-            <span className="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+            <span
+              className={`rounded-lg border px-2.5 py-0.5 text-xs font-semibold ${getProjectTypeBadgeClass(
+                project.projectType.projectTypeId,
+                project.projectType.typeName
+              )}`}
+            >
               {project.projectType.typeName}
             </span>
-            {cycle?.currentStage && (
-              <span
-                className={`rounded-lg border px-2.5 py-0.5 text-xs font-semibold ${getAdminStageBadgeStyle(cycle.currentStage)}`}
-              >
-                {cycle.currentStage}
-              </span>
-            )}
+            {isCycleClosed(cycle)
+              ? (() => {
+                  const studyRound = cycle?.reviewRounds.find(
+                    (r) => r.reviewStage === "STUDY"
+                  );
+                  const scored =
+                    studyRound?.reviews.filter((r) => r.totalScore != null) ??
+                    [];
+                  const avgScore =
+                    cycle?.approvedReviewRound?.averageTotalScore ??
+                    studyRound?.averageTotalScore ??
+                    (scored.length > 0
+                      ? scored.reduce(
+                          (sum, r) => sum + (r.totalScore ?? 0),
+                          0
+                        ) / scored.length
+                      : null);
+                  if (avgScore == null) return null;
+                  const maxScore =
+                    cycle?.approvedReviewRound?.maxTotalScore ??
+                    studyRound?.maxTotalScore ??
+                    100;
+                  return (
+                    <span className="rounded-lg bg-[#0A2540] px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
+                      คะแนน {Number(avgScore.toFixed(1))}/{maxScore}
+                    </span>
+                  );
+                })()
+              : cycle?.currentStage && (
+                  <span
+                    className={`rounded-lg border px-2.5 py-0.5 text-xs font-semibold ${getAdminStageBadgeStyle(cycle.currentStage)}`}
+                  >
+                    {cycle.currentStage}
+                  </span>
+                )}
           </div>
 
           <div className="flex flex-col items-start gap-1 sm:items-end">
@@ -124,39 +160,11 @@ export default function WorkingTeamProjectDetailContent({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200/80 bg-slate-50/40 px-4 py-3.5">
-          <p className="text-xs font-semibold text-slate-600">
-            Working Team ผู้ตรวจโครงการ ({workingTeams.length} คน)
-          </p>
-          {workingTeams.length === 0 ? (
-            <p className="mt-1.5 text-xs text-slate-500">
-              ยังไม่ได้มอบหมาย Working Team สำหรับโครงการนี้
-            </p>
-          ) : (
-            <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-              {workingTeams.map((wt) => (
-                <div
-                  key={wt.cycleWorkingTeamId}
-                  className="flex items-center justify-between rounded-lg border border-slate-200/70 bg-white px-3 py-2 text-xs"
-                >
-                  <div>
-                    <p className="font-bold text-slate-800">
-                      {wt.user.fullName}
-                    </p>
-                    <p className="text-[11px] text-slate-500">
-                      {wt.user.position || "คณะทำงาน"} ·{" "}
-                      {wt.user.department.departmentName}
-                    </p>
-                  </div>
-                  <div className="text-right text-[11px] text-slate-500">
-                    <p>{wt.user.phone || "-"}</p>
-                    <p>{wt.user.email}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <WorkingTeamListCard
+          workingTeams={workingTeams}
+          title={`Working Team ผู้ตรวจโครงการ (${workingTeams.length} คน)`}
+          emptyText="ยังไม่ได้มอบหมาย Working Team สำหรับโครงการนี้"
+        />
 
         <ProjectMembersTable members={project.members} />
       </section>

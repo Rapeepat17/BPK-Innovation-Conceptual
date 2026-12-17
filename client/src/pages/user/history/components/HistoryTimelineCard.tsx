@@ -51,12 +51,12 @@ export default function HistoryTimelineCard({
                     }`}
                   />
                   <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
-                    <div>
-                      <p className="text-sm font-bold text-slate-900">
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm font-bold text-slate-900">
                         {item.actionLabel}
                       </p>
                       {item.changeReason && (
-                        <p className="mt-1 text-xs text-slate-600">
+                        <p className="mt-1 whitespace-pre-line break-words text-xs leading-relaxed text-slate-600">
                           {item.changeReason}
                         </p>
                       )}

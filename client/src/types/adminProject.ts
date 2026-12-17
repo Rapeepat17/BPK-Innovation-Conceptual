@@ -112,6 +112,7 @@ export interface AdminProjectDetailCycle {
   aiConfirmedAt: string | null;
   contestEligible: boolean;
   contestDecision: "PENDING" | "WILL_SUBMIT" | "WILL_NOT_SUBMIT";
+  recommendedContests?: string[];
   startedAt: string | null;
   closedAt: string | null;
   createdAt: string;

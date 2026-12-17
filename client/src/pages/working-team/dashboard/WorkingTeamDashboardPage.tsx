@@ -6,6 +6,7 @@ import {
 } from "../../../services/workingTeamService";
 import {
   formatThaiDateTime,
+  getProjectTypeBadgeClass,
   getStatusBadgeInfo,
   resolveCurrentStepNumber,
 } from "../../../utils/projectHelpers";
@@ -368,7 +369,12 @@ export default function WorkingTeamDashboardPage() {
                       <span className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-0.5 font-bold text-rose-600">
                         {project.projectCode}
                       </span>
-                      <span className="rounded-lg border border-slate-200 bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
+                      <span
+                        className={`rounded-lg border px-2 py-0.5 font-semibold ${getProjectTypeBadgeClass(
+                          project.projectType.projectTypeId,
+                          project.projectType.typeName
+                        )}`}
+                      >
                         {project.projectType.typeName}
                       </span>
                       <span

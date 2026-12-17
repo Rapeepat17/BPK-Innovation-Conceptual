@@ -74,6 +74,7 @@ export async function loadProjectDetail(
           aiConfirmedAt: true,
           contestEligible: true,
           contestDecision: true,
+          recommendedContests: true,
           startedAt: true,
           closedAt: true,
           createdAt: true,

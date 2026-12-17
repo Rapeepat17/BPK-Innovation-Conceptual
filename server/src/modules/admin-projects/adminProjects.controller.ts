@@ -143,18 +143,34 @@ export async function postCloseAdminProject(
     if (!req.user) {
       throw new HttpError(401, "กรุณาเข้าสู่ระบบ");
     }
-    const body = req.body as { note?: unknown; projectTypeId?: unknown };
+    const body = req.body as {
+      note?: unknown;
+      projectTypeId?: unknown;
+      recommendedContests?: unknown;
+    };
     const parsedTypeId = Number(body.projectTypeId);
     const projectTypeId =
       Number.isInteger(parsedTypeId) && parsedTypeId > 0
         ? parsedTypeId
         : undefined;
 
+    const recommendedContests = Array.isArray(body.recommendedContests)
+      ? Array.from(
+          new Set(
+            body.recommendedContests
+              .filter((item): item is string => typeof item === "string")
+              .map((item) => item.trim())
+              .filter(Boolean)
+          )
+        )
+      : undefined;
+
     const data = await closeAdminProject(
       String(req.params.projectId ?? ""),
       req.user.userId,
       typeof body.note === "string" ? body.note : undefined,
-      projectTypeId
+      projectTypeId,
+      recommendedContests
     );
 
     res.json({

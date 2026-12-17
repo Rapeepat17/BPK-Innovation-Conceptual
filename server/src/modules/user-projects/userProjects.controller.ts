@@ -168,8 +168,15 @@ export async function postSubmitProject(
       body.aiConfirmed === true || body.aiConfirmed === "true";
 
     const parsedTypeId = Number(body.projectTypeId);
+    const continueProjectId =
+      typeof body.continueProjectId === "string" &&
+      body.continueProjectId.trim()
+        ? body.continueProjectId.trim()
+        : undefined;
+
     const created = await submitUserProject({
       userId: req.user.userId,
+      continueProjectId,
       projectName: String(body.projectName ?? ""),
       projectTypeId:
         Number.isInteger(parsedTypeId) && parsedTypeId > 0
