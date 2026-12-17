@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import { fetchDepartments } from "../../../services/masterService";
 import {
@@ -14,8 +14,8 @@ import type {
   AiConsistencyReview,
   AiStatusResponse,
   ProjectMemberDraft,
-  SubmitProjectResponse,
 } from "../../../types/userProject";
+import { formatFileSize } from "../../../utils/projectHelpers";
 import AbstractUploadCard from "./components/AbstractUploadCard";
 import AiSummaryCard from "./components/AiSummaryCard";
 import ProjectBasicInfoForm from "./components/ProjectBasicInfoForm";
@@ -61,13 +61,15 @@ function matchByName<T>(
 
 export default function UserSubmitPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const continueProjectId = searchParams.get("continueProjectId")?.trim() || "";
 
   const [continuingInfo, setContinuingInfo] = useState<{
     projectId: string;
     projectCode: string;
-    nextCycleNumber: number;
+    projectTypeId: number;
+    projectTypeName: string;
   } | null>(null);
   const [isLoadingContinue, setIsLoadingContinue] = useState(false);
 
@@ -97,11 +99,9 @@ export default function UserSubmitPage() {
   const [isAnalyzingConsistency, setIsAnalyzingConsistency] = useState(false);
   const [aiConfirmed, setAiConfirmed] = useState(false);
 
+  const [isConfirmStep, setIsConfirmStep] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submitResult, setSubmitResult] = useState<SubmitProjectResponse | null>(
-    null
-  );
 
   // Load master data & AI status
   useEffect(() => {
@@ -144,7 +144,8 @@ export default function UserSubmitPage() {
         setContinuingInfo({
           projectId: detail.projectId,
           projectCode: detail.projectCode,
-          nextCycleNumber: (detail.latestCycle?.cycleNumber ?? 1) + 1,
+          projectTypeId: detail.projectType.projectTypeId,
+          projectTypeName: detail.projectType.typeName,
         });
         setProjectName(detail.projectName);
         setDepartmentId(String(detail.department.departmentId));
@@ -318,24 +319,17 @@ export default function UserSubmitPage() {
     );
   };
 
-  const handleResetForm = () => {
-    setSubmitResult(null);
-    setSelectedFile(null);
-    setExtractError(null);
-    setExtractionMeta(null);
-    setProjectName("");
-    setObjectives("");
-    setExpectedOutcomes("");
-    setPlanSummary("");
-    setAiReview(null);
-    setAiConfirmed(false);
-    setSubmitError(null);
-    setDepartmentId("");
-    setContactPhone(formatThaiPhone(user?.phone));
-    setMembers([createMemberDraft()]);
-  };
+  const getValidMembers = () =>
+    members
+      .map((m) => ({
+        memberName: m.memberName.trim(),
+        memberEmployeeId: m.memberEmployeeId.trim(),
+        memberPosition: m.memberPosition.trim(),
+        memberDepartment: m.memberDepartment.trim(),
+      }))
+      .filter((m) => m.memberName.length > 0);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handlePrepareConfirm = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
 
@@ -364,15 +358,7 @@ export default function UserSubmitPage() {
       return;
     }
 
-    const validMembers = members
-      .map((m) => ({
-        memberName: m.memberName.trim(),
-        memberEmployeeId: m.memberEmployeeId.trim(),
-        memberPosition: m.memberPosition.trim(),
-        memberDepartment: m.memberDepartment.trim(),
-      }))
-      .filter((m) => m.memberName.length > 0);
-
+    const validMembers = getValidMembers();
     if (validMembers.length === 0) {
       setSubmitError("กรุณาระบุรายชื่อสมาชิกโครงการอย่างน้อย 1 คน");
       return;
@@ -385,11 +371,21 @@ export default function UserSubmitPage() {
       return;
     }
 
+    setIsConfirmStep(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleConfirmSubmit = async () => {
+    if (!selectedFile) return;
+    const validMembers = getValidMembers();
+
+    setSubmitError(null);
     setIsSubmitting(true);
     try {
       const created = await submitUserProject({
         file: selectedFile,
         continueProjectId: continuingInfo?.projectId,
+        projectTypeId: continuingInfo?.projectTypeId,
         projectName: projectName.trim(),
         departmentId: Number(departmentId),
         contactPhone,
@@ -408,8 +404,7 @@ export default function UserSubmitPage() {
           : undefined,
       });
 
-      setSubmitResult(created);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      navigate(`/user/projects/${created.projectId}`);
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : "เกิดข้อผิดพลาดในการส่งโครงการ"
@@ -419,101 +414,136 @@ export default function UserSubmitPage() {
     }
   };
 
-  if (submitResult) {
+  if (isConfirmStep && selectedFile) {
+    const validMembers = getValidMembers();
     return (
-      <div className="mx-auto max-w-2xl py-8">
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-          <div className="bg-gradient-to-b from-emerald-50/70 via-emerald-50/20 to-white px-6 pt-8 pb-6 text-center sm:px-8">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100/80 text-emerald-600 ring-8 ring-emerald-50">
-              <svg
-                className="h-7 w-7"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2.2}
-              >
-                <path
+      <div className="mx-auto max-w-2xl py-8 sm:py-12">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_12px_32px_-16px_rgba(15,23,42,0.12)] sm:p-8">
+          <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#0A2540]/8 text-[#0A2540]">
+                <svg
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
+                >
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+              </div>
+              <div>
+                <h1 className="text-lg font-bold tracking-tight text-slate-900">
+                  ตรวจสอบและยืนยันข้อมูลก่อนส่ง
+                </h1>
+                <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+                  กรุณาตรวจสอบข้อมูลและไฟล์บทคัดย่อก่อนกดตกลงเพื่อส่งเข้าสู่ระบบ
+                </p>
+              </div>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
-              ส่งแผนงาน / บทคัดย่อสำเร็จ
-            </span>
-
-            <h1 className="mt-3 text-lg font-bold leading-snug text-slate-900 sm:text-xl">
-              {submitResult.projectName}
-            </h1>
-            <p className="mt-1.5 text-xs text-slate-500 sm:text-sm">
-              บันทึกข้อมูลและส่งแจ้งเตือนไปยัง Admin เพื่อมอบหมาย Working Team เรียบร้อยแล้ว
-            </p>
+            {continuingInfo && (
+              <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">
+                {continuingInfo.projectTypeName}
+              </span>
+            )}
           </div>
 
-          <div className="px-6 pb-7 sm:px-8">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-                <p className="text-[11px] font-medium text-slate-500">
-                  รหัสโครงการ
-                </p>
-                <p className="mt-1 text-sm font-bold tracking-tight text-slate-900">
-                  {submitResult.projectCode}
-                </p>
+          <div className="mt-5 divide-y divide-slate-100 rounded-2xl border border-slate-200/70 bg-slate-50/50 px-4 sm:px-5">
+            {continuingInfo && (
+              <div className="flex items-center justify-between gap-4 py-3.5 text-sm">
+                <span className="text-xs font-medium text-slate-500">
+                  ต่อยอดจากโครงการ (รหัสใหม่จะถูกสร้างอัตโนมัติ)
+                </span>
+                <span className="rounded-md bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-600">
+                  {continuingInfo.projectCode}
+                </span>
               </div>
+            )}
 
-              <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-                <p className="text-[11px] font-medium text-slate-500">
-                  สถานะปัจจุบัน
-                </p>
-                <p className="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-amber-700">
-                  <span className="h-2 w-2 rounded-full bg-amber-500" />
-                  รอ Admin มอบหมาย Working Team
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 sm:col-span-2">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 ring-1 ring-slate-200/70">
-                  <svg
-                    className="h-4 w-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                  </svg>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-medium text-slate-500">
-                    ไฟล์บทคัดย่อที่อัปโหลด
-                  </p>
-                  <p className="mt-0.5 truncate text-sm font-semibold text-slate-800">
-                    {submitResult.fileName}
-                  </p>
-                </div>
-              </div>
+            <div className="py-3.5">
+              <p className="text-xs font-medium text-slate-500">ชื่อโครงการ</p>
+              <p className="mt-1 text-sm font-bold leading-snug text-slate-900">
+                {projectName.trim()}
+              </p>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={handleResetForm}
-                className="cursor-pointer rounded-xl border border-slate-200 bg-white px-5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
-              >
-                ส่งโครงการใหม่
-              </button>
-              <Link
-                to="/user/dashboard"
-                className="rounded-xl bg-[#0A2540] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#10355B] sm:text-sm"
-              >
-                กลับไปแดชบอร์ด
-              </Link>
+            <div className="flex items-center justify-between gap-4 py-3.5 text-sm">
+              <span className="text-xs font-medium text-slate-500">
+                หน่วยงาน / แผนก
+              </span>
+              <span className="text-xs font-semibold text-slate-800">
+                {selectedDepartmentName || "-"}
+              </span>
             </div>
+
+            <div className="flex items-center justify-between gap-4 py-3.5 text-sm">
+              <span className="text-xs font-medium text-slate-500">
+                เบอร์ติดต่อ
+              </span>
+              <span className="text-xs font-semibold text-slate-800 tabular-nums">
+                {contactPhone}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 py-3.5 text-sm">
+              <span className="text-xs font-medium text-slate-500">
+                สมาชิกโครงการ
+              </span>
+              <span className="text-xs font-semibold text-slate-800">
+                {validMembers[0]?.memberName}
+                {validMembers.length > 1
+                  ? ` และอีก ${validMembers.length - 1} คน`
+                  : ""}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 py-3.5 text-sm">
+              <span className="shrink-0 text-xs font-medium text-slate-500">
+                ไฟล์บทคัดย่อที่อัปโหลด
+              </span>
+              <span
+                title={selectedFile.name}
+                className="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-slate-700"
+              >
+                <span className="truncate">{selectedFile.name}</span>
+                <span className="shrink-0 text-[11px] text-slate-400">
+                  ({formatFileSize(selectedFile.size)})
+                </span>
+              </span>
+            </div>
+          </div>
+
+          {submitError && (
+            <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
+              {submitError}
+            </div>
+          )}
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5">
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => {
+                setIsConfirmStep(false);
+                setSubmitError(null);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="cursor-pointer rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              แก้ไข
+            </button>
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => void handleConfirmSubmit()}
+              className="cursor-pointer rounded-xl bg-emerald-600 px-6 py-2.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSubmitting ? "กำลังบันทึก..." : "ตกลง"}
+            </button>
           </div>
         </div>
       </div>
@@ -526,11 +556,11 @@ export default function UserSubmitPage() {
         <div className="flex flex-col justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 px-5 py-3.5 text-xs text-blue-900 sm:flex-row sm:items-center">
           <div>
             <p className="font-bold">
-              ดำเนินการต่อรอบที่ {continuingInfo.nextCycleNumber} · รหัสโครงการ{" "}
-              {continuingInfo.projectCode}
+              ดำเนินการต่อจากโครงการ {continuingInfo.projectCode} · ประเภท{" "}
+              {continuingInfo.projectTypeName}
             </p>
             <p className="mt-0.5 text-blue-700">
-              ระบบดึงชื่อโครงการ หน่วยงาน และรายชื่อสมาชิกเดิมมาให้แล้ว กรุณาอัปโหลดไฟล์แผนงาน/บทคัดย่อรอบใหม่เพื่อเริ่มต้น Step 1 · PLAN
+              ระบบดึงข้อมูลเดิมมาให้แล้ว (เมื่ออัปโหลดไฟล์ใหม่ AI จะช่วยอัปเดตข้อมูลให้) และเมื่อกดส่งจะสร้างเป็นโครงการใหม่รหัสใหม่ โดยโครงการเดิมยังอยู่ในคลังตามปกติ
             </p>
           </div>
           <Link
@@ -572,7 +602,7 @@ export default function UserSubmitPage() {
       </div>
 
       <form
-        onSubmit={handleSubmit}
+        onSubmit={handlePrepareConfirm}
         className="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs md:p-8"
       >
         <AbstractUploadCard
