@@ -80,7 +80,11 @@ export default function UserDashboardPage() {
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+          <nav className="flex items-center gap-2 text-xs text-slate-500 sm:text-sm">
+            <span className="font-medium text-slate-800">แดชบอร์ด</span>
+          </nav>
+
+          <h1 className="pt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
             แดชบอร์ดติดตามผลงานพัฒนาคุณภาพ
           </h1>
           <p className="mt-1 text-sm text-slate-500">
