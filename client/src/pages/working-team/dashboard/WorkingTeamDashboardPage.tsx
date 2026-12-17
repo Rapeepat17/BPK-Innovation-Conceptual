@@ -105,7 +105,10 @@ export default function WorkingTeamDashboardPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
       <div className="border-b border-slate-200/80 pb-5">
-        <h1 className="text-2xl font-bold text-slate-900">
+        <nav className="flex items-center gap-2 text-xs text-slate-500 sm:text-sm">
+          <span className="font-medium text-slate-800">แดชบอร์ด</span>
+        </nav>
+        <h1 className="pt-1 text-2xl font-bold text-slate-900">
           แดชบอร์ด Working Team
         </h1>
         <p className="mt-1 text-sm text-slate-500">

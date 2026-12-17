@@ -111,7 +111,10 @@ export default function AdminHomePage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="border-b border-slate-200/80 pb-5">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+        <nav className="flex items-center gap-2 text-xs text-slate-500 sm:text-sm">
+          <span className="font-medium text-slate-800">หน้าหลัก</span>
+        </nav>
+        <h1 className="pt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
           หน้าหลักผู้ดูแลระบบ
         </h1>
         <p className="mt-1 text-sm text-slate-500">
