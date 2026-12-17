@@ -8,6 +8,13 @@ import {
 
 type DetailTab = "OVERVIEW" | "FILES" | "FEEDBACK" | "HISTORY";
 
+const REVIEW_STAGE_TEXT_CLASS: Record<string, string> = {
+  PLAN: "text-amber-600",
+  DO: "text-blue-600",
+  STUDY: "text-indigo-600",
+  CLOSED: "text-emerald-600",
+};
+
 interface ProjectDetailTabsProps {
   project: MyProjectDetail;
   /** "admin" = โทนสีสำหรับหน้าผู้ดูแลระบบ (AI Summary เป็น indigo ตามดีไซน์) */
@@ -318,9 +325,17 @@ export default function ProjectDetailTabs({
                                 ({review.reviewer.position || review.reviewerRole})
                               </span>
                             </p>
-                            <p className="text-[11px] text-slate-500">
-                              {round.reviewStage} รอบที่ {round.roundNumber} ·{" "}
-                              {formatThaiDateTime(review.reviewedAt)}
+                            <p className="mt-0.5 text-[11px] text-slate-500">
+                              <span
+                                className={`font-semibold ${
+                                  REVIEW_STAGE_TEXT_CLASS[
+                                    round.reviewStage
+                                  ] ?? "text-slate-700"
+                                }`}
+                              >
+                                {round.reviewStage}
+                              </span>{" "}
+                              · {formatThaiDateTime(review.reviewedAt)}
                             </p>
                           </div>
 
