@@ -71,7 +71,11 @@ export async function returnProjectRevision(
 
 export async function closeAdminProject(
   projectId: string,
-  payload: { note?: string; projectTypeId?: number }
+  payload: {
+    note?: string;
+    projectTypeId?: number;
+    recommendedContests?: string[];
+  }
 ): Promise<AdminProjectDetail> {
   return apiRequest<AdminProjectDetail>(
     `/api/admin/projects/${projectId}/close`,

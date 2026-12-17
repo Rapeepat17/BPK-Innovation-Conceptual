@@ -51,6 +51,9 @@ export async function submitUserProject(
 ): Promise<SubmitProjectResponse> {
   const formData = new FormData();
   formData.append("file", payload.file);
+  if (payload.continueProjectId) {
+    formData.append("continueProjectId", payload.continueProjectId);
+  }
   formData.append("projectName", payload.projectName);
   if (payload.projectTypeId) {
     formData.append("projectTypeId", String(payload.projectTypeId));

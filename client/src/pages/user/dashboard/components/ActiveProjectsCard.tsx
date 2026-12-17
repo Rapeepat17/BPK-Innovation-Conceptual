@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import type { MyProjectItem } from "../../../../types/userProject";
 import {
   formatThaiDateTime,
+  getProjectTypeBadgeClass,
   getStageStepBadge,
   getStatusBadgeInfo,
 } from "../../../../utils/projectHelpers";
@@ -72,7 +73,12 @@ export default function ActiveProjectsCard({
                     <span className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-600">
                       {project.projectCode}
                     </span>
-                    <span className="rounded-lg border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                    <span
+                      className={`rounded-lg border px-2 py-0.5 text-[11px] font-semibold ${getProjectTypeBadgeClass(
+                        project.projectType.projectTypeId,
+                        project.projectType.typeName
+                      )}`}
+                    >
                       {project.projectType.typeName}
                     </span>
                     <span className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800">

@@ -331,7 +331,8 @@ export async function closeAdminProject(
   projectId: string,
   adminUserId: string,
   note?: string,
-  projectTypeId?: number
+  projectTypeId?: number,
+  recommendedContests?: string[]
 ) {
   if (!UUID_REGEX.test(projectId)) {
     throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
@@ -397,12 +398,25 @@ export async function closeAdminProject(
       }
     }
 
+    const sanitizedRecommendedContests = Array.isArray(recommendedContests)
+      ? Array.from(
+          new Set(
+            recommendedContests
+              .map((item) => item.trim())
+              .filter((item) => item.length > 0)
+          )
+        )
+      : [];
+
     await tx.projectCycle.update({
       where: { cycleId: cycle.cycleId },
       data: {
         currentStage: "CLOSED",
         cycleStatus: "CLOSED",
         closedAt: new Date(),
+        ...(recommendedContests !== undefined
+          ? { recommendedContests: sanitizedRecommendedContests }
+          : {}),
       },
     });
 
@@ -690,6 +704,7 @@ export async function listAdminProjects() {
           fiscalYear: true,
           planSummary: true,
           contestEligible: true,
+          recommendedContests: true,
           startedAt: true,
           closedAt: true,
           createdAt: true,

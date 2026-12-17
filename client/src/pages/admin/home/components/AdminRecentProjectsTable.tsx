@@ -3,6 +3,7 @@ import type { AdminProjectItem } from "../../../../types/adminProject";
 import { resolveAdminProjectStatus } from "../../../../utils/adminProjectHelpers";
 import {
   formatThaiDateTime,
+  getProjectTypeBadgeClass,
   getStageStepBadge,
 } from "../../../../utils/projectHelpers";
 
@@ -125,7 +126,12 @@ export default function AdminRecentProjectsTable({
                         {project.projectName}
                       </p>
                       <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500">
-                        <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-700">
+                        <span
+                          className={`rounded-md border px-1.5 py-0.5 font-semibold ${getProjectTypeBadgeClass(
+                            project.projectType.projectTypeId,
+                            project.projectType.typeName
+                          )}`}
+                        >
                           {project.projectType.typeName}
                         </span>
                         <span className="truncate">

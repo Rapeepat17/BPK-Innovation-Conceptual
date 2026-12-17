@@ -371,6 +371,7 @@ model ProjectCycle {
   finalProgramLevel     String?         @map("final_program_level") @db.VarChar(40)
   contestEligible       Boolean         @default(false) @map("contest_eligible")
   contestDecision       ContestDecision @default(PENDING) @map("contest_decision")
+  recommendedContests   String[]        @default([]) @map("recommended_contests")
   approvedReviewRoundId String?         @map("approved_review_round_id") @db.Uuid
   isSubstantiveChange   Boolean         @default(false) @map("is_substantive_change")
   finalChangeNote       String?         @map("final_change_note") @db.Text

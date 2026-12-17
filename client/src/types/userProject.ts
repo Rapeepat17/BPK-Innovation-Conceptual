@@ -67,6 +67,7 @@ export interface ConsistencyAnalyzeResponse {
 
 export interface SubmitProjectPayload {
   file: File;
+  continueProjectId?: string;
   projectName: string;
   projectTypeId?: number;
   departmentId: number;
@@ -125,6 +126,7 @@ export interface MyProjectItem {
     planSummary: string | null;
     contestEligible?: boolean;
     contestDecision?: string;
+    recommendedContests?: string[];
     startedAt?: string | null;
     closedAt?: string | null;
     updatedAt: string;
@@ -290,6 +292,7 @@ export interface MyProjectDetail {
     planSummary: string | null;
     abstractText: string | null;
     aiConfirmedAt: string | null;
+    recommendedContests?: string[];
     startedAt: string | null;
     closedAt: string | null;
     createdAt: string;

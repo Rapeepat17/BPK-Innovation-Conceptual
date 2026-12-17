@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
 import type { MyProjectItem } from "../../../../types/userProject";
-import { formatThaiDateTime } from "../../../../utils/projectHelpers";
+import {
+  formatThaiDateTime,
+  getProjectTypeBadgeClass,
+} from "../../../../utils/projectHelpers";
 
 interface ClosedProjectsCardProps {
   projects: MyProjectItem[];
@@ -63,6 +66,15 @@ export default function ClosedProjectsCard({
                       {project.projectCode}
                     </span>
 
+                    <span
+                      className={`rounded-lg border px-2 py-0.5 text-[11px] font-semibold ${getProjectTypeBadgeClass(
+                        project.projectType.projectTypeId,
+                        project.projectType.typeName
+                      )}`}
+                    >
+                      {project.projectType.typeName}
+                    </span>
+
                     {avgScore != null && (
                       <span className="rounded-lg bg-[#0A2540] px-2.5 py-0.5 text-[11px] font-bold text-white">
                         คะแนน {avgScore.toFixed(1)}/{maxScore}
@@ -91,7 +103,6 @@ export default function ClosedProjectsCard({
                     {project.projectName}
                   </h3>
                   <p className="mt-0.5 text-xs text-slate-500">
-                    {project.projectType.typeName} ·{" "}
                     {project.department.departmentName} · ปิดโครงการ{" "}
                     {formatThaiDateTime(closedDate)}
                   </p>

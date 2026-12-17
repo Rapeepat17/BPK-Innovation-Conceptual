@@ -202,14 +202,57 @@ export function getActorRoleBadge(actorRole: string): {
 } {
   switch (actorRole) {
     case "USER":
-      return { label: "ผู้ส่งผลงาน", className: "bg-sky-50 text-sky-700" };
+      return { label: "User", className: "bg-sky-50 text-sky-700" };
     case "ADMIN":
-      return { label: "ผู้ดูแลระบบ", className: "bg-indigo-50 text-indigo-700" };
+      return { label: "Admin", className: "bg-indigo-50 text-indigo-700" };
     case "WORKING_TEAM":
-      return { label: "คณะทำงาน", className: "bg-emerald-50 text-emerald-700" };
+      return { label: "Working Team", className: "bg-emerald-50 text-emerald-700" };
     case "SYSTEM":
-      return { label: "ระบบอัตโนมัติ", className: "bg-slate-100 text-slate-600" };
+      return { label: "System", className: "bg-slate-100 text-slate-600" };
     default:
       return { label: actorRole, className: "bg-slate-100 text-slate-600" };
   }
+}
+
+const CORE_PROJECT_TYPE_PALETTE = [
+  "border-sky-200 bg-sky-50 text-sky-700",
+  "border-emerald-200 bg-emerald-50 text-emerald-700",
+  "border-violet-200 bg-violet-50 text-violet-700",
+  "border-amber-200 bg-amber-50 text-amber-800",
+] as const;
+
+const EXTRA_PROJECT_TYPE_PALETTE = [
+  "border-rose-200 bg-rose-50 text-rose-700",
+  "border-teal-200 bg-teal-50 text-teal-700",
+  "border-indigo-200 bg-indigo-50 text-indigo-700",
+  "border-cyan-200 bg-cyan-50 text-cyan-700",
+  "border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700",
+  "border-orange-200 bg-orange-50 text-orange-700",
+  "border-lime-200 bg-lime-50 text-lime-700",
+  "border-pink-200 bg-pink-50 text-pink-700",
+  "border-blue-200 bg-blue-50 text-blue-700",
+  "border-purple-200 bg-purple-50 text-purple-700",
+] as const;
+
+/**
+ * คืนค่า Tailwind badge classes สำหรับประเภทโครงการให้เหมือนกันทั้งระบบ
+ * โดยแยกชุดสีของประเภทใหม่ไม่ให้ซ้ำกับ 4 ประเภทหลักที่มีอยู่
+ */
+export function getProjectTypeBadgeClass(
+  projectTypeId: number,
+  typeName = ""
+): string {
+  const lower = typeName.toLowerCase();
+  if (lower.includes("simple")) return CORE_PROJECT_TYPE_PALETTE[0];
+  if (lower.includes("intermediate")) return CORE_PROJECT_TYPE_PALETTE[1];
+  if (lower.includes("stronger")) return CORE_PROJECT_TYPE_PALETTE[2];
+  if (lower.includes("r2r") || lower.includes("research")) {
+    return CORE_PROJECT_TYPE_PALETTE[3];
+  }
+
+  const normalizedId = Math.abs(Math.trunc(projectTypeId));
+  const extraIndex =
+    (normalizedId >= 5 ? normalizedId - 5 : normalizedId) %
+    EXTRA_PROJECT_TYPE_PALETTE.length;
+  return EXTRA_PROJECT_TYPE_PALETTE[extraIndex];
 }

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import { fetchDepartments } from "../../../services/masterService";
 import {
   analyzeProjectConsistency,
   extractAbstractWithAi,
   fetchAiStatus,
+  fetchMyProjectDetail,
   submitUserProject,
 } from "../../../services/userProjectService";
 import type { DepartmentSummary } from "../../../types/auth";
@@ -60,6 +61,15 @@ function matchByName<T>(
 
 export default function UserSubmitPage() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const continueProjectId = searchParams.get("continueProjectId")?.trim() || "";
+
+  const [continuingInfo, setContinuingInfo] = useState<{
+    projectId: string;
+    projectCode: string;
+    nextCycleNumber: number;
+  } | null>(null);
+  const [isLoadingContinue, setIsLoadingContinue] = useState(false);
 
   const [departments, setDepartments] = useState<DepartmentSummary[]>([]);
   const [aiStatus, setAiStatus] = useState<AiStatusResponse | null>(null);
@@ -119,6 +129,54 @@ export default function UserSubmitPage() {
     if (!user) return;
     setContactPhone((prev) => prev || formatThaiPhone(user.phone));
   }, [user]);
+
+  // Pre-fill project info when continuing from a closed project
+  useEffect(() => {
+    if (!continueProjectId) {
+      setContinuingInfo(null);
+      return;
+    }
+    let active = true;
+    setIsLoadingContinue(true);
+    fetchMyProjectDetail(continueProjectId)
+      .then((detail) => {
+        if (!active) return;
+        setContinuingInfo({
+          projectId: detail.projectId,
+          projectCode: detail.projectCode,
+          nextCycleNumber: (detail.latestCycle?.cycleNumber ?? 1) + 1,
+        });
+        setProjectName(detail.projectName);
+        setDepartmentId(String(detail.department.departmentId));
+        setContactPhone(
+          formatThaiPhone(detail.contactPhone ?? detail.owner.phone)
+        );
+        setObjectives(detail.objectives ?? "");
+        setExpectedOutcomes(detail.expectedOutcomes ?? "");
+        if (detail.members.length > 0) {
+          setMembers(
+            detail.members.map((m) =>
+              createMemberDraft({
+                memberName: m.memberName,
+                memberEmployeeId: m.memberEmployeeId ?? "",
+                memberPosition: m.memberPosition ?? "",
+                memberDepartment: m.memberDepartment ?? "",
+              })
+            )
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setContinuingInfo(null);
+      })
+      .finally(() => {
+        if (active) setIsLoadingContinue(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [continueProjectId]);
 
   const selectedDepartmentName = useMemo(
     () =>
@@ -331,6 +389,7 @@ export default function UserSubmitPage() {
     try {
       const created = await submitUserProject({
         file: selectedFile,
+        continueProjectId: continuingInfo?.projectId,
         projectName: projectName.trim(),
         departmentId: Number(departmentId),
         contactPhone,
@@ -463,6 +522,32 @@ export default function UserSubmitPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
+      {continuingInfo && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 px-5 py-3.5 text-xs text-blue-900 sm:flex-row sm:items-center">
+          <div>
+            <p className="font-bold">
+              ดำเนินการต่อรอบที่ {continuingInfo.nextCycleNumber} · รหัสโครงการ{" "}
+              {continuingInfo.projectCode}
+            </p>
+            <p className="mt-0.5 text-blue-700">
+              ระบบดึงชื่อโครงการ หน่วยงาน และรายชื่อสมาชิกเดิมมาให้แล้ว กรุณาอัปโหลดไฟล์แผนงาน/บทคัดย่อรอบใหม่เพื่อเริ่มต้น Step 1 · PLAN
+            </p>
+          </div>
+          <Link
+            to={`/user/projects/${continuingInfo.projectId}`}
+            className="shrink-0 font-semibold text-blue-800 underline hover:text-blue-950"
+          >
+            ดูรายละเอียดโครงการเดิม
+          </Link>
+        </div>
+      )}
+
+      {isLoadingContinue && (
+        <div className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-medium text-slate-500">
+          กำลังโหลดข้อมูลโครงการเดิม...
+        </div>
+      )}
+
       <div className="space-y-2 border-b border-slate-200/80 pb-5">
         <nav className="flex items-center gap-2 text-sm text-slate-500">
           <Link to="/user/dashboard" className="transition hover:text-slate-800">

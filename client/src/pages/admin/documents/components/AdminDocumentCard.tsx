@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
 import type { AdminProjectItem } from "../../../../types/adminProject";
-import { formatThaiDateTime } from "../../../../utils/projectHelpers";
+import {
+  formatThaiDateTime,
+  getProjectTypeBadgeClass,
+} from "../../../../utils/projectHelpers";
 
 interface AdminDocumentCardProps {
   project: AdminProjectItem;
@@ -20,7 +23,12 @@ export default function AdminDocumentCard({
           <span className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600">
             {project.projectCode}
           </span>
-          <span className="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+          <span
+            className={`rounded-lg border px-2.5 py-0.5 text-xs font-semibold ${getProjectTypeBadgeClass(
+              project.projectType.projectTypeId,
+              project.projectType.typeName
+            )}`}
+          >
             {project.projectType.typeName}
           </span>
         </div>

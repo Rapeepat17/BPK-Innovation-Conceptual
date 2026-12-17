@@ -28,6 +28,7 @@ export interface SubmitAiMetaInput {
 
 export interface SubmitProjectInput {
   userId: string;
+  continueProjectId?: string;
   projectName: string;
   projectTypeId?: number;
   departmentId: number;
@@ -182,21 +183,91 @@ export async function submitUserProject(input: SubmitProjectInput) {
 
   try {
     const result = await prisma.$transaction(async (tx) => {
-      const projectCode = await generateNextProjectCode(tx, fiscalYear);
+      let project: { projectId: string; projectCode: string; projectName: string };
+      let nextCycleNumber = 1;
 
-      const project = await tx.project.create({
-        data: {
-          projectTypeId: projectType.projectTypeId,
-          ownerId: submitter.userId,
-          departmentId: department.departmentId,
-          projectCode,
-          projectName,
-          sourceType: "NEW",
-          objectives,
-          expectedOutcomes,
-          contactPhone: formattedPhone,
-        },
-      });
+      if (input.continueProjectId) {
+        const uuidRegex =
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        if (!uuidRegex.test(input.continueProjectId)) {
+          throw new HttpError(400, "รหัสอ้างอิงโครงการไม่ถูกต้อง");
+        }
+
+        const existingProject = await tx.project.findFirst({
+          where: {
+            projectId: input.continueProjectId,
+            isActive: true,
+          },
+          select: {
+            projectId: true,
+            projectCode: true,
+            ownerId: true,
+            cycles: {
+              orderBy: { cycleNumber: "desc" },
+              take: 1,
+              select: {
+                cycleNumber: true,
+                cycleStatus: true,
+              },
+            },
+          },
+        });
+
+        if (!existingProject) {
+          throw new HttpError(404, "ไม่พบโครงการเดิมที่ต้องการดำเนินการต่อ");
+        }
+        if (existingProject.ownerId !== submitter.userId) {
+          throw new HttpError(
+            403,
+            "เฉพาะผู้ดำเนินโครงการเท่านั้นที่สามารถเริ่มรอบใหม่ได้"
+          );
+        }
+
+        const latestCycle = existingProject.cycles[0];
+        if (
+          !latestCycle ||
+          (latestCycle.cycleStatus !== "CLOSED" &&
+            latestCycle.cycleStatus !== "ARCHIVED")
+        ) {
+          throw new HttpError(
+            400,
+            "โครงการนี้ยังไม่ปิดรอบการดำเนินงาน ไม่สามารถเริ่มรอบใหม่ได้"
+          );
+        }
+
+        nextCycleNumber = latestCycle.cycleNumber + 1;
+        project = await tx.project.update({
+          where: { projectId: existingProject.projectId },
+          data: {
+            departmentId: department.departmentId,
+            projectName,
+            sourceType: "CONTINUATION",
+            objectives,
+            expectedOutcomes,
+            contactPhone: formattedPhone,
+          },
+        });
+
+        await tx.projectMember.deleteMany({
+          where: { projectId: existingProject.projectId },
+        });
+      } else {
+        const projectCode = await generateNextProjectCode(tx, fiscalYear);
+
+        project = await tx.project.create({
+          data: {
+            projectTypeId: projectType.projectTypeId,
+            ownerId: submitter.userId,
+            departmentId: department.departmentId,
+            projectCode,
+            projectName,
+            sourceType: "NEW",
+            objectives,
+            expectedOutcomes,
+            contactPhone: formattedPhone,
+          },
+        });
+      }
 
       const memberEmployeeIds = Array.from(
         new Set(
@@ -235,7 +306,7 @@ export async function submitUserProject(input: SubmitProjectInput) {
       const cycle = await tx.projectCycle.create({
         data: {
           projectId: project.projectId,
-          cycleNumber: 1,
+          cycleNumber: nextCycleNumber,
           currentStage: "PLAN",
           cycleStatus: "PENDING_REVIEW",
           fiscalYear,
@@ -285,8 +356,14 @@ export async function submitUserProject(input: SubmitProjectInput) {
           newStage: "PLAN",
           oldStatus: null,
           newStatus: "PENDING_REVIEW",
-          actionLabel: "ส่งแผนงาน / บทคัดย่อโครงการ",
-          changeReason: "ผู้ใช้งานส่งบทคัดย่อโครงการเข้าสู่ระบบเพื่อรอ Admin มอบหมาย Working Team",
+          actionLabel:
+            nextCycleNumber > 1
+              ? `ส่งแผนงาน / บทคัดย่อโครงการ (รอบที่ ${nextCycleNumber})`
+              : "ส่งแผนงาน / บทคัดย่อโครงการ",
+          changeReason:
+            nextCycleNumber > 1
+              ? `ผู้ใช้งานเริ่มดำเนินการรอบที่ ${nextCycleNumber} และส่งบทคัดย่อโครงการเข้าสู่ระบบ`
+              : "ผู้ใช้งานส่งบทคัดย่อโครงการเข้าสู่ระบบเพื่อรอ Admin มอบหมาย Working Team",
         },
       });
 
@@ -359,7 +436,10 @@ export async function submitUserProject(input: SubmitProjectInput) {
             eventKey: `PROJECT_SUBMITTED:${cycle.cycleId}:${admin.userId}`,
             eventType: "PROJECT_SUBMITTED",
             recipientRole: "ADMIN",
-            subject: `มีโครงการใหม่ส่งบทคัดย่อ: ${projectCode}`,
+            subject:
+              nextCycleNumber > 1
+                ? `โครงการดำเนินการต่อ (รอบที่ ${nextCycleNumber}): ${project.projectCode}`
+                : `มีโครงการใหม่ส่งบทคัดย่อ: ${project.projectCode}`,
             message: `${submitter.fullName} (${department.departmentName}) ได้ส่งแผนงาน/บทคัดย่อโครงการ "${projectName}" (${projectType.typeName}) เพื่อรอ Admin มอบหมาย Working Team พิจารณา`,
           })),
           skipDuplicates: true,

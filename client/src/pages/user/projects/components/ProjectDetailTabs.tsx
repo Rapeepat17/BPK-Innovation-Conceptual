@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MyProjectDetail } from "../../../../types/userProject";
 import {
   formatFileSize,
   formatThaiDateTime,
+  getProjectTypeBadgeClass,
   isCycleClosed,
 } from "../../../../utils/projectHelpers";
 
@@ -14,6 +15,47 @@ const REVIEW_STAGE_TEXT_CLASS: Record<string, string> = {
   STUDY: "text-indigo-600",
   CLOSED: "text-emerald-600",
 };
+
+function ExpandableCommentText({ text }: { text: string }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const textRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const el = textRef.current;
+    if (!el || isExpanded) return;
+
+    const checkOverflow = () => {
+      setIsOverflowing(el.scrollHeight > el.clientHeight + 1);
+    };
+
+    checkOverflow();
+    window.addEventListener("resize", checkOverflow);
+    return () => window.removeEventListener("resize", checkOverflow);
+  }, [text, isExpanded]);
+
+  return (
+    <div className="mt-2.5">
+      <p
+        ref={textRef}
+        className={`whitespace-pre-line break-words text-sm leading-relaxed text-slate-700 ${
+          isExpanded ? "" : "line-clamp-5"
+        }`}
+      >
+        {text}
+      </p>
+      {(isOverflowing || isExpanded) && (
+        <button
+          type="button"
+          onClick={() => setIsExpanded((prev) => !prev)}
+          className="mt-1.5 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#0A2540] transition hover:text-blue-700"
+        >
+          <span>{isExpanded ? "ย่อข้อความ" : "เพิ่มเติม"}</span>
+        </button>
+      )}
+    </div>
+  );
+}
 
 interface ProjectDetailTabsProps {
   project: MyProjectDetail;
@@ -47,6 +89,85 @@ export default function ProjectDetailTabs({
   }, [project]);
 
   const totalHistoryCount = project.latestCycle?.statusHistories.length ?? 0;
+
+  const studyEvaluationSummary = useMemo(() => {
+    if (!canShowScores || !project.latestCycle) return null;
+    const studyRound =
+      project.latestCycle.reviewRounds.find(
+        (r) => r.reviewStage === "STUDY"
+      ) ?? null;
+    const recommendedContests = project.latestCycle.recommendedContests ?? [];
+
+    if (!studyRound) {
+      if (recommendedContests.length === 0) return null;
+      return {
+        reviewerCount: 0,
+        averageTotal: null as number | null,
+        maxTotal: 100,
+        criteria: [] as Array<{
+          criterionId: number;
+          title: string;
+          avgScore: number;
+          maxScore: number;
+        }>,
+        recommendedContests,
+      };
+    }
+
+    const scoredReviews = studyRound.reviews.filter(
+      (r) => r.totalScore != null
+    );
+    if (scoredReviews.length === 0 && recommendedContests.length === 0) {
+      return null;
+    }
+
+    const computedAvg =
+      studyRound.averageTotalScore != null
+        ? studyRound.averageTotalScore
+        : scoredReviews.length > 0
+        ? scoredReviews.reduce((sum, r) => sum + (r.totalScore ?? 0), 0) /
+          scoredReviews.length
+        : null;
+
+    const criteriaMap = new Map<
+      number,
+      { title: string; sum: number; count: number; maxScore: number }
+    >();
+    for (const rev of scoredReviews) {
+      for (const sc of rev.scores ?? []) {
+        if (sc.score == null) continue;
+        const existing = criteriaMap.get(sc.criterionId);
+        if (existing) {
+          existing.sum += sc.score;
+          existing.count += 1;
+        } else {
+          criteriaMap.set(sc.criterionId, {
+            title: sc.criterionTitleSnapshot,
+            sum: sc.score,
+            count: 1,
+            maxScore: sc.maxScoreSnapshot || 20,
+          });
+        }
+      }
+    }
+
+    const criteria = Array.from(criteriaMap.entries()).map(
+      ([criterionId, entry]) => ({
+        criterionId,
+        title: entry.title,
+        avgScore: entry.sum / entry.count,
+        maxScore: entry.maxScore,
+      })
+    );
+
+    return {
+      reviewerCount: scoredReviews.length,
+      averageTotal: computedAvg,
+      maxTotal: studyRound.maxTotalScore ?? 100,
+      criteria,
+      recommendedContests,
+    };
+  }, [canShowScores, project.latestCycle]);
 
   return (
     <>
@@ -178,6 +299,131 @@ export default function ProjectDetailTabs({
       <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
         {activeTab === "OVERVIEW" && (
           <div className="space-y-4">
+            {studyEvaluationSummary && (
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800 sm:text-sm">
+                    <svg
+                      className="h-4 w-4 shrink-0 text-[#0A2540]"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="12" cy="8" r="6" />
+                      <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+                    </svg>
+                    <span>
+                      ผลคะแนนประเมินเฉลี่ย
+                      {studyEvaluationSummary.reviewerCount > 0 &&
+                        ` (ผู้ประเมิน ${studyEvaluationSummary.reviewerCount} ท่าน)`}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {studyEvaluationSummary.averageTotal != null && (
+                      <span className="rounded-lg bg-[#0A2540] px-3 py-1 text-xs font-bold text-white tabular-nums">
+                        คะแนนเฉลี่ยรวม{" "}
+                        {Number(
+                          studyEvaluationSummary.averageTotal.toFixed(1)
+                        )}{" "}
+                        / {studyEvaluationSummary.maxTotal}
+                      </span>
+                    )}
+                    <span
+                      className={`rounded-lg border px-3 py-1 text-xs font-semibold ${getProjectTypeBadgeClass(
+                        project.projectType.projectTypeId,
+                        project.projectType.typeName
+                      )}`}
+                    >
+                      {project.projectType.typeName}
+                    </span>
+                  </div>
+                </div>
+
+                {studyEvaluationSummary.criteria.length > 0 && (
+                  <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+                    {studyEvaluationSummary.criteria.map((c) => {
+                      const displayAvg = Number.isInteger(c.avgScore)
+                        ? c.avgScore
+                        : Number(c.avgScore.toFixed(1));
+                      const pct =
+                        c.maxScore > 0
+                          ? Math.min(100, Math.max(0, (c.avgScore / c.maxScore) * 100))
+                          : 0;
+                      return (
+                        <div
+                          key={c.criterionId}
+                          className="rounded-xl border border-slate-200/80 bg-white px-3 py-2.5"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span
+                              title={c.title}
+                              className="truncate font-semibold text-slate-700"
+                            >
+                              {c.title}
+                            </span>
+                            <span className="shrink-0 font-bold text-slate-900 tabular-nums">
+                              {displayAvg}/{c.maxScore}
+                            </span>
+                          </div>
+                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                            <div
+                              className="h-full rounded-full bg-[#0A2540] transition-all duration-500"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {studyEvaluationSummary.recommendedContests.length > 0 && (
+                  <div
+                    className={`flex flex-wrap items-center justify-between gap-2 ${
+                      studyEvaluationSummary.criteria.length > 0
+                        ? "mt-3.5 border-t border-slate-200/70 pt-3"
+                        : "mt-3"
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800">
+                      <svg
+                        className="h-4 w-4 shrink-0 text-amber-600"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                        <path d="M4 22h16" />
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                      </svg>
+                      <span>เวทีประกวดที่ Admin แนะนำ:</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {studyEvaluationSummary.recommendedContests.map((stage) => (
+                        <span
+                          key={stage}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900"
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                          {stage}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4">
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
                 <svg
@@ -317,35 +563,24 @@ export default function ProjectDetailTabs({
                         key={review.reviewId}
                         className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-4"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <p className="text-xs font-bold text-slate-900">
-                              {review.reviewer.fullName}{" "}
-                              <span className="font-normal text-slate-500">
-                                ({review.reviewer.position || review.reviewerRole})
-                              </span>
-                            </p>
-                            <p className="mt-0.5 text-[11px] text-slate-500">
-                              <span
-                                className={`font-semibold ${
-                                  REVIEW_STAGE_TEXT_CLASS[
-                                    round.reviewStage
-                                  ] ?? "text-slate-700"
-                                }`}
-                              >
-                                {round.reviewStage}
-                              </span>{" "}
-                              · {formatThaiDateTime(review.reviewedAt)}
-                            </p>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {canShowScores && review.totalScore != null && (
-                              <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-800">
-                                {review.totalScore} / {review.maxTotalScore ?? 100}
-                              </span>
-                            )}
-                          </div>
+                        <div>
+                          <p className="text-xs font-bold text-slate-900">
+                            {review.reviewer.fullName}{" "}
+                            <span className="font-normal text-slate-500">
+                              ({review.reviewer.position || review.reviewerRole})
+                            </span>
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-slate-500">
+                            <span
+                              className={`font-semibold ${
+                                REVIEW_STAGE_TEXT_CLASS[round.reviewStage] ??
+                                "text-slate-700"
+                              }`}
+                            >
+                              {round.reviewStage}
+                            </span>{" "}
+                            · {formatThaiDateTime(review.reviewedAt)}
+                          </p>
                         </div>
 
                         {review.assessedLevelConfig && (
@@ -358,9 +593,9 @@ export default function ProjectDetailTabs({
                         )}
 
                         {review.overallComment && (
-                          <p className="mt-2.5 whitespace-pre-line break-words text-sm text-slate-700">
-                            {review.overallComment}
-                          </p>
+                          <ExpandableCommentText
+                            text={review.overallComment}
+                          />
                         )}
 
                         {(() => {
@@ -589,12 +824,12 @@ export default function ProjectDetailTabs({
                   key={item.statusHistoryId}
                   className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/40 px-4 py-3 sm:flex-row sm:items-center"
                 >
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-xs font-bold text-slate-900">
                       {item.actionLabel}
                     </p>
                     {item.changeReason && (
-                      <p className="mt-0.5 text-xs text-slate-600">
+                      <p className="mt-0.5 whitespace-pre-line break-words text-xs text-slate-600">
                         {item.changeReason}
                       </p>
                     )}
