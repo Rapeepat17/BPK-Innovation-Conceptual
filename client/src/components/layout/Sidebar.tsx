@@ -28,6 +28,7 @@ const ROLE_MENUS: Record<UserRole, SidebarItem[]> = {
     { to: "/user/dashboard", label: "แดชบอร์ด", icon: "dashboard", end: true },
     { to: "/user/projects", label: "โครงการ", icon: "projects" },
     { to: "/user/submit", label: "ส่งแผนงาน / บทคัดย่อ", icon: "submit" },
+    { to: "/user/contests", label: "ส่งผลงานเข้าประกวด", icon: "trophy" },
     { to: "/user/history", label: "ประวัติผลงานทั้งหมด", icon: "history" },
     { to: "/user/profile", label: "โปรไฟล์", icon: "profile" },
   ],

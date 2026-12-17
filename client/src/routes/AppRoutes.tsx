@@ -10,6 +10,7 @@ import PublicDashboardPage from "../pages/public/dashboard/PublicDashboardPage";
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
 import UserDashboardPage from "../pages/user/dashboard/UserDashboardPage";
+import UserContestsPage from "../pages/user/contests/UserContestsPage";
 import UserHistoryPage from "../pages/user/history/UserHistoryPage";
 import UserProjectHistoryDetailPage from "../pages/user/history/UserProjectHistoryDetailPage";
 import UserProjectDetailPage from "../pages/user/projects/UserProjectDetailPage";
@@ -56,6 +57,7 @@ export default function AppRoutes() {
             element={<UserProjectDetailPage />}
           />
           <Route path="/user/submit" element={<UserSubmitPage />} />
+          <Route path="/user/contests" element={<UserContestsPage />} />
           <Route path="/user/history" element={<UserHistoryPage />} />
           <Route
             path="/user/history/:projectId"
