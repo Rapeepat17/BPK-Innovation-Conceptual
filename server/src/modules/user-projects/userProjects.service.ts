@@ -183,8 +183,9 @@ export async function submitUserProject(input: SubmitProjectInput) {
 
   try {
     const result = await prisma.$transaction(async (tx) => {
-      let project: { projectId: string; projectCode: string; projectName: string };
-      let nextCycleNumber = 1;
+      let resolvedProjectTypeId = projectType.projectTypeId;
+      let resolvedProjectTypeName = projectType.typeName;
+      let resolvedSourceType: "NEW" | "CONTINUATION" = "NEW";
 
       if (input.continueProjectId) {
         const uuidRegex =
@@ -202,11 +203,14 @@ export async function submitUserProject(input: SubmitProjectInput) {
             projectId: true,
             projectCode: true,
             ownerId: true,
+            projectTypeId: true,
+            projectType: {
+              select: { typeName: true },
+            },
             cycles: {
               orderBy: { cycleNumber: "desc" },
               take: 1,
               select: {
-                cycleNumber: true,
                 cycleStatus: true,
               },
             },
@@ -219,7 +223,7 @@ export async function submitUserProject(input: SubmitProjectInput) {
         if (existingProject.ownerId !== submitter.userId) {
           throw new HttpError(
             403,
-            "เฉพาะผู้ดำเนินโครงการเท่านั้นที่สามารถเริ่มรอบใหม่ได้"
+            "เฉพาะผู้ดำเนินโครงการเท่านั้นที่สามารถดำเนินการต่อได้"
           );
         }
 
@@ -231,43 +235,31 @@ export async function submitUserProject(input: SubmitProjectInput) {
         ) {
           throw new HttpError(
             400,
-            "โครงการนี้ยังไม่ปิดรอบการดำเนินงาน ไม่สามารถเริ่มรอบใหม่ได้"
+            "โครงการนี้ยังไม่ปิดรอบการดำเนินงาน ไม่สามารถดำเนินการต่อได้"
           );
         }
 
-        nextCycleNumber = latestCycle.cycleNumber + 1;
-        project = await tx.project.update({
-          where: { projectId: existingProject.projectId },
-          data: {
-            departmentId: department.departmentId,
-            projectName,
-            sourceType: "CONTINUATION",
-            objectives,
-            expectedOutcomes,
-            contactPhone: formattedPhone,
-          },
-        });
-
-        await tx.projectMember.deleteMany({
-          where: { projectId: existingProject.projectId },
-        });
-      } else {
-        const projectCode = await generateNextProjectCode(tx, fiscalYear);
-
-        project = await tx.project.create({
-          data: {
-            projectTypeId: projectType.projectTypeId,
-            ownerId: submitter.userId,
-            departmentId: department.departmentId,
-            projectCode,
-            projectName,
-            sourceType: "NEW",
-            objectives,
-            expectedOutcomes,
-            contactPhone: formattedPhone,
-          },
-        });
+        resolvedProjectTypeId =
+          input.projectTypeId ?? existingProject.projectTypeId;
+        resolvedProjectTypeName = existingProject.projectType.typeName;
+        resolvedSourceType = "CONTINUATION";
       }
+
+      const projectCode = await generateNextProjectCode(tx, fiscalYear);
+
+      const project = await tx.project.create({
+        data: {
+          projectTypeId: resolvedProjectTypeId,
+          ownerId: submitter.userId,
+          departmentId: department.departmentId,
+          projectCode,
+          projectName,
+          sourceType: resolvedSourceType,
+          objectives,
+          expectedOutcomes,
+          contactPhone: formattedPhone,
+        },
+      });
 
       const memberEmployeeIds = Array.from(
         new Set(
@@ -306,7 +298,7 @@ export async function submitUserProject(input: SubmitProjectInput) {
       const cycle = await tx.projectCycle.create({
         data: {
           projectId: project.projectId,
-          cycleNumber: nextCycleNumber,
+          cycleNumber: 1,
           currentStage: "PLAN",
           cycleStatus: "PENDING_REVIEW",
           fiscalYear,
@@ -357,12 +349,12 @@ export async function submitUserProject(input: SubmitProjectInput) {
           oldStatus: null,
           newStatus: "PENDING_REVIEW",
           actionLabel:
-            nextCycleNumber > 1
-              ? `ส่งแผนงาน / บทคัดย่อโครงการ (รอบที่ ${nextCycleNumber})`
+            resolvedSourceType === "CONTINUATION"
+              ? "ส่งแผนงาน / บทคัดย่อโครงการ (ดำเนินการต่อ)"
               : "ส่งแผนงาน / บทคัดย่อโครงการ",
           changeReason:
-            nextCycleNumber > 1
-              ? `ผู้ใช้งานเริ่มดำเนินการรอบที่ ${nextCycleNumber} และส่งบทคัดย่อโครงการเข้าสู่ระบบ`
+            resolvedSourceType === "CONTINUATION"
+              ? "ผู้ใช้งานส่งบทคัดย่อโครงการใหม่ (ต่อยอดจากโครงการเดิม) เข้าสู่ระบบ"
               : "ผู้ใช้งานส่งบทคัดย่อโครงการเข้าสู่ระบบเพื่อรอ Admin มอบหมาย Working Team",
         },
       });
@@ -436,11 +428,8 @@ export async function submitUserProject(input: SubmitProjectInput) {
             eventKey: `PROJECT_SUBMITTED:${cycle.cycleId}:${admin.userId}`,
             eventType: "PROJECT_SUBMITTED",
             recipientRole: "ADMIN",
-            subject:
-              nextCycleNumber > 1
-                ? `โครงการดำเนินการต่อ (รอบที่ ${nextCycleNumber}): ${project.projectCode}`
-                : `มีโครงการใหม่ส่งบทคัดย่อ: ${project.projectCode}`,
-            message: `${submitter.fullName} (${department.departmentName}) ได้ส่งแผนงาน/บทคัดย่อโครงการ "${projectName}" (${projectType.typeName}) เพื่อรอ Admin มอบหมาย Working Team พิจารณา`,
+            subject: `มีโครงการใหม่ส่งบทคัดย่อ: ${project.projectCode}`,
+            message: `${submitter.fullName} (${department.departmentName}) ได้ส่งแผนงาน/บทคัดย่อโครงการ "${projectName}" (${resolvedProjectTypeName}) เพื่อรอ Admin มอบหมาย Working Team พิจารณา`,
           })),
           skipDuplicates: true,
         });
