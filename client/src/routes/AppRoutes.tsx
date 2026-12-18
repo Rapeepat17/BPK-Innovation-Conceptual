@@ -6,6 +6,7 @@ import PdcaPage from "../pages/public/pdca/PdcaPage";
 import EvaluationPage from "../pages/public/evaluation/EvaluationPage";
 import TrackingPage from "../pages/public/tracking/TrackingPage";
 import PortfolioPage from "../pages/public/portfolio/PortfolioPage";
+import AwardsPage from "../pages/public/awards/AwardsPage";
 import PublicDashboardPage from "../pages/public/dashboard/PublicDashboardPage";
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
@@ -42,6 +43,7 @@ export default function AppRoutes() {
         <Route path="/evaluation" element={<EvaluationPage />} />
         <Route path="/tracking" element={<TrackingPage />} />
         <Route path="/portfolio" element={<PortfolioPage />} />
+        <Route path="/awards" element={<AwardsPage />} />
         <Route path="/dashboard" element={<PublicDashboardPage />} />
       </Route>
 

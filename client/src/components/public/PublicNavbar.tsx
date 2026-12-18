@@ -8,12 +8,19 @@ import { getDashboardPathByRole } from "../../utils/roleRoutes";
 const NAV_ITEMS = [
   { to: "/", label: "หน้าหลัก", end: true },
   { to: "/#pdca", label: "ขั้นตอน PDCA" },
+  { to: "/#awards", label: "รางวัลที่ได้รับ" },
   { to: "/#tracking", label: "เช็คสถานะผลงาน" },
   { to: "/#portfolio", label: "คลังผลงานคุณภาพ" },
   { to: "/#dashboard", label: "แดชบอร์ด" },
 ];
 
-type HomeSectionId = "home" | "pdca" | "tracking" | "portfolio" | "dashboard";
+type HomeSectionId =
+  | "home"
+  | "pdca"
+  | "tracking"
+  | "portfolio"
+  | "awards"
+  | "dashboard";
 
 export default function PublicNavbar() {
   const { isAuthenticated, user } = useAuth();
@@ -28,6 +35,7 @@ export default function PublicNavbar() {
       }
 
       const dashboardEl = document.getElementById("dashboard");
+      const awardsEl = document.getElementById("awards");
       const portfolioEl = document.getElementById("portfolio");
       const trackingEl = document.getElementById("tracking");
       const pdcaEl = document.getElementById("pdca");
@@ -42,6 +50,8 @@ export default function PublicNavbar() {
         setActiveSection("portfolio");
       } else if (trackingEl && trackingEl.getBoundingClientRect().top <= offset) {
         setActiveSection("tracking");
+      } else if (awardsEl && awardsEl.getBoundingClientRect().top <= offset) {
+        setActiveSection("awards");
       } else if (pdcaEl && pdcaEl.getBoundingClientRect().top <= offset) {
         setActiveSection("pdca");
       } else {
@@ -81,6 +91,7 @@ export default function PublicNavbar() {
             const isPdcaItem = item.to === "/#pdca";
             const isTrackingItem = item.to === "/#tracking";
             const isPortfolioItem = item.to === "/#portfolio";
+            const isAwardsItem = item.to === "/#awards";
             const isDashboardItem = item.to === "/#dashboard";
             const isHomeItem = item.to === "/";
 
@@ -105,6 +116,11 @@ export default function PublicNavbar() {
                     document
                       .getElementById("portfolio")
                       ?.scrollIntoView({ behavior: "smooth" });
+                  } else if (isAwardsItem && pathname === "/") {
+                    e.preventDefault();
+                    document
+                      .getElementById("awards")
+                      ?.scrollIntoView({ behavior: "smooth" });
                   } else if (isDashboardItem && pathname === "/") {
                     e.preventDefault();
                     document
@@ -124,12 +140,15 @@ export default function PublicNavbar() {
                       : isPortfolioItem
                         ? (pathname === "/" && activeSection === "portfolio") ||
                         pathname === "/portfolio"
-                        : isDashboardItem
-                          ? (pathname === "/" && activeSection === "dashboard") ||
-                          pathname === "/dashboard"
-                          : isHomeItem
-                            ? pathname === "/" && activeSection === "home"
-                            : isActive;
+                        : isAwardsItem
+                          ? (pathname === "/" && activeSection === "awards") ||
+                          pathname === "/awards"
+                          : isDashboardItem
+                            ? (pathname === "/" && activeSection === "dashboard") ||
+                            pathname === "/dashboard"
+                            : isHomeItem
+                              ? pathname === "/" && activeSection === "home"
+                              : isActive;
 
                   return `relative py-1 whitespace-nowrap text-[14px] font-semibold transition-colors ${active
                     ? "text-[#C62845] after:absolute after:inset-x-0 after:-bottom-1 after:h-[2.5px] after:rounded-full after:bg-[#C62845]"

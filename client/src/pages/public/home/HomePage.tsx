@@ -4,6 +4,7 @@ import { useAuth } from "../../../hooks/useAuth";
 import { getDashboardPathByRole } from "../../../utils/roleRoutes";
 import SmokeBackground from "../../auth/components/SmokeBackground";
 import PublicDashboardSection from "../dashboard/components/PublicDashboardSection";
+import AwardsSection from "../awards/components/AwardsSection";
 import PdcaWorkflowSection from "../pdca/components/PdcaWorkflowSection";
 import PortfolioSection from "../portfolio/components/PortfolioSection";
 import TrackingSection from "../tracking/components/TrackingSection";
@@ -24,6 +25,7 @@ export default function HomePage() {
       hash === "#pdca" ||
       hash === "#tracking" ||
       hash === "#portfolio" ||
+      hash === "#awards" ||
       hash === "#dashboard"
     ) {
       document
@@ -74,17 +76,22 @@ export default function HomePage() {
         <PdcaWorkflowSection />
       </RevealOnScroll>
 
-      {/* Section 3: Public Tracking Search */}
+      {/* Section 3: Quality & Innovation Awards */}
+      <RevealOnScroll delayMs={100}>
+        <AwardsSection />
+      </RevealOnScroll>
+
+      {/* Section 4: Public Tracking Search */}
       <RevealOnScroll delayMs={100}>
         <TrackingSection />
       </RevealOnScroll>
 
-      {/* Section 4: Quality Portfolio */}
+      {/* Section 5: Quality Portfolio */}
       <RevealOnScroll delayMs={100}>
         <PortfolioSection />
       </RevealOnScroll>
 
-      {/* Section 5: Public Dashboard */}
+      {/* Section 6: Public Dashboard */}
       <RevealOnScroll delayMs={100}>
         <PublicDashboardSection />
       </RevealOnScroll>
