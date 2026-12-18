@@ -110,7 +110,7 @@ export default function HeroBannerCard({
               type="button"
               disabled={isBusy}
               onClick={() => onDelete(banner)}
-              className="cursor-pointer rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
+              className="cursor-pointer rounded-lg border border-[#C62845]/25 bg-[#FCECEF] px-2.5 py-1 text-xs font-semibold text-[#C62845] transition hover:bg-rose-100 disabled:opacity-50"
             >
               ลบ
             </button>

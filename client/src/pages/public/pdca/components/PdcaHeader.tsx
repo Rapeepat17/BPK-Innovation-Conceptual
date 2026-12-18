@@ -7,8 +7,8 @@ export default function PdcaHeader() {
       title="Workflow การดำเนินงาน 4 ขั้นตอน (PDCA)"
       description="คลิกเลือกแต่ละขั้นตอนเพื่อดูรายละเอียดกระบวนการทำงาน เงื่อนไข และผลการพิจารณาในแต่ละระยะ"
       badge={
-        <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-[#C59B43]/30 bg-[#FBF6EC] px-4 py-2 text-xs font-semibold text-[#7A5B1A] shadow-2xs">
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C59B43]/15 text-[#9E7829]">
+        <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-[#C5A46D]/30 bg-[#FCECEF] px-4 py-2 text-xs font-semibold text-[#C62845] shadow-2xs">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C5A46D]/15 text-[#C62845]">
             <svg
               className="h-3.5 w-3.5"
               viewBox="0 0 24 24"

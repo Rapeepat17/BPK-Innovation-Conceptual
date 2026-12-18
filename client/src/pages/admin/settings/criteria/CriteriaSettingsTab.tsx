@@ -342,7 +342,7 @@ export default function CriteriaSettingsTab() {
             type="button"
             disabled={isSaving}
             onClick={() => void handleSave()}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#1d63ed] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1554d0] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#142B49] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1D3B60] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg
               className="h-3.5 w-3.5"
@@ -385,7 +385,7 @@ export default function CriteriaSettingsTab() {
       )}
 
       {error && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+        <div className="rounded-2xl border border-[#C62845]/25 bg-[#FCECEF] px-4 py-3 text-xs font-semibold text-[#C62845]">
           {error}
         </div>
       )}
@@ -514,7 +514,7 @@ export default function CriteriaSettingsTab() {
                         onClick={() => handleToggleScoreType(sIdx, "NUMERIC")}
                         className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                           section.scoreType === "NUMERIC"
-                            ? "bg-[#0A2540] text-white shadow-2xs"
+                            ? "bg-[#142B49] text-white shadow-2xs"
                             : "text-slate-600 hover:text-slate-900"
                         }`}
                       >
@@ -525,7 +525,7 @@ export default function CriteriaSettingsTab() {
                         onClick={() => handleToggleScoreType(sIdx, "RATING")}
                         className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                           section.scoreType === "RATING"
-                            ? "bg-[#0A2540] text-white shadow-2xs"
+                            ? "bg-[#142B49] text-white shadow-2xs"
                             : "text-slate-600 hover:text-slate-900"
                         }`}
                       >
@@ -560,7 +560,7 @@ export default function CriteriaSettingsTab() {
                         type="button"
                         onClick={() => handleDeleteSection(sIdx)}
                         title="ลบหัวข้อ"
-                        className="cursor-pointer rounded-xl p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                        className="cursor-pointer rounded-xl p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-[#C62845]"
                       >
                         <svg
                           className="h-4 w-4"
@@ -703,7 +703,7 @@ export default function CriteriaSettingsTab() {
                                   type="button"
                                   onClick={() => handleDeleteItem(sIdx, iIdx)}
                                   title="ลบเกณฑ์"
-                                  className="cursor-pointer rounded-xl p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                                  className="cursor-pointer rounded-xl p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-[#C62845]"
                                 >
                                   <svg
                                     className="h-4 w-4"
@@ -776,7 +776,7 @@ export default function CriteriaSettingsTab() {
                                             )
                                           }
                                           title="ลบระดับ"
-                                          className="cursor-pointer text-xs font-bold text-slate-400 transition hover:text-rose-600"
+                                          className="cursor-pointer text-xs font-bold text-slate-400 transition hover:text-[#C62845]"
                                         >
                                           ×
                                         </button>

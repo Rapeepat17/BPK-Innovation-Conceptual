@@ -34,7 +34,7 @@ export default function PdcaStepDetail({
       {/* Delicate Step Watermark */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-5 right-7 select-none text-[88px] leading-none font-extrabold tracking-tighter text-[#102A50]/[0.035]"
+        className="pointer-events-none absolute top-5 right-7 select-none text-[88px] leading-none font-extrabold tracking-tighter text-[#142B49]/[0.035]"
       >
         {currentStep.number}
       </span>
@@ -43,27 +43,27 @@ export default function PdcaStepDetail({
         <div key={currentStep.badge} className="animate-pdca-enter">
           {/* Header Meta */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#C59B43]/30 bg-[#FBF6EC] px-3.5 py-1 text-xs font-bold tracking-wider text-[#8C691F] uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#C59B43]" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#C5A46D]/30 bg-[#FCECEF] px-3.5 py-1 text-xs font-bold tracking-wider text-[#C62845] uppercase">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C5A46D]" />
               {currentStep.badge}
             </span>
 
-            <span className="text-xs font-semibold text-[#5B6B82] tabular-nums">
+            <span className="text-xs font-semibold text-[#64748B] tabular-nums">
               ขั้นตอนที่ {activeStepIndex + 1} จาก {steps.length}
             </span>
           </div>
 
           {/* Title & Executive Summary */}
-          <h3 className="mt-4 text-2xl font-bold tracking-tight text-[#0F1C33] sm:text-[26px]">
+          <h3 className="mt-4 text-2xl font-bold tracking-tight text-[#1B2D40] sm:text-[26px]">
             {currentStep.title}
           </h3>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5B6B82] sm:text-[15px]">
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#64748B] sm:text-[15px]">
             {currentStep.summary}
           </p>
 
           {/* Breathable Editorial Checklist (No nested boxes) */}
           <div className="mt-6">
-            <p className="text-xs font-semibold tracking-wider text-[#5B6B82] uppercase">
+            <p className="text-xs font-semibold tracking-wider text-[#64748B] uppercase">
               กิจกรรมภายในขั้นตอน
             </p>
             <ol className="mt-2.5 divide-y divide-slate-100">
@@ -72,10 +72,10 @@ export default function PdcaStepDetail({
                   key={item}
                   className="flex items-center gap-3.5 py-3 first:pt-2 last:pb-1"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#102A50]/[0.06] text-xs font-bold text-[#102A50] tabular-nums">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#142B49]/[0.06] text-xs font-bold text-[#142B49] tabular-nums">
                     {idx + 1}
                   </span>
-                  <span className="text-sm font-medium text-[#0F1C33] sm:text-[15px]">
+                  <span className="text-sm font-medium text-[#1B2D40] sm:text-[15px]">
                     {item}
                   </span>
                 </li>
@@ -84,9 +84,9 @@ export default function PdcaStepDetail({
           </div>
 
           {/* Refined Gate & Outcome Summary Tray */}
-          <div className="mt-6 grid gap-4 rounded-2xl bg-[#F6F8FC] p-4 sm:grid-cols-2 sm:divide-x sm:divide-slate-200/80 sm:p-5">
+          <div className="mt-6 grid gap-4 rounded-2xl bg-[#F5F6F8] p-4 sm:grid-cols-2 sm:divide-x sm:divide-slate-200/80 sm:p-5">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FBF6EC] text-[#9E7829]">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FCECEF] text-[#C62845]">
                 <svg
                   className="h-3.5 w-3.5"
                   viewBox="0 0 24 24"
@@ -100,10 +100,10 @@ export default function PdcaStepDetail({
                 </svg>
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#5B6B82]">
+                <p className="text-xs font-semibold text-[#64748B]">
                   เงื่อนไขการดำเนินงาน
                 </p>
-                <p className="mt-0.5 text-xs leading-relaxed font-medium text-[#0F1C33]">
+                <p className="mt-0.5 text-xs leading-relaxed font-medium text-[#1B2D40]">
                   {currentStep.gateCondition}
                 </p>
               </div>
@@ -128,7 +128,7 @@ export default function PdcaStepDetail({
                 <p className="text-xs font-semibold text-[#059669]">
                   ผลลัพธ์ของขั้นตอน
                 </p>
-                <p className="mt-0.5 text-xs leading-relaxed font-medium text-[#0F1C33]">
+                <p className="mt-0.5 text-xs leading-relaxed font-medium text-[#1B2D40]">
                   {currentStep.outcome}
                 </p>
               </div>
@@ -148,9 +148,9 @@ export default function PdcaStepDetail({
                   type="button"
                   aria-label={`ไปยัง ${step.badge}`}
                   onClick={() => onSelectStep(idx)}
-                  className={`h-2 cursor-pointer rounded-full transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[#C59B43]/50 focus-visible:outline-none ${
+                  className={`h-2 cursor-pointer rounded-full transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[#C5A46D]/50 focus-visible:outline-none ${
                     isCurrent
-                      ? "w-8 bg-gradient-to-r from-[#102A50] to-[#C59B43]"
+                      ? "w-8 bg-gradient-to-r from-[#142B49] to-[#C5A46D]"
                       : isCompleted
                       ? "w-2.5 bg-[#059669] hover:bg-emerald-700"
                       : "w-2 bg-slate-300 hover:bg-slate-400"
@@ -165,7 +165,7 @@ export default function PdcaStepDetail({
               type="button"
               onClick={onPrev}
               aria-label="ขั้นตอนก่อนหน้า"
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200/90 bg-white px-4 text-xs font-semibold text-[#0F1C33] transition hover:border-slate-300 hover:bg-[#F6F8FC] focus-visible:ring-2 focus-visible:ring-[#C59B43]/40 focus-visible:outline-none active:scale-[0.98]"
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200/90 bg-white px-4 text-xs font-semibold text-[#1B2D40] transition hover:border-slate-300 hover:bg-[#F5F6F8] focus-visible:ring-2 focus-visible:ring-[#C5A46D]/40 focus-visible:outline-none active:scale-[0.98]"
             >
               <svg
                 className="h-3.5 w-3.5"
@@ -184,11 +184,11 @@ export default function PdcaStepDetail({
               type="button"
               onClick={onNext}
               aria-label="ขั้นตอนถัดไป"
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0A1B36] to-[#16386B] px-5 text-xs font-semibold text-white shadow-sm shadow-[#0A1B36]/20 transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-[#C59B43]/50 focus-visible:outline-none active:scale-[0.98]"
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[#142B49] hover:bg-[#1D3B60] px-5 text-xs font-semibold text-white shadow-sm shadow-[#142B49]/20 transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-[#C5A46D]/50 focus-visible:outline-none active:scale-[0.98]"
             >
               <span>ถัดไป</span>
               <svg
-                className="h-3.5 w-3.5 text-[#E2C275]"
+                className="h-3.5 w-3.5 text-[#C5A46D]"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"

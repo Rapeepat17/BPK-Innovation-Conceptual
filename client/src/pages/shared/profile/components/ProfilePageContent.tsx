@@ -25,7 +25,7 @@ export default function ProfilePageContent() {
           onClick={() => setActiveTab("info")}
           className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
             activeTab === "info"
-              ? "bg-gradient-to-r from-[#071c3a] to-[#12396b] text-white shadow-md shadow-[#071c3a]/25"
+              ? "bg-[#142B49] hover:bg-[#1D3B60] text-white shadow-md shadow-[#142B49]/25"
               : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
           }`}
         >
@@ -49,7 +49,7 @@ export default function ProfilePageContent() {
           onClick={() => setActiveTab("security")}
           className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
             activeTab === "security"
-              ? "bg-gradient-to-r from-[#071c3a] to-[#12396b] text-white shadow-md shadow-[#071c3a]/25"
+              ? "bg-[#142B49] hover:bg-[#1D3B60] text-white shadow-md shadow-[#142B49]/25"
               : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
           }`}
         >

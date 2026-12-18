@@ -9,21 +9,15 @@ export default function SubmissionBannerCard({
 }: SubmissionBannerCardProps) {
   return (
     <div className="bpk-executive-surface relative overflow-hidden p-6 text-white sm:p-7">
-      {/* Delicate Champagne Gold Top Accent */}
+      {/* Top Ruby Red & Champagne Gold Accent */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#E2C275]/80 to-transparent"
-      />
-
-      {/* Soft Executive Gold Ambient Sheen */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-16 -right-16 h-52 w-52 rounded-full bg-[radial-gradient(circle,rgba(226,194,117,0.18)_0%,rgba(16,42,80,0)_70%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#C62845] via-[#C62845]/80 to-[#C5A46D]"
       />
 
       <div className="relative z-10">
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#E2C275]/30 bg-white/[0.07] px-3.5 py-1 text-xs font-semibold text-[#E2C275]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#E2C275]" />
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold text-white/95">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#C62845]" />
           PDCA Quality Center
         </span>
 
@@ -38,12 +32,10 @@ export default function SubmissionBannerCard({
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link
             to={authTarget}
-            className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-[#0A1B36] shadow-md shadow-black/15 transition hover:bg-[#FBF6EC] focus-visible:ring-2 focus-visible:ring-[#E2C275] focus-visible:outline-none active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#C62845] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#A91F39] focus-visible:ring-2 focus-visible:ring-[#C5A46D] focus-visible:outline-none active:scale-[0.98]"
           >
             <span>เข้าสู่ระบบส่งผลงาน</span>
-            <span aria-hidden="true" className="text-[#9E7829]">
-              →
-            </span>
+            <span aria-hidden="true">→</span>
           </Link>
 
           <Link
@@ -55,7 +47,7 @@ export default function SubmissionBannerCard({
                 target.scrollIntoView({ behavior: "smooth" });
               }
             }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-5 py-2.5 text-xs font-semibold text-white transition hover:border-[#E2C275]/50 hover:bg-white/[0.14] focus-visible:ring-2 focus-visible:ring-[#E2C275] focus-visible:outline-none active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white transition hover:border-white/40 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none active:scale-[0.98]"
           >
             <span>ตรวจสอบสถานะผลงาน</span>
           </Link>

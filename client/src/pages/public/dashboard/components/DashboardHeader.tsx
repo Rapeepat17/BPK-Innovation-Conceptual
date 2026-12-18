@@ -53,9 +53,9 @@ export default function DashboardHeader({
   return (
     <div className="flex flex-col justify-between gap-5 pb-2 md:flex-row md:items-end">
       <div className="flex items-start gap-4">
-        <div className="relative flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0A1B36] to-[#173A6E] text-white shadow-lg shadow-[#0A1B36]/20 ring-1 ring-[#C59B43]/30">
+        <div className="relative flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#142B49] text-white shadow-lg shadow-[#142B49]/20 ring-1 ring-[#C5A46D]/30">
           <svg
-            className="h-5 w-5 text-[#E2C275]"
+            className="h-5 w-5 text-[#C5A46D]"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -73,18 +73,18 @@ export default function DashboardHeader({
 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="h-[2px] w-4 rounded-full bg-[#C59B43]" />
-            <p className="text-xs font-semibold tracking-wider text-[#9E7829] uppercase">
+            <span className="h-[2px] w-4 rounded-full bg-[#C5A46D]" />
+            <p className="text-xs font-semibold tracking-wider text-[#C62845] uppercase">
               ศูนย์พัฒนาคุณภาพโรงพยาบาล · PDCA Quality Center
             </p>
-            <span className="inline-flex items-center rounded-full border border-[#C59B43]/30 bg-[#FBF6EC] px-2.5 py-0.5 text-[11px] font-bold text-[#8C691F] tabular-nums">
+            <span className="inline-flex items-center rounded-full border border-[#C5A46D]/30 bg-[#FCECEF] px-2.5 py-0.5 text-[11px] font-bold text-[#C62845] tabular-nums">
               FY {activeYearLabel}
             </span>
           </div>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0F1C33] sm:text-[32px] sm:leading-tight">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#1B2D40] sm:text-[32px] sm:leading-tight">
             แดชบอร์ดภาพรวมผลงานคุณภาพ
           </h1>
-          <p className="mt-1 text-sm text-[#5B6B82]">
+          <p className="mt-1 text-sm text-[#64748B]">
             สรุปสถิติโครงการพัฒนาคุณภาพ ความคืบหน้าตามวงจร PDCA และผลการดำเนินงานรายหน่วยงาน
           </p>
         </div>
@@ -99,14 +99,14 @@ export default function DashboardHeader({
             aria-expanded={isYearMenuOpen}
             aria-label="เลือกปีงบประมาณ"
             onClick={() => setIsYearMenuOpen((prev) => !prev)}
-            className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border bg-white px-4 text-xs font-semibold shadow-[0_4px_14px_-6px_rgba(10,27,54,0.12)] transition focus-visible:ring-2 focus-visible:ring-[#C59B43]/40 focus-visible:outline-none ${
+            className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border bg-white px-4 text-xs font-semibold shadow-[0_4px_14px_-6px_rgba(10,27,54,0.12)] transition focus-visible:ring-2 focus-visible:ring-[#C5A46D]/40 focus-visible:outline-none ${
               isYearMenuOpen
-                ? "border-[#C59B43] text-[#0F1C33] ring-4 ring-[#C59B43]/15"
-                : "border-[#102A50]/10 text-[#0F1C33] hover:border-[#C59B43]/50"
+                ? "border-[#C5A46D] text-[#1B2D40] ring-4 ring-[#C5A46D]/15"
+                : "border-[#142B49]/10 text-[#1B2D40] hover:border-[#C5A46D]/50"
             }`}
           >
             <svg
-              className="h-4 w-4 text-[#9E7829]"
+              className="h-4 w-4 text-[#C62845]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -120,13 +120,13 @@ export default function DashboardHeader({
               <line x1="8" x2="8" y1="2" y2="6" />
               <line x1="3" x2="21" y1="10" y2="10" />
             </svg>
-            <span className="text-[#5B6B82]">ปีงบประมาณ</span>
-            <span className="font-bold text-[#102A50] tabular-nums">
+            <span className="text-[#64748B]">ปีงบประมาณ</span>
+            <span className="font-bold text-[#142B49] tabular-nums">
               {activeYearLabel}
             </span>
             <svg
-              className={`h-3.5 w-3.5 text-[#5B6B82] transition-transform duration-200 ${
-                isYearMenuOpen ? "rotate-180 text-[#102A50]" : ""
+              className={`h-3.5 w-3.5 text-[#64748B] transition-transform duration-200 ${
+                isYearMenuOpen ? "rotate-180 text-[#142B49]" : ""
               }`}
               viewBox="0 0 24 24"
               fill="none"
@@ -144,7 +144,7 @@ export default function DashboardHeader({
             <div
               role="listbox"
               aria-label="รายการปีงบประมาณ"
-              className="animate-pdca-enter absolute right-0 z-30 mt-2 w-40 overflow-hidden rounded-2xl border border-[#102A50]/10 bg-white p-1.5 shadow-xl shadow-[#0A1B36]/12"
+              className="animate-pdca-enter absolute right-0 z-30 mt-2 w-40 overflow-hidden rounded-2xl border border-[#142B49]/10 bg-white p-1.5 shadow-xl shadow-[#142B49]/12"
             >
               <div className="space-y-0.5">
                 {availableFiscalYears.map((year) => {
@@ -161,14 +161,14 @@ export default function DashboardHeader({
                       }}
                       className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2 text-xs font-semibold tabular-nums transition ${
                         isSelected
-                          ? "bg-[#102A50] text-white"
-                          : "text-[#0F1C33] hover:bg-[#F6F8FC]"
+                          ? "bg-[#142B49] text-white"
+                          : "text-[#1B2D40] hover:bg-[#F5F6F8]"
                       }`}
                     >
                       <span>ปี {toChristianYear(year)}</span>
                       {isSelected && (
                         <svg
-                          className="h-3.5 w-3.5 text-[#E2C275]"
+                          className="h-3.5 w-3.5 text-[#C5A46D]"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
@@ -193,11 +193,11 @@ export default function DashboardHeader({
           disabled={isRefreshing}
           title="รีเฟรชข้อมูล"
           aria-label="รีเฟรชข้อมูล"
-          className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#102A50]/10 bg-white px-4 text-xs font-semibold text-[#0F1C33] shadow-[0_4px_14px_-6px_rgba(10,27,54,0.12)] transition hover:border-[#C59B43]/50 hover:bg-[#FBF6EC]/40 focus-visible:ring-2 focus-visible:ring-[#C59B43]/40 focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#142B49]/10 bg-white px-4 text-xs font-semibold text-[#1B2D40] shadow-[0_4px_14px_-6px_rgba(10,27,54,0.12)] transition hover:border-[#C5A46D]/50 hover:bg-[#FCECEF]/40 focus-visible:ring-2 focus-visible:ring-[#C5A46D]/40 focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <svg
-            className={`h-4 w-4 text-[#5B6B82] ${
-              isRefreshing ? "animate-spin text-[#2563EB]" : ""
+            className={`h-4 w-4 text-[#64748B] ${
+              isRefreshing ? "animate-spin text-[#274766]" : ""
             }`}
             viewBox="0 0 24 24"
             fill="none"

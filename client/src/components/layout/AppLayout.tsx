@@ -7,7 +7,7 @@ export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-slate-50">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#F5F6F8] text-[#1B2D40]">
       <Topbar onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
 
       <div className="flex min-h-0 flex-1">

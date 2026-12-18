@@ -298,7 +298,7 @@ export default function WorkingTeamOverviewCard({
                       <td className="py-3.5 pr-4 whitespace-nowrap">
                         <Link
                           to={`/admin/projects/${project.projectId}`}
-                          className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600 hover:bg-rose-100"
+                          className="rounded-lg border border-[#C62845]/25 bg-[#FCECEF] px-2.5 py-0.5 text-xs font-bold text-[#C62845] hover:bg-rose-100"
                         >
                           {project.projectCode}
                         </Link>

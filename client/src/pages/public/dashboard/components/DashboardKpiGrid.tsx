@@ -37,8 +37,8 @@ function YoyBadge({
   const badgeColor = isPositive
     ? "bg-emerald-50 text-[#059669]"
     : isNegative
-    ? "bg-rose-50 text-[#D92638]"
-    : "bg-slate-100 text-[#5B6B82]";
+    ? "bg-rose-50 text-[#C62845]"
+    : "bg-slate-100 text-[#64748B]";
   const sign = isPositive ? "+" : "";
   const pctText =
     typeof percent === "number" ? ` (${sign}${percent}%)` : "";
@@ -91,11 +91,11 @@ export default function DashboardKpiGrid({
 
         <div className="relative flex items-start justify-between gap-3">
           <div>
-            <p className="text-[13px] font-semibold text-[#5B6B82]">
+            <p className="text-[13px] font-semibold text-[#64748B]">
               โครงการทั้งหมดในระบบ
             </p>
             <div className="mt-3 flex flex-wrap items-baseline gap-2">
-              <span className="text-[34px] leading-none font-bold tracking-tight text-[#0F1C33] tabular-nums">
+              <span className="text-[34px] leading-none font-bold tracking-tight text-[#1B2D40] tabular-nums">
                 {totalAnim}
               </span>
               <YoyBadge
@@ -107,7 +107,7 @@ export default function DashboardKpiGrid({
             </div>
           </div>
 
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0A1B36] to-[#173A6E] text-[#E2C275] shadow-md shadow-[#0A1B36]/15 transition-transform duration-200 group-hover:scale-105">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#142B49] text-[#C5A46D] shadow-md shadow-[#142B49]/15 transition-transform duration-200 group-hover:scale-105">
             <svg
               className="h-5 w-5"
               viewBox="0 0 24 24"
@@ -123,8 +123,8 @@ export default function DashboardKpiGrid({
         </div>
 
         <div className="relative mt-5 flex items-center justify-between gap-2 text-xs">
-          <span className="text-[#5B6B82]">รวมทุกขั้นตอน PDCA</span>
-          <span className="shrink-0 font-semibold text-[#9E7829] transition group-hover:translate-x-0.5 group-hover:text-[#102A50]">
+          <span className="text-[#64748B]">รวมทุกขั้นตอน PDCA</span>
+          <span className="shrink-0 font-semibold text-[#C62845] transition group-hover:translate-x-0.5 group-hover:text-[#142B49]">
             เช็คสถานะ →
           </span>
         </div>
@@ -139,11 +139,11 @@ export default function DashboardKpiGrid({
 
         <div className="relative flex items-start justify-between gap-3">
           <div>
-            <p className="text-[13px] font-semibold text-[#5B6B82]">
+            <p className="text-[13px] font-semibold text-[#64748B]">
               กำลังดำเนินการ
             </p>
             <div className="mt-3 flex flex-wrap items-baseline gap-2">
-              <span className="text-[34px] leading-none font-bold tracking-tight text-[#2563EB] tabular-nums">
+              <span className="text-[34px] leading-none font-bold tracking-tight text-[#274766] tabular-nums">
                 {inProgressAnim}
               </span>
               <YoyBadge
@@ -154,7 +154,7 @@ export default function DashboardKpiGrid({
             </div>
           </div>
 
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#2563EB] ring-1 ring-blue-100 transition-transform duration-200 group-hover:scale-105">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#274766] ring-1 ring-blue-100 transition-transform duration-200 group-hover:scale-105">
             <svg
               className="h-5 w-5"
               viewBox="0 0 24 24"
@@ -171,8 +171,8 @@ export default function DashboardKpiGrid({
         </div>
 
         <div className="relative mt-5 flex items-center justify-between gap-2 text-xs">
-          <span className="text-[#5B6B82]">อยู่ระหว่างดำเนินงาน</span>
-          <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB]">
+          <span className="text-[#64748B]">อยู่ระหว่างดำเนินงาน</span>
+          <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#274766]">
             PLAN · DO · STUDY
           </span>
         </div>
@@ -187,11 +187,11 @@ export default function DashboardKpiGrid({
 
         <div className="relative flex items-start justify-between gap-3">
           <div>
-            <p className="text-[13px] font-semibold text-[#5B6B82]">
+            <p className="text-[13px] font-semibold text-[#64748B]">
               รอการพิจารณา
             </p>
             <div className="mt-3 flex flex-wrap items-baseline gap-2">
-              <span className="text-[34px] leading-none font-bold tracking-tight text-[#B47B17] tabular-nums">
+              <span className="text-[34px] leading-none font-bold tracking-tight text-[#C62845] tabular-nums">
                 {pendingAnim}
               </span>
               <YoyBadge
@@ -202,7 +202,7 @@ export default function DashboardKpiGrid({
             </div>
           </div>
 
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FBF6EC] text-[#C59B43] ring-1 ring-[#C59B43]/25 transition-transform duration-200 group-hover:scale-105">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FCECEF] text-[#C5A46D] ring-1 ring-[#C5A46D]/25 transition-transform duration-200 group-hover:scale-105">
             <svg
               className="h-5 w-5"
               viewBox="0 0 24 24"
@@ -219,8 +219,8 @@ export default function DashboardKpiGrid({
         </div>
 
         <div className="relative mt-5 flex items-center justify-between gap-2 text-xs">
-          <span className="text-[#5B6B82]">รอตรวจรับและประเมิน</span>
-          <span className="shrink-0 rounded-full bg-[#FBF6EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#8C691F] tabular-nums">
+          <span className="text-[#64748B]">รอตรวจรับและประเมิน</span>
+          <span className="shrink-0 rounded-full bg-[#FCECEF] px-2.5 py-0.5 text-[11px] font-semibold text-[#C62845] tabular-nums">
             แก้ไข {summary.revisionRequiredCount}
           </span>
         </div>
@@ -235,7 +235,7 @@ export default function DashboardKpiGrid({
 
         <div className="relative flex items-start justify-between gap-3">
           <div>
-            <p className="text-[13px] font-semibold text-[#5B6B82]">
+            <p className="text-[13px] font-semibold text-[#64748B]">
               ปิดโครงการแล้ว
             </p>
             <div className="mt-3 flex flex-wrap items-baseline gap-2">
@@ -267,7 +267,7 @@ export default function DashboardKpiGrid({
         </div>
 
         <div className="relative mt-5 flex items-center justify-between gap-2 text-xs">
-          <span className="text-[#5B6B82]">เสร็จสิ้นสมบูรณ์ตามเกณฑ์</span>
+          <span className="text-[#64748B]">เสร็จสิ้นสมบูรณ์ตามเกณฑ์</span>
           <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#059669] tabular-nums">
             {closureRateAnim.toFixed(1)}%
           </span>

@@ -142,7 +142,7 @@ export default function ChangeOwnerModal({
               <div className="h-14 animate-pulse rounded-xl bg-slate-100" />
             </div>
           ) : loadError ? (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700">
+            <div className="rounded-xl border border-[#C62845]/25 bg-[#FCECEF] p-3 text-xs font-semibold text-[#C62845]">
               {loadError}
             </div>
           ) : selectableOwners.length === 0 ? (
@@ -220,7 +220,7 @@ export default function ChangeOwnerModal({
           )}
 
           {submitError && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+            <div className="rounded-xl border border-[#C62845]/25 bg-[#FCECEF] px-3 py-2 text-xs font-semibold text-[#C62845]">
               {submitError}
             </div>
           )}
@@ -242,7 +242,7 @@ export default function ChangeOwnerModal({
                 selectableOwners.length === 0 ||
                 !selectedOwnerId
               }
-              className="cursor-pointer rounded-xl bg-[#0A2540] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#10355B] disabled:cursor-not-allowed disabled:opacity-50"
+              className="cursor-pointer rounded-xl bg-[#142B49] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#10355B] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSaving ? "กำลังบันทึก..." : "ยืนยันการเปลี่ยน"}
             </button>

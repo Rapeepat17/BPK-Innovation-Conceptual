@@ -45,7 +45,7 @@ export default function FiscalYearComparisonCard({
 
         <div className="flex items-center gap-4 text-xs font-semibold text-slate-600">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-xs bg-[#071c3a]" />
+            <span className="h-2.5 w-2.5 rounded-xs bg-[#142B49]" />
             ส่งทั้งหมด
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -85,7 +85,7 @@ export default function FiscalYearComparisonCard({
                   </span>
                   <div
                     className={`w-8 rounded-t-lg transition-all duration-500 ${
-                      item.totalProjects > 0 ? "bg-[#071c3a]" : "bg-slate-200"
+                      item.totalProjects > 0 ? "bg-[#142B49]" : "bg-slate-200"
                     }`}
                     style={{
                       height:

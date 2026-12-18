@@ -141,7 +141,7 @@ export default function ProjectTypesSettingsTab() {
       </div>
 
       {error && (
-        <div className="mt-4 flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-700">
+        <div className="mt-4 flex items-center justify-between rounded-xl border border-[#C62845]/25 bg-[#FCECEF] px-4 py-2.5 text-sm font-medium text-[#C62845]">
           <span>{error}</span>
           <button
             type="button"
@@ -165,7 +165,7 @@ export default function ProjectTypesSettingsTab() {
         <button
           type="submit"
           disabled={submitting || !normalizedInput || Boolean(exactDuplicate)}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#142B49] px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-white shadow-xs transition hover:bg-[#1D3B60] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <svg
             className="h-4 w-4"
@@ -184,7 +184,7 @@ export default function ProjectTypesSettingsTab() {
       </form>
 
       {exactDuplicate && (
-        <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
+        <div className="mt-3 rounded-xl border border-[#C62845]/25 bg-[#FCECEF] px-4 py-2.5 text-xs font-medium text-[#C62845]">
           มีประเภทโครงการ &ldquo;{exactDuplicate.typeName}&rdquo; อยู่ในระบบแล้ว ไม่สามารถเพิ่มซ้ำได้
         </div>
       )}

@@ -173,7 +173,7 @@ export default function AdminProjectTrackerCard({
                                 : "text-slate-700 hover:bg-slate-50"
                             }`}
                           >
-                            <span className="shrink-0 font-bold text-rose-600">
+                            <span className="shrink-0 font-bold text-[#C62845]">
                               {p.projectCode}
                             </span>
                             <span className="min-w-0 flex-1 truncate">

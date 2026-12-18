@@ -124,7 +124,7 @@ export default function ProfileInfoForm({ user }: ProfileInfoFormProps) {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         {errorMessage && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+          <div className="rounded-xl border border-[#C62845]/25 bg-[#FCECEF] px-4 py-3 text-sm font-medium text-[#C62845]">
             {errorMessage}
           </div>
         )}
@@ -275,7 +275,7 @@ export default function ProfileInfoForm({ user }: ProfileInfoFormProps) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="cursor-pointer rounded-xl bg-[#142B49] px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#1D3B60] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? "กำลังบันทึก..." : "บันทึกข้อมูลโปรไฟล์"}
           </button>

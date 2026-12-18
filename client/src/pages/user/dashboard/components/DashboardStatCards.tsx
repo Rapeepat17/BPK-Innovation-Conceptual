@@ -96,7 +96,7 @@ export default function DashboardStatCards({
           <span className="text-xs font-medium text-slate-500">
             ต้องปรับปรุง
           </span>
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-[#C62845]">
             <svg
               className="h-4 w-4"
               viewBox="0 0 24 24"
@@ -112,7 +112,7 @@ export default function DashboardStatCards({
             </svg>
           </span>
         </div>
-        <p className="mt-3 text-2xl font-bold text-rose-600">
+        <p className="mt-3 text-2xl font-bold text-[#C62845]">
           {isLoading ? "-" : needsRevision}
         </p>
       </div>

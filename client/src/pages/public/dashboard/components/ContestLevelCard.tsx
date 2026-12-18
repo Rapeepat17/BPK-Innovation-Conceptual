@@ -7,8 +7,8 @@ interface ContestLevelCardProps {
 
 const LEVEL_BAR_COLORS = [
   "bg-slate-400",
-  "bg-[#2563EB]",
-  "bg-gradient-to-r from-[#102A50] to-[#C59B43]",
+  "bg-[#274766]",
+  "bg-gradient-to-r from-[#142B49] to-[#C5A46D]",
 ];
 
 export default function ContestLevelCard({
@@ -21,7 +21,7 @@ export default function ContestLevelCard({
     <div className="bpk-card p-6 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FBF6EC] text-[#C59B43] ring-1 ring-[#C59B43]/25">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FCECEF] text-[#C5A46D] ring-1 ring-[#C5A46D]/25">
             <svg
               className="h-4 w-4"
               viewBox="0 0 24 24"
@@ -40,10 +40,10 @@ export default function ContestLevelCard({
             </svg>
           </span>
           <div>
-            <h2 className="text-base font-bold tracking-tight text-[#0F1C33]">
+            <h2 className="text-base font-bold tracking-tight text-[#1B2D40]">
               ผลงานส่งประกวดและระดับการประเมิน
             </h2>
-            <p className="text-xs text-[#5B6B82]">
+            <p className="text-xs text-[#64748B]">
               สรุปจำนวนผลงานที่ผ่านเกณฑ์และระดับการพิจารณารายโครงการ
             </p>
           </div>
@@ -53,18 +53,18 @@ export default function ContestLevelCard({
       <div className="mt-6 grid gap-5 lg:grid-cols-12">
         {/* Left: 2 Contest Highlight Cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5">
-          <div className="flex flex-col justify-between rounded-2xl bg-[#F6F8FC] p-5">
+          <div className="flex flex-col justify-between rounded-2xl bg-[#F5F6F8] p-5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#0F1C33]">
+              <span className="text-xs font-semibold text-[#1B2D40]">
                 ผ่านเกณฑ์ส่งประกวด
               </span>
-              <span className="h-2 w-2 rounded-full bg-[#2563EB]" />
+              <span className="h-2 w-2 rounded-full bg-[#274766]" />
             </div>
             <div className="mt-4">
-              <p className="text-3xl font-bold text-[#0F1C33] tabular-nums">
+              <p className="text-3xl font-bold text-[#1B2D40] tabular-nums">
                 {eligibleAnim}
               </p>
-              <p className="mt-1 text-xs text-[#5B6B82]">
+              <p className="mt-1 text-xs text-[#64748B]">
                 โครงการที่ได้สิทธิ์เข้าเกณฑ์
               </p>
             </div>
@@ -89,17 +89,17 @@ export default function ContestLevelCard({
         </div>
 
         {/* Right: Program Level Breakdown */}
-        <div className="flex flex-col justify-center space-y-4 rounded-2xl bg-[#F6F8FC] p-5 lg:col-span-7">
+        <div className="flex flex-col justify-center space-y-4 rounded-2xl bg-[#F5F6F8] p-5 lg:col-span-7">
           {contestSummary.programLevels.map((level, idx) => {
             const barClass = LEVEL_BAR_COLORS[idx % LEVEL_BAR_COLORS.length];
             return (
               <div key={level.levelCode}>
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="font-semibold text-[#0F1C33]">
+                  <span className="font-semibold text-[#1B2D40]">
                     {level.levelLabel}
                   </span>
-                  <span className="text-[#5B6B82] tabular-nums">
-                    <strong className="font-bold text-[#0F1C33]">
+                  <span className="text-[#64748B] tabular-nums">
+                    <strong className="font-bold text-[#1B2D40]">
                       {level.count}
                     </strong>{" "}
                     ({level.percentage}%)

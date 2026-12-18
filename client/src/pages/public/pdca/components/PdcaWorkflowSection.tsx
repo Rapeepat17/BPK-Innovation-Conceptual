@@ -39,7 +39,7 @@ export default function PdcaWorkflowSection() {
   return (
     <section
       id="pdca"
-      className="scroll-mt-20 bg-gradient-to-b from-white via-[#FAFBFD] to-[#F6F8FC] pt-16 pb-12 sm:pt-20 sm:pb-16"
+      className="scroll-mt-20 bg-gradient-to-b from-white via-[#FFFFFF] to-[#F5F6F8] pt-16 pb-12 sm:pt-20 sm:pb-16"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >

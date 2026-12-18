@@ -120,7 +120,7 @@ export default function UserHistoryPage() {
             onClick={() => setStatusTab("ACTIVE")}
             className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
               statusTab === "ACTIVE"
-                ? "bg-[#0A2540] text-white shadow-2xs"
+                ? "bg-[#142B49] text-white shadow-2xs"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
             }`}
           >
@@ -132,7 +132,7 @@ export default function UserHistoryPage() {
             onClick={() => setStatusTab("CLOSED")}
             className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
               statusTab === "CLOSED"
-                ? "bg-[#0A2540] text-white shadow-2xs"
+                ? "bg-[#142B49] text-white shadow-2xs"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
             }`}
           >
@@ -144,7 +144,7 @@ export default function UserHistoryPage() {
             onClick={() => setStatusTab("ALL")}
             className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
               statusTab === "ALL"
-                ? "bg-[#0A2540] text-white shadow-2xs"
+                ? "bg-[#142B49] text-white shadow-2xs"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
             }`}
           >
@@ -171,12 +171,12 @@ export default function UserHistoryPage() {
           ))}
         </div>
       ) : error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-center">
-          <p className="text-sm font-semibold text-rose-700">{error}</p>
+        <div className="rounded-2xl border border-[#C62845]/25 bg-[#FCECEF] p-6 text-center">
+          <p className="text-sm font-semibold text-[#C62845]">{error}</p>
           <button
             type="button"
             onClick={() => void loadData()}
-            className="mt-3 cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700"
+            className="mt-3 cursor-pointer rounded-xl bg-[#C62845] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#A91F39]"
           >
             ลองใหม่อีกครั้ง
           </button>

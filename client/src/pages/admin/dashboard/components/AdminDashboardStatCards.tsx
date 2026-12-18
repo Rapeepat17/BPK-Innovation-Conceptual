@@ -18,20 +18,20 @@ export default function AdminDashboardStatCards({
       <div className="bpk-card-interactive relative flex flex-col justify-between overflow-hidden p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="text-[13px] font-semibold text-[#5B6B82]">
+            <span className="text-[13px] font-semibold text-[#64748B]">
               โครงการทั้งหมดในระบบ
             </span>
             <div className="mt-3">
               {isLoading ? (
                 <div className="h-9 w-14 animate-pulse rounded-lg bg-slate-100" />
               ) : (
-                <p className="text-[34px] leading-none font-bold tracking-tight text-[#0F1C33] tabular-nums">
+                <p className="text-[34px] leading-none font-bold tracking-tight text-[#1B2D40] tabular-nums">
                   {totalProjects}
                 </p>
               )}
             </div>
           </div>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0A1B36] to-[#173A6E] text-[#E2C275] shadow-md shadow-[#0A1B36]/15">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#142B49] text-[#C5A46D] shadow-md shadow-[#142B49]/15">
             <svg
               className="h-5 w-5"
               viewBox="0 0 24 24"
@@ -45,26 +45,26 @@ export default function AdminDashboardStatCards({
             </svg>
           </span>
         </div>
-        <p className="mt-4 text-xs text-[#5B6B82]">รวมโครงการทุกขั้นตอน PDCA</p>
+        <p className="mt-4 text-xs text-[#64748B]">รวมโครงการทุกขั้นตอน PDCA</p>
       </div>
 
       <div className="bpk-card-interactive relative flex flex-col justify-between overflow-hidden p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="text-[13px] font-semibold text-[#5B6B82]">
+            <span className="text-[13px] font-semibold text-[#64748B]">
               กำลังดำเนินการ
             </span>
             <div className="mt-3">
               {isLoading ? (
                 <div className="h-9 w-14 animate-pulse rounded-lg bg-slate-100" />
               ) : (
-                <p className="text-[34px] leading-none font-bold tracking-tight text-[#2563EB] tabular-nums">
+                <p className="text-[34px] leading-none font-bold tracking-tight text-[#274766] tabular-nums">
                   {inProgressCount}
                 </p>
               )}
             </div>
           </div>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#2563EB] ring-1 ring-blue-100">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#274766] ring-1 ring-blue-100">
             <svg
               className="h-5 w-5"
               viewBox="0 0 24 24"
@@ -79,7 +79,7 @@ export default function AdminDashboardStatCards({
             </svg>
           </span>
         </div>
-        <p className="mt-4 text-xs text-[#5B6B82]">
+        <p className="mt-4 text-xs text-[#64748B]">
           อยู่ระหว่าง PLAN · DO · STUDY
         </p>
       </div>
@@ -87,7 +87,7 @@ export default function AdminDashboardStatCards({
       <div className="bpk-card-interactive relative flex flex-col justify-between overflow-hidden p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="text-[13px] font-semibold text-[#5B6B82]">
+            <span className="text-[13px] font-semibold text-[#64748B]">
               ปิดโครงการแล้ว
             </span>
             <div className="mt-3">
@@ -115,7 +115,7 @@ export default function AdminDashboardStatCards({
             </svg>
           </span>
         </div>
-        <p className="mt-4 text-xs text-[#5B6B82]">
+        <p className="mt-4 text-xs text-[#64748B]">
           ผ่านการพิจารณาและปิดโครงการแล้ว
         </p>
       </div>
@@ -123,20 +123,20 @@ export default function AdminDashboardStatCards({
       <div className="bpk-card-interactive relative flex flex-col justify-between overflow-hidden p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="text-[13px] font-semibold text-[#5B6B82]">
+            <span className="text-[13px] font-semibold text-[#64748B]">
               ส่งประกวดแล้ว
             </span>
             <div className="mt-3">
               {isLoading ? (
                 <div className="h-9 w-14 animate-pulse rounded-lg bg-slate-100" />
               ) : (
-                <p className="text-[34px] leading-none font-bold tracking-tight text-[#B47B17] tabular-nums">
+                <p className="text-[34px] leading-none font-bold tracking-tight text-[#C62845] tabular-nums">
                   {contestSubmittedCount}
                 </p>
               )}
             </div>
           </div>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FBF6EC] text-[#C59B43] ring-1 ring-[#C59B43]/25">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FCECEF] text-[#C5A46D] ring-1 ring-[#C5A46D]/25">
             <svg
               className="h-5 w-5"
               viewBox="0 0 24 24"
@@ -151,7 +151,7 @@ export default function AdminDashboardStatCards({
             </svg>
           </span>
         </div>
-        <p className="mt-4 text-xs text-[#5B6B82]">
+        <p className="mt-4 text-xs text-[#64748B]">
           ยืนยันส่งต่อระดับองค์กร / ภายนอก
         </p>
       </div>

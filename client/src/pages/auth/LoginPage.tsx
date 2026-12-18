@@ -73,11 +73,11 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50/60 px-4 py-10">
-      <div className="pointer-events-none absolute -top-28 -left-28 h-80 w-80 rounded-full bg-[#0b1f3b]/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-28 -bottom-28 h-80 w-80 rounded-full bg-red-500/10 blur-3xl" />
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F5F6F8] px-4 py-10">
+      <div className="pointer-events-none absolute -top-28 -left-28 h-80 w-80 rounded-full bg-[#142B49]/8 blur-3xl" />
+      <div className="pointer-events-none absolute -right-28 -bottom-28 h-80 w-80 rounded-full bg-[#C62845]/10 blur-3xl" />
 
-      <div className="relative z-10 grid w-full max-w-[1000px] overflow-hidden rounded-3xl bg-white shadow-2xl shadow-slate-900/12 md:grid-cols-12">
+      <div className="relative z-10 grid w-full max-w-[1000px] overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-xl shadow-[#142B49]/10 md:grid-cols-12">
         <AuthWelcomePanel />
 
         {/* Right White Minimal Form Panel */}
@@ -97,25 +97,25 @@ export default function LoginPage() {
                   className="-my-2 h-16 w-auto object-contain"
                 />
               </div>
-              <div className="h-10 w-px shrink-0 bg-slate-200" />
-              <p className="text-xs font-bold leading-snug text-[#0b1f3b]">
+              <div className="h-10 w-px shrink-0 bg-[#E2E8F0]" />
+              <p className="text-xs font-bold leading-snug text-[#142B49]">
                 BPK&amp;DPK Innovation Conceptual
               </p>
             </div>
 
             {/* Greeting */}
             <div className="mt-7">
-              <h1 className="text-3xl font-bold tracking-tight text-[#0b1f3b]">
+              <h1 className="text-3xl font-bold tracking-tight text-[#142B49]">
                 ยินดีต้อนรับ
               </h1>
-              <p className="mt-1.5 text-sm text-slate-500">
+              <p className="mt-1.5 text-sm text-[#64748B]">
                 เข้าสู่ระบบเพื่อจัดการผลงานพัฒนาคุณภาพ
               </p>
             </div>
 
             {errorMessage && (
-              <div className="mt-5 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
+              <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#C62845]/25 bg-[#FCECEF] px-3.5 py-2.5 text-xs text-[#C62845]">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C62845]" />
                 <span>{errorMessage}</span>
               </div>
             )}
@@ -128,8 +128,8 @@ export default function LoginPage() {
             )}
 
             {hintMessage && (
-              <div className="mt-5 flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-[#0b1f3b]">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0b1f3b]" />
+              <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#142B49]/20 bg-[#EAF0F6] px-3.5 py-2.5 text-xs text-[#142B49]">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#142B49]" />
                 <span>{hintMessage}</span>
               </div>
             )}
@@ -159,7 +159,7 @@ export default function LoginPage() {
                   onChange={(e) => setEmployeeId(e.target.value)}
                   placeholder="Username"
                   aria-label="Username"
-                  className="w-full rounded-xl border border-slate-200 bg-white py-3 pr-4 pl-11 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#0b1f3b] focus:outline-none focus:ring-2 focus:ring-[#0b1f3b]/10"
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-white py-3 pr-4 pl-11 text-sm text-[#1B2D40] placeholder-[#94A3B8] transition focus:border-[#142B49] focus:outline-none focus:ring-2 focus:ring-[#142B49]/15"
                 />
               </div>
 
@@ -187,12 +187,12 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Password"
                     aria-label="Password"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pr-11 pl-11 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#0b1f3b] focus:outline-none focus:ring-2 focus:ring-[#0b1f3b]/10"
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-white py-3 pr-11 pl-11 text-sm text-[#1B2D40] placeholder-[#94A3B8] transition focus:border-[#142B49] focus:outline-none focus:ring-2 focus:ring-[#142B49]/15"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-4 text-slate-400 transition hover:text-[#0b1f3b]"
+                    className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-4 text-[#94A3B8] transition hover:text-[#142B49]"
                     aria-label={showPassword ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
                   >
                     {showPassword ? (
@@ -230,7 +230,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={handleForgotPassword}
-                    className="cursor-pointer text-xs font-medium text-[#0b1f3b]/70 transition hover:text-red-600"
+                    className="cursor-pointer text-xs font-medium text-[#274766] transition hover:text-[#C62845]"
                   >
                     ลืมรหัสผ่าน?
                   </button>
@@ -240,17 +240,17 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full cursor-pointer rounded-xl bg-gradient-to-r from-[#071c3a] to-[#12396b] px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#071c3a]/25 transition hover:from-[#0b2750] hover:to-[#184885] focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full cursor-pointer rounded-xl bg-[#142B49] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1D3B60] focus:outline-none focus:ring-2 focus:ring-[#C62845] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
               </button>
             </form>
 
-            <p className="mt-5 text-center text-xs text-slate-500">
+            <p className="mt-5 text-center text-xs text-[#64748B]">
               ยังไม่มีบัญชี?{" "}
               <Link
                 to="/register"
-                className="font-semibold text-[#0b1f3b] underline-offset-4 transition hover:text-red-600 hover:underline"
+                className="font-semibold text-[#C62845] underline-offset-4 transition hover:text-[#A91F39] hover:underline"
               >
                 สมัครสมาชิก
               </Link>

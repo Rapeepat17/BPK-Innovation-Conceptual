@@ -55,7 +55,7 @@ export default function PublicNavbar() {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-30 border-t-[3px] border-t-red-600 border-b border-slate-100 bg-white/95 shadow-xs backdrop-blur-xs">
+    <header className="sticky top-0 z-30 border-t-[3px] border-t-[#C62845] border-b border-[#E2E8F0] bg-white/95 shadow-xs backdrop-blur-xs">
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-6 px-6 py-4 lg:px-10">
         <Link to="/" className="flex shrink-0 items-center gap-3">
           <div className="flex shrink-0 items-center gap-2.5">
@@ -70,8 +70,8 @@ export default function PublicNavbar() {
               className="-my-1 h-12 w-auto object-contain mix-blend-multiply"
             />
           </div>
-          <span className="hidden h-7 w-px bg-slate-200 sm:inline-block" />
-          <span className="hidden whitespace-nowrap text-sm font-semibold text-slate-800 sm:inline">
+          <span className="hidden h-7 w-px bg-[#E2E8F0] sm:inline-block" />
+          <span className="hidden whitespace-nowrap text-sm font-bold text-[#142B49] sm:inline">
             BPK &amp; DPK Innovation Conceptual
           </span>
         </Link>
@@ -119,23 +119,22 @@ export default function PublicNavbar() {
                   const active = isPdcaItem
                     ? pathname === "/" && activeSection === "pdca"
                     : isTrackingItem
-                    ? (pathname === "/" && activeSection === "tracking") ||
+                      ? (pathname === "/" && activeSection === "tracking") ||
                       pathname === "/tracking"
-                    : isPortfolioItem
-                    ? (pathname === "/" && activeSection === "portfolio") ||
-                      pathname === "/portfolio"
-                    : isDashboardItem
-                    ? (pathname === "/" && activeSection === "dashboard") ||
-                      pathname === "/dashboard"
-                    : isHomeItem
-                    ? pathname === "/" && activeSection === "home"
-                    : isActive;
+                      : isPortfolioItem
+                        ? (pathname === "/" && activeSection === "portfolio") ||
+                        pathname === "/portfolio"
+                        : isDashboardItem
+                          ? (pathname === "/" && activeSection === "dashboard") ||
+                          pathname === "/dashboard"
+                          : isHomeItem
+                            ? pathname === "/" && activeSection === "home"
+                            : isActive;
 
-                  return `whitespace-nowrap text-[14px] font-semibold transition-colors ${
-                    active
-                      ? "text-red-500"
-                      : "text-slate-700 hover:text-slate-950"
-                  }`;
+                  return `relative py-1 whitespace-nowrap text-[14px] font-semibold transition-colors ${active
+                    ? "text-[#C62845] after:absolute after:inset-x-0 after:-bottom-1 after:h-[2.5px] after:rounded-full after:bg-[#C62845]"
+                    : "text-[#142B49]/80 hover:text-[#142B49]"
+                    }`;
                 }}
               >
                 {item.label}
@@ -148,7 +147,7 @@ export default function PublicNavbar() {
           <div
             role="group"
             aria-label="สลับภาษา"
-            className="inline-flex items-center rounded-full bg-red-50 p-1 ring-1 ring-red-200/80"
+            className="inline-flex items-center rounded-full bg-[#FCECEF] p-1 ring-1 ring-[#C62845]/20"
           >
             {(["TH", "EN"] as const).map((code) => {
               const isActive = lang === code;
@@ -158,11 +157,10 @@ export default function PublicNavbar() {
                   type="button"
                   onClick={() => setLang(code)}
                   aria-pressed={isActive}
-                  className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-all ${
-                    isActive
-                      ? "bg-red-600 text-white shadow-xs"
-                      : "text-red-600/80 hover:text-red-700"
-                  }`}
+                  className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-all ${isActive
+                    ? "bg-[#C62845] text-white shadow-xs"
+                    : "text-[#C62845]/80 hover:text-[#A91F39]"
+                    }`}
                 >
                   {code}
                 </button>
@@ -173,14 +171,14 @@ export default function PublicNavbar() {
           {isAuthenticated && user ? (
             <Link
               to={getDashboardPathByRole(user.role)}
-              className="whitespace-nowrap rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700"
+              className="whitespace-nowrap rounded-xl bg-[#142B49] px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1D3B60]"
             >
               แดชบอร์ดของฉัน
             </Link>
           ) : (
             <Link
               to="/login"
-              className="whitespace-nowrap rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700"
+              className="whitespace-nowrap rounded-xl bg-[#142B49] px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1D3B60]"
             >
               เข้าสู่ระบบ
             </Link>

@@ -164,7 +164,7 @@ export default function UsersTable({
                           ใช้งานปกติ
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-rose-700">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C62845]/25 bg-[#FCECEF] px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-[#C62845]">
                           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
                           ถูกระงับ
                         </span>
@@ -207,7 +207,7 @@ export default function UsersTable({
                           }
                           className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-40 ${
                             item.isActive
-                              ? "border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100"
+                              ? "border-[#C62845]/25 bg-[#FCECEF] text-[#C62845] hover:bg-rose-100"
                               : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
                           }`}
                         >

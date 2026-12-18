@@ -49,7 +49,7 @@ export default function DepartmentList({
               type="button"
               disabled={isDeleting}
               onClick={() => onDelete(dept)}
-              className="shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-500 transition hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-500 transition hover:bg-rose-50 hover:text-[#C62845] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isDeleting ? "กำลังลบ..." : "ลบ"}
             </button>

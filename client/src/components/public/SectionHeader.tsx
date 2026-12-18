@@ -14,18 +14,18 @@ export default function SectionHeader({
   badge,
 }: SectionHeaderProps) {
   return (
-    <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div className="max-w-2xl">
         <div className="inline-flex items-center gap-2.5">
-          <span className="h-[2px] w-5 rounded-full bg-[#C59B43]" />
-          <p className="text-xs font-semibold tracking-wider text-[#9E7829] uppercase">
+          <span className="h-[3px] w-6 rounded-full bg-[#C62845]" />
+          <p className="text-xs font-semibold tracking-wider text-[#C62845] uppercase">
             {eyebrow}
           </p>
         </div>
-        <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-[#0F1C33] sm:text-[32px] sm:leading-tight">
+        <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#142B49] sm:text-[30px] sm:leading-tight">
           {title}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#5B6B82] sm:text-[15px]">
+        <p className="mt-2 text-sm leading-relaxed text-[#64748B] sm:text-[15px]">
           {description}
         </p>
       </div>

@@ -117,12 +117,12 @@ export default function WorkingTeamDashboardPage() {
       </div>
 
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#C62845]/25 bg-[#FCECEF] px-5 py-4 text-sm text-[#C62845]">
           <span>{error}</span>
           <button
             type="button"
             onClick={() => void loadDashboard()}
-            className="cursor-pointer rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+            className="cursor-pointer rounded-xl bg-[#C62845] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#A91F39]"
           >
             ลองใหม่
           </button>
@@ -156,7 +156,7 @@ export default function WorkingTeamDashboardPage() {
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-slate-500">รอตรวจ PLAN</p>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-rose-600">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-[#C62845]">
               <svg
                 className="h-4 w-4"
                 viewBox="0 0 24 24"
@@ -171,7 +171,7 @@ export default function WorkingTeamDashboardPage() {
               </svg>
             </span>
           </div>
-          <p className="mt-3 text-2xl font-bold text-rose-600">
+          <p className="mt-3 text-2xl font-bold text-[#C62845]">
             {isLoading ? "–" : stats.pendingPlan}
           </p>
         </div>
@@ -246,7 +246,7 @@ export default function WorkingTeamDashboardPage() {
                   aria-label="เลือกโครงการ"
                   value={selectedProject.projectId}
                   onChange={(e) => setSelectedProjectId(e.target.value)}
-                  className="h-9 max-w-xs cursor-pointer appearance-none truncate rounded-xl border border-slate-200 bg-white pr-8 pl-3 text-xs font-semibold text-slate-700 focus:border-[#0A2540] focus:outline-none"
+                  className="h-9 max-w-xs cursor-pointer appearance-none truncate rounded-xl border border-slate-200 bg-white pr-8 pl-3 text-xs font-semibold text-slate-700 focus:border-[#142B49] focus:outline-none"
                 >
                   {projects.map((p) => (
                     <option key={p.projectId} value={p.projectId}>
@@ -369,7 +369,7 @@ export default function WorkingTeamDashboardPage() {
                 >
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-0.5 font-bold text-rose-600">
+                      <span className="rounded-lg border border-[#C62845]/25 bg-[#FCECEF] px-2 py-0.5 font-bold text-[#C62845]">
                         {project.projectCode}
                       </span>
                       <span
@@ -408,7 +408,7 @@ export default function WorkingTeamDashboardPage() {
 
                   <Link
                     to={`/working-team/assigned/${project.projectId}`}
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#1d63ed] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#1554d0]"
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#142B49] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#1D3B60]"
                   >
                     <span>{ctaLabel}</span>
                     <span aria-hidden="true">→</span>

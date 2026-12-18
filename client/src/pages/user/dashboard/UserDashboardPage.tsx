@@ -94,7 +94,7 @@ export default function UserDashboardPage() {
 
         <Link
           to="/user/submit"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1d63ed] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1554d0]"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#C62845] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#A91F39]"
         >
           <svg
             className="h-4 w-4"
@@ -117,12 +117,12 @@ export default function UserDashboardPage() {
       <DashboardStatCards {...stats} isLoading={isLoading} />
 
       {error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-center">
-          <p className="text-sm font-semibold text-rose-700">{error}</p>
+        <div className="rounded-2xl border border-[#C62845]/25 bg-[#FCECEF] p-6 text-center">
+          <p className="text-sm font-semibold text-[#C62845]">{error}</p>
           <button
             type="button"
             onClick={() => void loadData()}
-            className="mt-3 cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700"
+            className="mt-3 cursor-pointer rounded-xl bg-[#C62845] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#A91F39]"
           >
             ลองใหม่อีกครั้ง
           </button>

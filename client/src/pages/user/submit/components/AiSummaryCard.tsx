@@ -22,7 +22,7 @@ function getScoreBadgeClass(score: number): string {
   if (score >= 60) {
     return "bg-amber-50 text-amber-700 ring-1 ring-amber-200";
   }
-  return "bg-rose-50 text-rose-700 ring-1 ring-rose-200";
+  return "bg-rose-50 text-[#C62845] ring-1 ring-rose-200";
 }
 
 export default function AiSummaryCard({
@@ -242,7 +242,7 @@ export default function AiSummaryCard({
                 )}
 
                 {aiReview.missingFields.length > 0 && (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-4">
+                  <div className="rounded-xl border border-[#C62845]/25 bg-[#FCECEF]/50 p-4">
                     <div className="mb-2.5 flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-rose-900">
                         ข้อมูลที่ควรตรวจสอบหรือเพิ่มเติม

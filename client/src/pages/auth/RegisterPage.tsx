@@ -33,7 +33,7 @@ function PasswordVisibilityButton({
     <button
       type="button"
       onClick={onToggle}
-      className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3.5 text-slate-400 transition hover:text-[#0b1f3b]"
+      className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3.5 text-[#94A3B8] transition hover:text-[#142B49]"
       aria-label={visible ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
     >
       {visible ? (
@@ -229,11 +229,11 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50/60 px-4 py-10">
-      <div className="pointer-events-none absolute -top-28 -left-28 h-80 w-80 rounded-full bg-[#0b1f3b]/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-28 -bottom-28 h-80 w-80 rounded-full bg-red-500/10 blur-3xl" />
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F5F6F8] px-4 py-10">
+      <div className="pointer-events-none absolute -top-28 -left-28 h-80 w-80 rounded-full bg-[#142B49]/8 blur-3xl" />
+      <div className="pointer-events-none absolute -right-28 -bottom-28 h-80 w-80 rounded-full bg-[#C62845]/10 blur-3xl" />
 
-      <div className="relative z-10 grid w-full max-w-[1000px] overflow-hidden rounded-3xl bg-white shadow-2xl shadow-slate-900/12 md:grid-cols-12">
+      <div className="relative z-10 grid w-full max-w-[1000px] overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-xl shadow-[#142B49]/10 md:grid-cols-12">
         <AuthWelcomePanel />
 
         {/* Right White Minimal Form Panel */}
@@ -253,8 +253,8 @@ export default function RegisterPage() {
                   className="-my-2 h-16 w-auto object-contain"
                 />
               </div>
-              <div className="h-10 w-px shrink-0 bg-slate-200" />
-              <p className="text-xs font-bold leading-snug text-[#0b1f3b]">
+              <div className="h-10 w-px shrink-0 bg-[#E2E8F0]" />
+              <p className="text-xs font-bold leading-snug text-[#142B49]">
                 BPK&amp;DPK Innovation Conceptual
               </p>
             </div>
@@ -262,10 +262,10 @@ export default function RegisterPage() {
             {/* Heading & Step Indicator */}
             <div className="mt-6 flex items-end justify-between">
               <div>
-                <h1 className="text-2xl font-bold tracking-tight text-[#0b1f3b]">
+                <h1 className="text-2xl font-bold tracking-tight text-[#142B49]">
                   สมัครสมาชิก
                 </h1>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#64748B]">
                   {step === 1
                     ? "ขั้นตอนที่ 1/2 : ข้อมูลพนักงาน"
                     : "ขั้นตอนที่ 2/2 : ตั้งค่ารหัสผ่าน"}
@@ -275,20 +275,20 @@ export default function RegisterPage() {
               <div className="flex items-center gap-1.5">
                 <span
                   className={`h-2 rounded-full transition-all ${
-                    step === 1 ? "w-6 bg-[#0b1f3b]" : "w-2 bg-slate-300"
+                    step === 1 ? "w-6 bg-[#142B49]" : "w-2 bg-slate-300"
                   }`}
                 />
                 <span
                   className={`h-2 rounded-full transition-all ${
-                    step === 2 ? "w-6 bg-red-600" : "w-2 bg-slate-300"
+                    step === 2 ? "w-6 bg-[#C62845]" : "w-2 bg-slate-300"
                   }`}
                 />
               </div>
             </div>
 
             {errorMessage && (
-              <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />
+              <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#C62845]/25 bg-[#FCECEF] px-3.5 py-2.5 text-xs text-[#C62845]">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C62845]" />
                 <span>{errorMessage}</span>
               </div>
             )}
@@ -387,7 +387,7 @@ export default function RegisterPage() {
 
                 <button
                   type="submit"
-                  className="mt-2 w-full cursor-pointer rounded-xl bg-gradient-to-r from-[#071c3a] to-[#12396b] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-[#071c3a]/25 transition hover:from-[#0b2750] hover:to-[#184885] focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                  className="mt-2 w-full cursor-pointer rounded-xl bg-[#142B49] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1D3B60] focus:outline-none focus:ring-2 focus:ring-[#C62845] focus:ring-offset-2"
                 >
                   ถัดไป →
                 </button>
@@ -442,7 +442,7 @@ export default function RegisterPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full cursor-pointer rounded-xl bg-gradient-to-r from-[#071c3a] to-[#12396b] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-[#071c3a]/25 transition hover:from-[#0b2750] hover:to-[#184885] focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full cursor-pointer rounded-xl bg-[#C62845] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#A91F39] focus:outline-none focus:ring-2 focus:ring-[#142B49] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isSubmitting ? "กำลังสมัคร..." : "สมัครสมาชิก"}
                   </button>
@@ -452,7 +452,7 @@ export default function RegisterPage() {
                       setErrorMessage(null);
                       setStep(1);
                     }}
-                    className="w-full cursor-pointer rounded-xl py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-[#0b1f3b]"
+                    className="w-full cursor-pointer rounded-xl py-2 text-xs font-medium text-[#64748B] transition hover:bg-[#F5F6F8] hover:text-[#142B49]"
                   >
                     ← ย้อนกลับ
                   </button>
@@ -460,11 +460,11 @@ export default function RegisterPage() {
               </form>
             )}
 
-            <p className="mt-5 text-center text-xs text-slate-500">
+            <p className="mt-5 text-center text-xs text-[#64748B]">
               มีบัญชีอยู่แล้ว?{" "}
               <Link
                 to="/login"
-                className="font-semibold text-[#0b1f3b] underline-offset-4 transition hover:text-red-600 hover:underline"
+                className="font-semibold text-[#C62845] underline-offset-4 transition hover:text-[#A91F39] hover:underline"
               >
                 เข้าสู่ระบบ
               </Link>

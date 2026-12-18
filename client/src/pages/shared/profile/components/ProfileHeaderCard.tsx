@@ -27,7 +27,7 @@ export default function ProfileHeaderCard({ user }: ProfileHeaderCardProps) {
       <div className="relative z-10 px-6 pb-6 sm:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div className="-mt-11 flex h-22 w-22 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-gradient-to-br from-[#071c3a] to-[#12396b] text-slate-100 shadow-md sm:-mt-12">
+            <div className="-mt-11 flex h-22 w-22 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-[#142B49] text-slate-100 shadow-md sm:-mt-12">
               <svg
                 className="h-full w-full"
                 viewBox="0 0 100 100"

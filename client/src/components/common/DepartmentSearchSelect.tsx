@@ -121,7 +121,7 @@ export default function DepartmentSearchSelect({
         autoComplete="off"
         className={
           inputClassName ??
-          "h-10 w-full rounded-xl border border-slate-200 bg-white pr-9 pl-3.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#0b1f3b] focus:outline-none focus:ring-2 focus:ring-[#0b1f3b]/10"
+          "h-10 w-full rounded-xl border border-slate-200 bg-white pr-9 pl-3.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-[#142B49] focus:outline-none focus:ring-2 focus:ring-[#142B49]/10"
         }
       />
 

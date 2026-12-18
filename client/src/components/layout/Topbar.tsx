@@ -12,12 +12,12 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
   const [lang, setLang] = useState<"TH" | "EN">("TH");
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onToggleSidebar}
-          className="inline-flex cursor-pointer items-center justify-center rounded-lg p-2 text-slate-600 transition hover:bg-slate-100"
+          className="inline-flex cursor-pointer items-center justify-center rounded-lg p-2 text-[#142B49] transition hover:bg-[#EAF0F6]"
           aria-label="Toggle sidebar"
         >
           <svg
@@ -48,8 +48,8 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
               className="-my-1 h-11 w-auto object-contain mix-blend-multiply"
             />
           </div>
-          <div className="border-l border-slate-200 pl-3">
-            <p className="text-sm font-bold leading-tight text-slate-900">
+          <div className="border-l border-[#E2E8F0] pl-3">
+            <p className="text-sm font-bold leading-tight text-[#142B49]">
               BPK &amp; DPK Innovation Conceptual
             </p>
           </div>
@@ -60,7 +60,7 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
         <div
           role="group"
           aria-label="สลับภาษา"
-          className="inline-flex items-center rounded-full bg-red-50 p-1 ring-1 ring-red-200/80"
+          className="inline-flex items-center rounded-full bg-[#FCECEF] p-1 ring-1 ring-[#C62845]/20"
         >
           {(["TH", "EN"] as const).map((code) => {
             const isActive = lang === code;
@@ -72,8 +72,8 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
                 aria-pressed={isActive}
                 className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition-all ${
                   isActive
-                    ? "bg-red-600 text-white shadow-xs"
-                    : "text-red-600/80 hover:text-red-700"
+                    ? "bg-[#C62845] text-white shadow-xs"
+                    : "text-[#C62845]/80 hover:text-[#A91F39]"
                 }`}
               >
                 {code}
@@ -84,9 +84,13 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
 
         <button
           type="button"
-          className="relative inline-flex cursor-pointer items-center justify-center rounded-full p-2 text-slate-600 transition hover:bg-slate-100"
+          className="relative inline-flex cursor-pointer items-center justify-center rounded-full p-2 text-[#142B49] transition hover:bg-[#EAF0F6]"
           aria-label="การแจ้งเตือน"
         >
+          <span
+            aria-hidden="true"
+            className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#C62845] ring-2 ring-white"
+          />
           <svg
             className="h-5 w-5"
             viewBox="0 0 24 24"
@@ -101,8 +105,8 @@ export default function Topbar({ onToggleSidebar }: TopbarProps) {
           </svg>
         </button>
 
-        <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-slate-500 shadow-2xs">
+        <div className="flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F5F6F8] py-1 pl-1.5 pr-3">
+          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#142B49] text-white shadow-2xs">
             <svg
               className="h-4 w-4"
               viewBox="0 0 24 24"

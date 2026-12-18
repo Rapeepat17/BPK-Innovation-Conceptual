@@ -195,7 +195,7 @@ export default function UsersSettingsTab() {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white shadow-xs transition hover:bg-blue-700 active:scale-[0.99]"
+          className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#142B49] px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white shadow-xs transition hover:bg-[#1D3B60] active:scale-[0.99]"
         >
           <svg
             className="h-4 w-4"
@@ -240,7 +240,7 @@ export default function UsersSettingsTab() {
       </div>
 
       {error && (
-        <div className="flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+        <div className="flex items-center justify-between rounded-2xl border border-[#C62845]/25 bg-[#FCECEF] px-4 py-3 text-sm font-medium text-[#C62845]">
           <span>{error}</span>
           <button
             type="button"

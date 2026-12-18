@@ -87,7 +87,7 @@ export default function HeroCarousel() {
 
   return (
     <div className="relative lg:col-span-7">
-      <div className="pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-tr from-sky-400/20 via-blue-500/15 to-blue-600/20 opacity-80 blur-2xl" />
+      <div className="pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-tr from-[#274766]/25 via-[#142B49]/15 to-[#C62845]/18 opacity-80 blur-2xl" />
       <div
         className="animate-hero-float group relative overflow-hidden rounded-2xl border border-white/15 bg-slate-900/40 shadow-[0_28px_70px_-15px_rgba(2,6,23,0.9)] ring-1 ring-white/10"
         onMouseEnter={() => setIsPaused(true)}
@@ -99,9 +99,8 @@ export default function HeroCarousel() {
               key={slide.id}
               src={slide.src}
               alt={slide.alt}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
-                idx === activeSlide ? "opacity-100" : "opacity-0"
-              }`}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${idx === activeSlide ? "opacity-100" : "opacity-0"
+                }`}
             />
           ))}
         </div>
@@ -153,11 +152,10 @@ export default function HeroCarousel() {
               type="button"
               aria-label={`สไลด์ที่ ${idx + 1}`}
               onClick={() => setActiveSlide(idx)}
-              className={`h-1.5 cursor-pointer rounded-full transition-all ${
-                idx === activeSlide
-                  ? "w-5 bg-slate-900 ring-1 ring-white/70"
-                  : "w-1.5 bg-white/60 hover:bg-white"
-              }`}
+              className={`h-1.5 cursor-pointer rounded-full transition-all ${idx === activeSlide
+                ? "w-6 bg-[#C62845]"
+                : "w-1.5 bg-white/60 hover:bg-white"
+                }`}
             />
           ))}
         </div>

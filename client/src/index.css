@@ -1,98 +1,101 @@
 @import "tailwindcss";
 
 :root {
-  /* Executive Private Hospital Palette: Navy + Champagne Gold + Sapphire */
-  --color-navy-deep: #0a1b36;
-  --color-primary: #102a50;
-  --color-primary-hover: #183b6e;
-  --color-secondary: #2563eb;
-  --color-secondary-hover: #1d4ed8;
-  --color-gold: #c59b43;
-  --color-gold-light: #e2c275;
-  --color-gold-soft: #fbf6ec;
-  --color-accent: #d92638;
-  --color-success: #059669;
-  --color-warning: #d97706;
+  /* Premium Healthcare & Corporate Innovation Palette */
+  --primary: #142b49;
+  --primary-hover: #1d3b60;
+  --primary-light: #eaf0f6;
 
-  /* Airy Luxury Surfaces */
-  --color-bg: #f6f8fc;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f8fafc;
-  --color-border-hairline: rgba(16, 42, 80, 0.07);
-  --color-border-hover: rgba(16, 42, 80, 0.14);
-  --color-text-primary: #0f1c33;
-  --color-text-secondary: #5b6b82;
+  --secondary: #274766;
 
-  /* Soft Radii & Multi-Layered Ambient Depth */
-  --radius-card: 24px;
-  --radius-control: 14px;
-  --shadow-card: 0 1px 2px rgba(10, 27, 54, 0.03),
-    0 12px 32px -14px rgba(10, 27, 54, 0.1);
-  --shadow-card-hover: 0 4px 12px -2px rgba(10, 27, 54, 0.06),
-    0 22px 44px -18px rgba(10, 27, 54, 0.16);
-  --shadow-executive: 0 24px 54px -20px rgba(10, 27, 54, 0.42);
+  --accent: #c62845;
+  --accent-hover: #a91f39;
+  --accent-light: #fcecef;
+
+  --background: #f5f6f8;
+  --background-alt: #edf2f7;
+  --surface: #ffffff;
+
+  --gold: #c5a46d;
+
+  --text-primary: #1b2d40;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+
+  --border: #e2e8f0;
+  --divider: #e8eaf0;
+  --success: #059669;
+
+  /* Radii & Subtle Elevation */
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --shadow-card: 0 1px 2px rgba(20, 43, 73, 0.04),
+    0 6px 20px -8px rgba(20, 43, 73, 0.08);
+  --shadow-card-hover: 0 4px 12px -2px rgba(20, 43, 73, 0.06),
+    0 14px 28px -12px rgba(20, 43, 73, 0.13);
+  --shadow-navy: 0 16px 36px -14px rgba(20, 43, 73, 0.34);
 }
 
 @layer base {
   html {
     font-family: "IBM Plex Sans Thai", system-ui, -apple-system,
       BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: var(--color-text-primary);
-    background-color: var(--color-bg);
+    color: var(--text-primary);
+    background-color: var(--surface);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    color: var(--color-text-primary);
-    background-color: var(--color-bg);
+    color: var(--text-primary);
+    background-color: var(--surface);
   }
 }
 
 .bpk-card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border-hairline);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
 
 .bpk-card-interactive {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border-hairline);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.24s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .bpk-card-interactive:hover {
-  border-color: var(--color-border-hover);
+  border-color: #cbd5e1;
   box-shadow: var(--shadow-card-hover);
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 
 .bpk-executive-surface {
-  background: linear-gradient(135deg, #091830 0%, #102a50 56%, #173a6e 100%);
-  border: 1px solid rgba(226, 194, 117, 0.22);
+  background-color: var(--primary);
+  border: 1px solid rgba(197, 164, 109, 0.28);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-executive);
+  box-shadow: var(--shadow-navy);
 }
 
 .bpk-gold-hairline {
   background: linear-gradient(
     90deg,
-    rgba(16, 42, 80, 0.9) 0%,
-    rgba(197, 155, 67, 0.95) 52%,
-    rgba(37, 99, 235, 0.85) 100%
+    #142b49 0%,
+    #c62845 55%,
+    #c5a46d 100%
   );
 }
 
 @keyframes hero-float {
+
   0%,
   100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-12px);
   }
@@ -109,8 +112,9 @@
 @keyframes pdca-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -118,5 +122,5 @@
 }
 
 .animate-pdca-enter {
-  animation: pdca-enter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pdca-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

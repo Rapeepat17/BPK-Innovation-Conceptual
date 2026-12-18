@@ -6,8 +6,8 @@ interface DepartmentBreakdownCardProps {
 }
 
 const RANK_BADGE_CLASSES = [
-  "bg-[#FBF6EC] text-[#8C691F] ring-1 ring-[#C59B43]/35",
-  "bg-slate-100 text-[#0F1C33] ring-1 ring-slate-200",
+  "bg-[#FCECEF] text-[#C62845] ring-1 ring-[#C5A46D]/35",
+  "bg-slate-100 text-[#1B2D40] ring-1 ring-slate-200",
   "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
 ];
 
@@ -38,7 +38,7 @@ export default function DepartmentBreakdownCard({
     <div className="bpk-card p-6 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#102A50]/[0.07] text-[#102A50]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#142B49]/[0.07] text-[#142B49]">
             <svg
               className="h-4 w-4"
               viewBox="0 0 24 24"
@@ -62,23 +62,23 @@ export default function DepartmentBreakdownCard({
             </svg>
           </span>
           <div>
-            <h2 className="text-base font-bold tracking-tight text-[#0F1C33]">
+            <h2 className="text-base font-bold tracking-tight text-[#1B2D40]">
               แยกผลงานตามแผนก / หน่วยงาน
             </h2>
-            <p className="text-xs text-[#5B6B82]">
+            <p className="text-xs text-[#64748B]">
               จำนวนโครงการจำแนกตามหน่วยงานเจ้าของผลงาน
             </p>
           </div>
         </div>
 
-        <div className="inline-flex rounded-full bg-[#F6F8FC] p-1 text-xs font-semibold">
+        <div className="inline-flex rounded-full bg-[#F5F6F8] p-1 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setOnlyActive(false)}
             className={`cursor-pointer rounded-full px-3 py-1 transition ${
               !onlyActive
-                ? "bg-white text-[#102A50] shadow-xs"
-                : "text-[#5B6B82] hover:text-[#0F1C33]"
+                ? "bg-white text-[#142B49] shadow-xs"
+                : "text-[#64748B] hover:text-[#1B2D40]"
             }`}
           >
             ทั้งหมด ({departments.length})
@@ -88,8 +88,8 @@ export default function DepartmentBreakdownCard({
             onClick={() => setOnlyActive(true)}
             className={`cursor-pointer rounded-full px-3 py-1 transition ${
               onlyActive
-                ? "bg-white text-[#102A50] shadow-xs"
-                : "text-[#5B6B82] hover:text-[#0F1C33]"
+                ? "bg-white text-[#142B49] shadow-xs"
+                : "text-[#64748B] hover:text-[#1B2D40]"
             }`}
           >
             ที่มีผลงาน ({activeDepartmentCount})
@@ -100,7 +100,7 @@ export default function DepartmentBreakdownCard({
       {/* Quick Filter */}
       <div className="relative mt-5">
         <svg
-          className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#5B6B82]"
+          className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#64748B]"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -116,14 +116,14 @@ export default function DepartmentBreakdownCard({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="ค้นหาชื่อแผนก หรือรหัสหน่วยงาน..."
-          className="w-full rounded-full border border-[#102A50]/10 bg-[#F6F8FC] py-2.5 pr-10 pl-10 text-xs text-[#0F1C33] placeholder-[#5B6B82] transition focus:border-[#C59B43]/60 focus:bg-white focus:ring-3 focus:ring-[#C59B43]/15 focus:outline-none"
+          className="w-full rounded-full border border-[#142B49]/10 bg-[#F5F6F8] py-2.5 pr-10 pl-10 text-xs text-[#1B2D40] placeholder-[#64748B] transition focus:border-[#C5A46D]/60 focus:bg-white focus:ring-3 focus:ring-[#C5A46D]/15 focus:outline-none"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery("")}
             aria-label="ล้างคำค้นหาแผนก"
-            className="absolute top-1/2 right-3.5 -translate-y-1/2 cursor-pointer text-xs text-[#5B6B82] hover:text-[#0F1C33]"
+            className="absolute top-1/2 right-3.5 -translate-y-1/2 cursor-pointer text-xs text-[#64748B] hover:text-[#1B2D40]"
           >
             ✕
           </button>
@@ -133,7 +133,7 @@ export default function DepartmentBreakdownCard({
       {/* Scrollable Department Progress Bars */}
       <div className="mt-5 max-h-[290px] space-y-2.5 overflow-y-auto pr-1.5">
         {filteredDepartments.length === 0 ? (
-          <p className="py-8 text-center text-xs text-[#5B6B82]">
+          <p className="py-8 text-center text-xs text-[#64748B]">
             {onlyActive && activeDepartmentCount === 0
               ? "ยังไม่มีแผนกที่ส่งผลงานในปีงบประมาณนี้"
               : `ไม่พบแผนกที่ตรงกับ "${searchQuery}"`}
@@ -144,7 +144,7 @@ export default function DepartmentBreakdownCard({
             return (
               <div
                 key={dept.departmentId}
-                className="group rounded-2xl px-3 py-2.5 transition hover:bg-[#F6F8FC]"
+                className="group rounded-2xl px-3 py-2.5 transition hover:bg-[#F5F6F8]"
               >
                 <div className="flex items-center justify-between gap-3 text-xs">
                   <div className="flex min-w-0 items-center gap-2.5">
@@ -155,12 +155,12 @@ export default function DepartmentBreakdownCard({
                         #{index + 1}
                       </span>
                     )}
-                    <span className="truncate font-semibold text-[#0F1C33] group-hover:text-[#102A50]">
+                    <span className="truncate font-semibold text-[#1B2D40] group-hover:text-[#142B49]">
                       {dept.departmentName}
                     </span>
                   </div>
-                  <span className="shrink-0 text-[#5B6B82] tabular-nums">
-                    <strong className="font-bold text-[#0F1C33]">
+                  <span className="shrink-0 text-[#64748B] tabular-nums">
+                    <strong className="font-bold text-[#1B2D40]">
                       {dept.count}
                     </strong>{" "}
                     ({dept.percentage}%)
@@ -168,7 +168,7 @@ export default function DepartmentBreakdownCard({
                 </div>
                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#102A50] to-[#2563EB] transition-all duration-500"
+                    className="h-full rounded-full bg-[#142B49] hover:bg-[#1D3B60] transition-all duration-500"
                     style={{
                       width:
                         dept.count > 0

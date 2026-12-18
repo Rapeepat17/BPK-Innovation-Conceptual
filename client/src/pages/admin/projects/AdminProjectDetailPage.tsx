@@ -93,8 +93,8 @@ function ErrorView({
         <span className="font-medium text-slate-800">รายละเอียดโครงการ</span>
       </nav>
 
-      <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-8 text-center">
-        <p className="text-sm font-semibold text-rose-700">
+      <div className="rounded-2xl border border-[#C62845]/25 bg-[#FCECEF] p-8 text-center">
+        <p className="text-sm font-semibold text-[#C62845]">
           {error || "ไม่พบข้อมูลโครงการ"}
         </p>
         <div className="mt-4 flex justify-center gap-3">
@@ -107,7 +107,7 @@ function ErrorView({
           <button
             type="button"
             onClick={() => void loadDetail()}
-            className="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700"
+            className="cursor-pointer rounded-xl bg-[#C62845] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#A91F39]"
           >
             ลองใหม่อีกครั้ง
           </button>

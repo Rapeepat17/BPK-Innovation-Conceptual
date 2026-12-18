@@ -155,7 +155,7 @@ export default function PlanReviewActionCard({
                   passed
                     ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                     : returned
-                      ? "border-rose-200 bg-rose-50 text-rose-700"
+                      ? "border-[#C62845]/25 bg-[#FCECEF] text-[#C62845]"
                       : "border-slate-200/90 bg-white text-slate-700"
                 }`}
               >
@@ -220,8 +220,8 @@ export default function PlanReviewActionCard({
 
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4">
           <div>
-            <div className="flex items-center gap-2 text-sm font-bold text-rose-600">
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-rose-100/80 text-rose-600">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#C62845]">
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-rose-100/80 text-[#C62845]">
                 <svg
                   className="h-3.5 w-3.5"
                   viewBox="0 0 24 24"
@@ -241,7 +241,7 @@ export default function PlanReviewActionCard({
             {latestPlanFile ? (
               <div className="mt-3 rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-rose-600">
+                  <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-[#C62845]">
                     <svg
                       className="h-4 w-4"
                       viewBox="0 0 24 24"
@@ -266,7 +266,7 @@ export default function PlanReviewActionCard({
                       {latestPlanFile.fileName}
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-                      <span className="rounded bg-[#0A2540]/8 px-1.5 py-0.5 font-semibold text-[#0A2540]">
+                      <span className="rounded bg-[#142B49]/8 px-1.5 py-0.5 font-semibold text-[#142B49]">
                         {latestPlanFile.versionLabel.replace(/_/g, " ")}
                       </span>
                       <span>·</span>
@@ -303,7 +303,7 @@ export default function PlanReviewActionCard({
                     <a
                       href={latestPlanFile.storageUrl}
                       download={latestPlanFile.fileName}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2540] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#142B49] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
                     >
                       <svg
                         className="h-3.5 w-3.5"
@@ -346,7 +346,7 @@ export default function PlanReviewActionCard({
               className="block text-xs font-bold text-slate-800"
             >
               ความเห็น / ข้อเสนอแนะเชิงพัฒนา (Comment / Coaching){" "}
-              <span className="text-rose-600">*</span>
+              <span className="text-[#C62845]">*</span>
             </label>
             <textarea
               id="plan-review-comment"
@@ -391,7 +391,7 @@ export default function PlanReviewActionCard({
                     setAttachedFile(null);
                     if (fileInputRef.current) fileInputRef.current.value = "";
                   }}
-                  className="cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                  className="cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold text-[#C62845] hover:bg-rose-50"
                 >
                   ลบไฟล์
                 </button>
@@ -430,7 +430,7 @@ export default function PlanReviewActionCard({
           </div>
 
           {formError && (
-            <p className="text-xs font-semibold text-rose-600">{formError}</p>
+            <p className="text-xs font-semibold text-[#C62845]">{formError}</p>
           )}
 
           <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
@@ -438,7 +438,7 @@ export default function PlanReviewActionCard({
               type="button"
               disabled={isSubmitting}
               onClick={() => void handleAction("REVISION")}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#C62845]/25 bg-[#FCECEF] px-4 py-2.5 text-xs font-semibold text-[#C62845] transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <svg
                 className="h-4 w-4"

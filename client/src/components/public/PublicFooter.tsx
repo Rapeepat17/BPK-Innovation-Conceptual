@@ -3,7 +3,7 @@ import logoDpk from "../../assets/logo-dpk.webp";
 
 export default function PublicFooter() {
   return (
-    <footer className="border-t border-white/10 bg-[#060c22] text-white">
+    <footer className="border-t-2 border-t-[#C62845] bg-[#142B49] text-white">
       <div className="mx-auto flex max-w-[1360px] flex-col items-start justify-between gap-4 px-6 py-6 sm:flex-row sm:items-center lg:px-10">
         <div className="flex items-center gap-3.5">
           <div className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-2.5 py-1.5">
