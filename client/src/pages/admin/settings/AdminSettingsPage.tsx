@@ -4,6 +4,7 @@ import UsersSettingsTab from "./users/UsersSettingsTab";
 import DepartmentsSettingsTab from "./departments/DepartmentsSettingsTab";
 import ProjectTypesSettingsTab from "./project-types/ProjectTypesSettingsTab";
 import CriteriaSettingsTab from "./criteria/CriteriaSettingsTab";
+import AwardsSettingsTab from "./awards/AwardsSettingsTab";
 import HeroBannersSettingsTab from "./hero-banners/HeroBannersSettingsTab";
 
 type SettingsTabKey =
@@ -139,8 +140,8 @@ export default function AdminSettingsPage() {
               onClick={() => setActiveTab(tab.key)}
               className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition ${
                 isActive
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                  ? "bg-[#142B49] text-white shadow-xs"
+                  : "border border-[#E2E8F0] bg-white text-[#1B2D40] hover:border-slate-300 hover:bg-[#F5F6F8]"
               }`}
             >
               {tab.icon}
@@ -158,6 +159,8 @@ export default function AdminSettingsPage() {
         <ProjectTypesSettingsTab />
       ) : activeTab === "criteria" ? (
         <CriteriaSettingsTab />
+      ) : activeTab === "awards" ? (
+        <AwardsSettingsTab />
       ) : activeTab === "banners" ? (
         <HeroBannersSettingsTab />
       ) : (

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ProjectStepper from "../../../user/projects/components/ProjectStepper";
 import { PDCA_STAGE_ORDER, type TrackingProject } from "./trackingData";
 
 interface TrackingResultCardProps {
@@ -41,6 +42,15 @@ export default function TrackingResultCard({
   const activeStageIndex = PDCA_STAGE_ORDER.findIndex(
     (s) => s.key === project.currentStage
   );
+  const fallbackStep =
+    activeStageIndex === 3
+      ? 8
+      : activeStageIndex === 2
+      ? 5
+      : activeStageIndex === 1
+      ? 4
+      : 2;
+  const currentStep = project.currentStep ?? fallbackStep;
   const badgeStyle = STATUS_BADGE_CLASSES[project.statusTone];
 
   return (
@@ -116,52 +126,12 @@ export default function TrackingResultCard({
             {project.summary}
           </p>
 
-          {/* 4-Step PDCA Stepper */}
-          <div className="rounded-xl border border-slate-200/70 bg-[#F5F6F8] p-4">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {PDCA_STAGE_ORDER.map((stage, idx) => {
-                const isCompleted = idx < activeStageIndex;
-                const isCurrent = idx === activeStageIndex;
-
-                return (
-                  <div key={stage.key} className="flex items-center gap-2">
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        isCurrent
-                          ? "bg-[#142B49] text-white shadow-2xs"
-                          : isCompleted
-                          ? "bg-[#059669] text-white"
-                          : "border border-slate-300 bg-white text-[#64748B]"
-                      }`}
-                    >
-                      {isCompleted ? "✓" : idx + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className={`text-xs font-bold ${
-                          isCurrent
-                            ? "text-[#142B49]"
-                            : isCompleted
-                            ? "text-[#059669]"
-                            : "text-[#64748B]"
-                        }`}
-                      >
-                        {stage.label}
-                      </p>
-                      <div
-                        className={`mt-1 h-1.5 rounded-full ${
-                          isCurrent
-                            ? "bg-[#142B49]"
-                            : isCompleted
-                            ? "bg-[#059669]"
-                            : "bg-slate-200"
-                        }`}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+          {/* 7-Step ProjectStepper (matching internal system) */}
+          <div className="rounded-2xl border border-[#E2E8F0] bg-[#F5F6F8]/60 px-4 py-4">
+            <ProjectStepper
+              currentStep={currentStep}
+              submittedAt={project.submittedAt}
+            />
           </div>
 
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -180,7 +150,9 @@ export default function TrackingResultCard({
                 <line x1="8" x2="8" y1="2" y2="6" />
                 <line x1="3" x2="21" y1="10" y2="10" />
               </svg>
-              <span>{project.appointmentText}</span>
+              <span>
+                {project.appointmentText ?? `อัปเดตล่าสุด ${project.updatedAt}`}
+              </span>
             </div>
 
             <button
@@ -200,7 +172,7 @@ export default function TrackingResultCard({
                 <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
                 <polyline points="14 2 14 8 20 8" />
               </svg>
-              <span>เปิดเอกสาร PDF</span>
+              <span>ดูสรุปโครงการ</span>
             </button>
           </div>
         </div>
