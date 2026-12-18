@@ -48,7 +48,7 @@ function ExpandableCommentText({ text }: { text: string }) {
         <button
           type="button"
           onClick={() => setIsExpanded((prev) => !prev)}
-          className="mt-1.5 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#0A2540] transition hover:text-blue-700"
+          className="mt-1.5 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#142B49] transition hover:text-blue-700"
         >
           <span>{isExpanded ? "ย่อข้อความ" : "เพิ่มเติม"}</span>
         </button>
@@ -177,7 +177,7 @@ export default function ProjectDetailTabs({
           onClick={() => setActiveTab("OVERVIEW")}
           className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
             activeTab === "OVERVIEW"
-              ? "bg-[#0A2540] text-white shadow-2xs"
+              ? "bg-[#142B49] text-white shadow-2xs"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -200,7 +200,7 @@ export default function ProjectDetailTabs({
           onClick={() => setActiveTab("FILES")}
           className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
             activeTab === "FILES"
-              ? "bg-[#0A2540] text-white shadow-2xs"
+              ? "bg-[#142B49] text-white shadow-2xs"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -234,7 +234,7 @@ export default function ProjectDetailTabs({
           onClick={() => setActiveTab("FEEDBACK")}
           className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
             activeTab === "FEEDBACK"
-              ? "bg-[#0A2540] text-white shadow-2xs"
+              ? "bg-[#142B49] text-white shadow-2xs"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -266,7 +266,7 @@ export default function ProjectDetailTabs({
           onClick={() => setActiveTab("HISTORY")}
           className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
             activeTab === "HISTORY"
-              ? "bg-[#0A2540] text-white shadow-2xs"
+              ? "bg-[#142B49] text-white shadow-2xs"
               : "text-slate-600 hover:bg-slate-100"
           }`}
         >
@@ -304,7 +304,7 @@ export default function ProjectDetailTabs({
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-800 sm:text-sm">
                     <svg
-                      className="h-4 w-4 shrink-0 text-[#0A2540]"
+                      className="h-4 w-4 shrink-0 text-[#142B49]"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -324,7 +324,7 @@ export default function ProjectDetailTabs({
 
                   <div className="flex flex-wrap items-center gap-2">
                     {studyEvaluationSummary.averageTotal != null && (
-                      <span className="rounded-lg bg-[#0A2540] px-3 py-1 text-xs font-bold text-white tabular-nums">
+                      <span className="rounded-lg bg-[#142B49] px-3 py-1 text-xs font-bold text-white tabular-nums">
                         คะแนนเฉลี่ยรวม{" "}
                         {Number(
                           studyEvaluationSummary.averageTotal.toFixed(1)
@@ -371,7 +371,7 @@ export default function ProjectDetailTabs({
                           </div>
                           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                             <div
-                              className="h-full rounded-full bg-[#0A2540] transition-all duration-500"
+                              className="h-full rounded-full bg-[#142B49] transition-all duration-500"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -658,7 +658,7 @@ export default function ProjectDetailTabs({
                                     className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2"
                                   >
                                     <div className="flex min-w-0 items-center gap-2.5">
-                                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-100 bg-rose-50 text-rose-600">
+                                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-100 bg-rose-50 text-[#C62845]">
                                         <svg
                                           className="h-4 w-4"
                                           viewBox="0 0 24 24"
@@ -699,7 +699,7 @@ export default function ProjectDetailTabs({
                                         <a
                                           href={att.storageUrl}
                                           download={att.fileName}
-                                          className="rounded-lg bg-[#0A2540] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-slate-800"
+                                          className="rounded-lg bg-[#142B49] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-slate-800"
                                         >
                                           ดาวน์โหลด
                                         </a>

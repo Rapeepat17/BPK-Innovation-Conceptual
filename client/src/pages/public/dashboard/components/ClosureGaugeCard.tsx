@@ -25,10 +25,10 @@ export default function ClosureGaugeCard({ summary }: ClosureGaugeCardProps) {
     <div className="bpk-card flex flex-1 flex-col justify-between p-6 sm:p-7">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold tracking-tight text-[#0F1C33]">
+          <h2 className="text-base font-bold tracking-tight text-[#1B2D40]">
             อัตราปิดโครงการสำเร็จ
           </h2>
-          <p className="mt-1 text-xs text-[#5B6B82]">
+          <p className="mt-1 text-xs text-[#64748B]">
             สัดส่วนโครงการที่ปิดสมบูรณ์เทียบกับทั้งหมด
           </p>
         </div>
@@ -48,8 +48,8 @@ export default function ClosureGaugeCard({ summary }: ClosureGaugeCardProps) {
               x2="100%"
               y2="0%"
             >
-              <stop offset="0%" stopColor="#102A50" />
-              <stop offset="55%" stopColor="#2563EB" />
+              <stop offset="0%" stopColor="#142B49" />
+              <stop offset="55%" stopColor="#274766" />
               <stop offset="100%" stopColor="#059669" />
             </linearGradient>
           </defs>
@@ -58,7 +58,7 @@ export default function ClosureGaugeCard({ summary }: ClosureGaugeCardProps) {
           <path
             d="M 8 84 A 72 72 0 0 1 152 84"
             fill="none"
-            stroke="#C59B43"
+            stroke="#C5A46D"
             strokeOpacity="0.38"
             strokeWidth="1.2"
             strokeDasharray="3 5"
@@ -90,7 +90,7 @@ export default function ClosureGaugeCard({ summary }: ClosureGaugeCardProps) {
                 cy={dotY}
                 r={5}
                 fill="#FFFFFF"
-                stroke="#C59B43"
+                stroke="#C5A46D"
                 strokeWidth={2.5}
               />
             </>
@@ -101,7 +101,7 @@ export default function ClosureGaugeCard({ summary }: ClosureGaugeCardProps) {
             x="16"
             y="100"
             textAnchor="middle"
-            className="fill-[#5B6B82] text-[9px] font-medium tabular-nums"
+            className="fill-[#64748B] text-[9px] font-medium tabular-nums"
           >
             0%
           </text>
@@ -109,14 +109,14 @@ export default function ClosureGaugeCard({ summary }: ClosureGaugeCardProps) {
             x="144"
             y="100"
             textAnchor="middle"
-            className="fill-[#5B6B82] text-[9px] font-medium tabular-nums"
+            className="fill-[#64748B] text-[9px] font-medium tabular-nums"
           >
             100%
           </text>
         </svg>
 
         <div className="-mt-13 text-center">
-          <p className="text-[34px] leading-none font-bold tracking-tight text-[#0F1C33] tabular-nums">
+          <p className="text-[34px] leading-none font-bold tracking-tight text-[#1B2D40] tabular-nums">
             {clampedRate.toFixed(1)}%
           </p>
           <p className="mt-1.5 text-xs font-semibold text-[#059669] tabular-nums">
@@ -127,12 +127,12 @@ export default function ClosureGaugeCard({ summary }: ClosureGaugeCardProps) {
 
       {/* Bottom Summary Tiles */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="flex items-center justify-between rounded-2xl bg-[#F6F8FC] px-4 py-3.5">
-          <span className="inline-flex items-center gap-2 text-xs font-medium text-[#5B6B82]">
-            <span className="h-2 w-2 rounded-full bg-[#2563EB]" />
+        <div className="flex items-center justify-between rounded-2xl bg-[#F5F6F8] px-4 py-3.5">
+          <span className="inline-flex items-center gap-2 text-xs font-medium text-[#64748B]">
+            <span className="h-2 w-2 rounded-full bg-[#274766]" />
             กำลังดำเนินการ
           </span>
-          <span className="text-sm font-bold text-[#0F1C33] tabular-nums">
+          <span className="text-sm font-bold text-[#1B2D40] tabular-nums">
             {summary.inProgressCount}
           </span>
         </div>

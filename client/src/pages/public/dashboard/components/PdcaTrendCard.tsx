@@ -25,26 +25,26 @@ const STAGE_META: Record<
   }
 > = {
   PLAN: {
-    dotClass: "bg-[#C59B43]",
-    activeRing: "bg-[#FBF6EC] ring-2 ring-[#C59B43]/40 shadow-xs",
-    barClass: "bg-[#C59B43]",
-    badgeClass: "text-[#9E7829]",
+    dotClass: "bg-[#C5A46D]",
+    activeRing: "bg-[#FCECEF] ring-2 ring-[#C5A46D]/40 shadow-xs",
+    barClass: "bg-[#C5A46D]",
+    badgeClass: "text-[#C62845]",
     subtitle: "รอพิจารณาแผนงาน",
     detail: "ส่งแผนงานและบทคัดย่อ รอการยืนยันและมอบหมาย Working Team",
   },
   DO: {
-    dotClass: "bg-[#2563EB]",
-    activeRing: "bg-blue-50/70 ring-2 ring-[#2563EB]/30 shadow-xs",
-    barClass: "bg-[#2563EB]",
-    badgeClass: "text-[#2563EB]",
+    dotClass: "bg-[#274766]",
+    activeRing: "bg-blue-50/70 ring-2 ring-[#274766]/30 shadow-xs",
+    barClass: "bg-[#274766]",
+    badgeClass: "text-[#274766]",
     subtitle: "กำลังดำเนินโครงการ",
     detail: "ดำเนินกิจกรรมตามแผนและจัดเตรียมเอกสารฉบับเต็ม (PDF/PPT)",
   },
   STUDY: {
-    dotClass: "bg-[#102A50]",
-    activeRing: "bg-[#102A50]/[0.05] ring-2 ring-[#102A50]/25 shadow-xs",
-    barClass: "bg-[#102A50]",
-    badgeClass: "text-[#102A50]",
+    dotClass: "bg-[#142B49]",
+    activeRing: "bg-[#142B49]/[0.05] ring-2 ring-[#142B49]/25 shadow-xs",
+    barClass: "bg-[#142B49]",
+    badgeClass: "text-[#142B49]",
     subtitle: "อยู่ระหว่างประเมิน",
     detail: "คณะทำงานตรวจสอบเอกสารฉบับเต็มและให้ข้อเสนอแนะเชิงสร้างสรรค์",
   },
@@ -172,10 +172,10 @@ export default function PdcaTrendCard({
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-[#0F1C33]">
+            <h2 className="text-lg font-bold tracking-tight text-[#1B2D40]">
               ภาพรวมสถานะโครงการตามวงจร PDCA
             </h2>
-            <p className="mt-1 text-xs text-[#5B6B82]">
+            <p className="mt-1 text-xs text-[#64748B]">
               แนวโน้มโครงการที่มีการอัปเดตและสัดส่วนในแต่ละขั้นตอน
             </p>
           </div>
@@ -189,7 +189,7 @@ export default function PdcaTrendCard({
                 target.scrollIntoView({ behavior: "smooth" });
               }
             }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#102A50]/10 bg-[#F6F8FC] px-4 py-2 text-xs font-semibold text-[#102A50] transition hover:border-[#C59B43]/50 hover:bg-[#FBF6EC] active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#142B49]/10 bg-[#F5F6F8] px-4 py-2 text-xs font-semibold text-[#142B49] transition hover:border-[#C5A46D]/50 hover:bg-[#FCECEF] active:scale-[0.98]"
           >
             <span>ดูรายการทั้งหมด</span>
             <span aria-hidden="true">→</span>
@@ -199,7 +199,7 @@ export default function PdcaTrendCard({
         {/* Summary Strip */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FBF6EC] text-[#9E7829] ring-1 ring-[#C59B43]/25">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FCECEF] text-[#C62845] ring-1 ring-[#C5A46D]/25">
               <svg
                 className="h-4 w-4"
                 viewBox="0 0 24 24"
@@ -214,12 +214,12 @@ export default function PdcaTrendCard({
               </svg>
             </span>
             <div>
-              <p className="text-xs font-medium text-[#5B6B82]">
+              <p className="text-xs font-medium text-[#64748B]">
                 โครงการรวมในปีงบประมาณที่เลือก
               </p>
-              <p className="text-xl font-bold leading-tight text-[#0F1C33] tabular-nums">
+              <p className="text-xl font-bold leading-tight text-[#1B2D40] tabular-nums">
                 {animatedTotal}{" "}
-                <span className="text-xs font-medium text-[#5B6B82]">
+                <span className="text-xs font-medium text-[#64748B]">
                   โครงการ
                 </span>
               </p>
@@ -231,18 +231,18 @@ export default function PdcaTrendCard({
               <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
               ปิดแล้ว {summary.closedCount}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF6EC] px-3 py-1 text-[#8C691F]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#C59B43]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FCECEF] px-3 py-1 text-[#C62845]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C5A46D]" />
               รอพิจารณา {summary.pendingReviewCount}
             </span>
           </div>
         </div>
 
         {/* Airy Chart Canvas */}
-        <div className="mt-5 rounded-2xl bg-[#F6F8FC] p-4 sm:p-5">
+        <div className="mt-5 rounded-2xl bg-[#F5F6F8] p-4 sm:p-5">
           {!hasTrendData ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#9E7829] shadow-xs">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#C62845] shadow-xs">
                 <svg
                   className="h-5 w-5"
                   viewBox="0 0 24 24"
@@ -256,10 +256,10 @@ export default function PdcaTrendCard({
                   <path d="m19 9-5 5-4-4-3 3" />
                 </svg>
               </div>
-              <p className="mt-3 text-sm font-semibold text-[#0F1C33]">
+              <p className="mt-3 text-sm font-semibold text-[#1B2D40]">
                 ยังไม่มีข้อมูลแนวโน้มโครงการในช่วงเวลานี้
               </p>
-              <p className="mt-1 text-xs text-[#5B6B82]">
+              <p className="mt-1 text-xs text-[#64748B]">
                 เมื่อมีการส่งหรืออัปเดตโครงการในปีงบประมาณที่เลือก กราฟจะแสดงข้อมูลโดยอัตโนมัติ
               </p>
             </div>
@@ -268,7 +268,7 @@ export default function PdcaTrendCard({
               <div className="relative w-full">
                 {activePoint && (
                   <div
-                    className={`pointer-events-none absolute top-0 z-10 rounded-full bg-[#0A1B36] px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg shadow-[#0A1B36]/20 transition-all duration-200 ${tooltipAlignClass}`}
+                    className={`pointer-events-none absolute top-0 z-10 rounded-full bg-[#142B49] px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg shadow-[#142B49]/20 transition-all duration-200 ${tooltipAlignClass}`}
                     style={{
                       left: `${(activePoint.x / chartGeometry.width) * 100}%`,
                     }}
@@ -276,7 +276,7 @@ export default function PdcaTrendCard({
                     <span className="text-slate-300">
                       {activePoint.label}:
                     </span>{" "}
-                    <span className="font-bold text-[#E2C275] tabular-nums">
+                    <span className="font-bold text-[#C5A46D] tabular-nums">
                       {activePoint.count}
                     </span>{" "}
                     <span className="text-slate-300">โครงการ</span>
@@ -297,8 +297,8 @@ export default function PdcaTrendCard({
                       x2="1"
                       y2="0"
                     >
-                      <stop offset="0%" stopColor="#102A50" />
-                      <stop offset="100%" stopColor="#2563EB" />
+                      <stop offset="0%" stopColor="#142B49" />
+                      <stop offset="100%" stopColor="#274766" />
                     </linearGradient>
                     <linearGradient
                       id="pdcaAreaGrad"
@@ -309,12 +309,12 @@ export default function PdcaTrendCard({
                     >
                       <stop
                         offset="0%"
-                        stopColor="#2563EB"
+                        stopColor="#274766"
                         stopOpacity="0.18"
                       />
                       <stop
                         offset="100%"
-                        stopColor="#2563EB"
+                        stopColor="#274766"
                         stopOpacity="0.0"
                       />
                     </linearGradient>
@@ -336,7 +336,7 @@ export default function PdcaTrendCard({
                         x={chartGeometry.padLeft - 14}
                         y={tick.y + 4}
                         textAnchor="end"
-                        className="fill-[#5B6B82] text-[11px] font-medium tabular-nums"
+                        className="fill-[#64748B] text-[11px] font-medium tabular-nums"
                       >
                         {tick.label}
                       </text>
@@ -350,10 +350,10 @@ export default function PdcaTrendCard({
                       y1={chartGeometry.topY}
                       x2={activePoint.x}
                       y2={chartGeometry.baselineY}
-                      stroke="#C59B43"
+                      stroke="#C62845"
                       strokeWidth="1.2"
                       strokeDasharray="3 3"
-                      opacity="0.7"
+                      opacity="0.65"
                     />
                   )}
 
@@ -390,8 +390,8 @@ export default function PdcaTrendCard({
                             cx={pt.x}
                             cy={pt.y}
                             r={10}
-                            fill="#C59B43"
-                            fillOpacity="0.22"
+                            fill="#C62845"
+                            fillOpacity="0.18"
                           />
                         )}
                         <circle
@@ -399,7 +399,7 @@ export default function PdcaTrendCard({
                           cy={pt.y}
                           r={isSelected ? 5.2 : 3.8}
                           fill="#FFFFFF"
-                          stroke={isSelected ? "#0A1B36" : "#2563EB"}
+                          stroke={isSelected ? "#C62845" : "#142B49"}
                           strokeWidth={isSelected ? 3 : 2.2}
                         />
                       </g>
@@ -419,8 +419,8 @@ export default function PdcaTrendCard({
                       onClick={() => setActiveMonthIndex(idx)}
                       className={`cursor-pointer rounded-full px-2.5 py-1.5 text-center text-xs font-semibold tabular-nums transition ${
                         isSelected
-                          ? "bg-[#0A1B36] text-white shadow-sm shadow-[#0A1B36]/20"
-                          : "bg-white/90 text-[#5B6B82] hover:bg-white hover:text-[#0F1C33]"
+                          ? "bg-[#142B49] text-white shadow-sm shadow-[#142B49]/20"
+                          : "bg-white/90 text-[#64748B] hover:bg-white hover:text-[#1B2D40]"
                       }`}
                     >
                       {m.label} ({m.count})
@@ -456,11 +456,11 @@ export default function PdcaTrendCard({
                 className={`cursor-pointer rounded-2xl p-4 text-left transition-all duration-200 ${
                   isSelected
                     ? meta.activeRing
-                    : "bg-[#F6F8FC] hover:bg-white hover:shadow-[0_8px_22px_-12px_rgba(10,27,54,0.16)]"
+                    : "bg-[#F5F6F8] hover:bg-white hover:shadow-[0_8px_22px_-12px_rgba(10,27,54,0.16)]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#0F1C33]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#1B2D40]">
                     <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
                     {item.stage}
                   </span>
@@ -471,7 +471,7 @@ export default function PdcaTrendCard({
                   </span>
                 </div>
 
-                <p className="mt-1 text-xs text-[#5B6B82]">{meta.subtitle}</p>
+                <p className="mt-1 text-xs text-[#64748B]">{meta.subtitle}</p>
 
                 <div className="mt-3 flex items-center gap-2">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200/80">
@@ -483,7 +483,7 @@ export default function PdcaTrendCard({
                       }}
                     />
                   </div>
-                  <span className="text-[11px] font-semibold text-[#5B6B82] tabular-nums">
+                  <span className="text-[11px] font-semibold text-[#64748B] tabular-nums">
                     {sharePct}%
                   </span>
                 </div>
@@ -493,15 +493,15 @@ export default function PdcaTrendCard({
         </div>
 
         {selectedStage && (
-          <div className="animate-pdca-enter flex items-center justify-between gap-3 rounded-2xl bg-[#FBF6EC] px-4 py-3 text-xs text-[#5B6B82] ring-1 ring-[#C59B43]/25">
+          <div className="animate-pdca-enter flex items-center justify-between gap-3 rounded-2xl bg-[#FCECEF] px-4 py-3 text-xs text-[#64748B] ring-1 ring-[#C5A46D]/25">
             <span>
-              <strong className="text-[#0F1C33]">{selectedStage}:</strong>{" "}
+              <strong className="text-[#1B2D40]">{selectedStage}:</strong>{" "}
               {STAGE_META[selectedStage].detail}
             </span>
             <button
               type="button"
               onClick={() => setSelectedStage(null)}
-              className="shrink-0 cursor-pointer font-semibold text-[#8C691F] transition hover:text-[#0F1C33]"
+              className="shrink-0 cursor-pointer font-semibold text-[#C62845] transition hover:text-[#1B2D40]"
             >
               ซ่อน
             </button>

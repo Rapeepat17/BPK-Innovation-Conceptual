@@ -27,7 +27,7 @@ export default function AdminProjectCard({ project }: AdminProjectCardProps) {
     <article className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs transition hover:border-slate-300 hover:shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600">
+          <span className="rounded-lg border border-[#C62845]/25 bg-[#FCECEF] px-2.5 py-0.5 text-xs font-bold text-[#C62845]">
             {project.projectCode}
           </span>
 
@@ -41,7 +41,7 @@ export default function AdminProjectCard({ project }: AdminProjectCardProps) {
           </span>
 
           {avgScore != null ? (
-            <span className="rounded-lg bg-[#0A2540] px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
+            <span className="rounded-lg bg-[#142B49] px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
               คะแนน {Number(avgScore.toFixed(1))}/{maxScore}
             </span>
           ) : (

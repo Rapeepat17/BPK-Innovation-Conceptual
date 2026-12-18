@@ -70,7 +70,7 @@ export default function ActiveProjectsCard({
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-600">
+                    <span className="rounded-lg border border-[#C62845]/25 bg-[#FCECEF] px-2 py-0.5 text-[11px] font-bold text-[#C62845]">
                       {project.projectCode}
                     </span>
                     <span

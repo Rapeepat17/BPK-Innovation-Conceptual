@@ -147,7 +147,7 @@ export default function SubmitDoActionCard({
                 <button
                   type="button"
                   onClick={() => setSelectedFiles([])}
-                  className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                  className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#C62845] transition hover:bg-rose-50"
                 >
                   ล้างทั้งหมด
                 </button>
@@ -209,7 +209,7 @@ export default function SubmitDoActionCard({
                   <button
                     type="button"
                     onClick={() => handleRemoveFile(idx)}
-                    className="shrink-0 cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                    className="shrink-0 cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold text-[#C62845] transition hover:bg-rose-50"
                   >
                     ลบ
                   </button>
@@ -237,7 +237,7 @@ export default function SubmitDoActionCard({
         </div>
 
         {error && (
-          <p className="text-xs font-semibold text-rose-600">{error}</p>
+          <p className="text-xs font-semibold text-[#C62845]">{error}</p>
         )}
 
         <div className="flex justify-end">

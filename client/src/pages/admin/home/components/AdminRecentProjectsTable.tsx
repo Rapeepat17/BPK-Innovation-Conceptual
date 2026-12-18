@@ -116,7 +116,7 @@ export default function AdminRecentProjectsTable({
                     className="cursor-pointer transition hover:bg-slate-50/80"
                   >
                     <td className="px-5 py-4 align-middle whitespace-nowrap">
-                      <span className="inline-block rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-600">
+                      <span className="inline-block rounded-lg border border-[#C62845]/25 bg-[#FCECEF] px-2.5 py-1 text-xs font-bold text-[#C62845]">
                         {project.projectCode}
                       </span>
                     </td>

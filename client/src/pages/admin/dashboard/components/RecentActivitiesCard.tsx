@@ -20,7 +20,7 @@ const PAGE_SIZE = 8;
 function getRoleMeta(role: string): { label: string; className: string } {
   switch (role) {
     case "ADMIN":
-      return { label: "Admin", className: "text-rose-600" };
+      return { label: "Admin", className: "text-[#C62845]" };
     case "USER":
       return { label: "User", className: "text-sky-600" };
     case "WORKING_TEAM":
@@ -44,7 +44,7 @@ function getActionBadge(item: RecentActivityItem): {
     if (item.subType === "LOGIN_FAILED") {
       return {
         label: "เข้าสู่ระบบไม่สำเร็จ",
-        className: "border-rose-200 bg-rose-50 text-rose-700",
+        className: "border-[#C62845]/25 bg-[#FCECEF] text-[#C62845]",
       };
     }
     if (item.subType === "CHANGE_PASSWORD") {
@@ -290,7 +290,7 @@ export default function RecentActivitiesCard({
               }}
               className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 isActive
-                  ? "bg-[#071c3a] text-white shadow-2xs"
+                  ? "bg-[#142B49] text-white shadow-2xs"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
               }`}
             >

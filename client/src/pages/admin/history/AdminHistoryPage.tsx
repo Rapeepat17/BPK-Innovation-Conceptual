@@ -158,7 +158,7 @@ export default function AdminHistoryPage() {
           onClick={() => setActiveTab("ALL")}
           className={`inline-flex cursor-pointer items-center rounded-full px-4 py-2 text-xs font-semibold transition ${
             activeTab === "ALL"
-              ? "bg-[#0A2540] text-white shadow-2xs"
+              ? "bg-[#142B49] text-white shadow-2xs"
               : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
           }`}
         >
@@ -170,7 +170,7 @@ export default function AdminHistoryPage() {
           onClick={() => setActiveTab("CLOSED")}
           className={`inline-flex cursor-pointer items-center rounded-full px-4 py-2 text-xs font-semibold transition ${
             activeTab === "CLOSED"
-              ? "bg-[#0A2540] text-white shadow-2xs"
+              ? "bg-[#142B49] text-white shadow-2xs"
               : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
           }`}
         >
@@ -355,12 +355,12 @@ export default function AdminHistoryPage() {
 
       {/* History Table */}
       {error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-center">
-          <p className="text-sm font-semibold text-rose-700">{error}</p>
+        <div className="rounded-2xl border border-[#C62845]/25 bg-[#FCECEF] p-6 text-center">
+          <p className="text-sm font-semibold text-[#C62845]">{error}</p>
           <button
             type="button"
             onClick={() => void loadData()}
-            className="mt-3 cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700"
+            className="mt-3 cursor-pointer rounded-xl bg-[#C62845] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#A91F39]"
           >
             ลองใหม่อีกครั้ง
           </button>
@@ -423,7 +423,7 @@ export default function AdminHistoryPage() {
                         className="cursor-pointer transition hover:bg-slate-50/80"
                       >
                         <td className="py-4 pr-2 pl-5 align-middle whitespace-nowrap">
-                          <span className="inline-block rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-600">
+                          <span className="inline-block rounded-lg border border-[#C62845]/25 bg-[#FCECEF] px-2.5 py-1 text-xs font-bold text-[#C62845]">
                             {project.projectCode}
                           </span>
                         </td>
@@ -454,7 +454,7 @@ export default function AdminHistoryPage() {
                         <td className="px-3 py-4 align-middle">
                           {latestHistory ? (
                             <div className="flex items-start gap-2">
-                              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-blue-600" />
+                              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#142B49]" />
                               <div className="min-w-0">
                                 <p
                                   title={latestHistory.actionLabel}

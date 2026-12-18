@@ -86,7 +86,7 @@ export default function PublicDashboardSection() {
     <section
       ref={sectionRef}
       id="dashboard"
-      className="scroll-mt-20 border-t border-[#102A50]/[0.06] bg-gradient-to-b from-[#F6F8FC] via-[#F4F7FC] to-[#F6F8FC] py-16 text-[#0F1C33] sm:py-20"
+      className="scroll-mt-20 border-t border-[#142B49]/[0.06] bg-gradient-to-b from-[#F5F6F8] via-[#F5F6F8] to-[#F5F6F8] py-16 text-[#1B2D40] sm:py-20"
     >
       <DashboardAnimationProvider isVisible={hasEnteredView}>
         <div className="mx-auto max-w-7xl space-y-7 px-4 sm:px-6">
@@ -108,7 +108,7 @@ export default function PublicDashboardSection() {
             </>
           ) : errorMessage && !data ? (
             <div className="bpk-card mx-auto max-w-xl p-10 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-[#D92638]">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-[#C62845]">
                 <svg
                   className="h-5 w-5"
                   viewBox="0 0 24 24"
@@ -123,14 +123,14 @@ export default function PublicDashboardSection() {
                   <line x1="12" x2="12.01" y1="16" y2="16" />
                 </svg>
               </div>
-              <p className="mt-4 text-base font-bold text-[#0F1C33]">
+              <p className="mt-4 text-base font-bold text-[#1B2D40]">
                 ไม่สามารถโหลดข้อมูลแดชบอร์ดได้
               </p>
-              <p className="mt-1.5 text-sm text-[#D92638]">{errorMessage}</p>
+              <p className="mt-1.5 text-sm text-[#C62845]">{errorMessage}</p>
               <button
                 type="button"
                 onClick={() => void loadDashboard(selectedFiscalYear)}
-                className="mt-6 cursor-pointer rounded-full bg-gradient-to-r from-[#0A1B36] to-[#16386B] px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.98]"
+                className="mt-6 cursor-pointer rounded-full bg-[#142B49] hover:bg-[#1D3B60] px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.98]"
               >
                 ลองใหม่อีกครั้ง
               </button>

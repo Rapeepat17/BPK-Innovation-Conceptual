@@ -44,7 +44,7 @@ export default function AdminProjectDetailContent({
     <>
       {showNextStepCard && (
         <div className="rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-2xs">
-          <p className="text-xs font-semibold text-rose-600">
+          <p className="text-xs font-semibold text-[#C62845]">
             สถานะและการดำเนินการขั้นถัดไป
           </p>
           <p className="mt-1 text-sm text-slate-700">
@@ -61,7 +61,7 @@ export default function AdminProjectDetailContent({
       <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600">
+            <span className="rounded-lg border border-[#C62845]/25 bg-[#FCECEF] px-2.5 py-0.5 text-xs font-bold text-[#C62845]">
               {project.projectCode}
             </span>
             <span
@@ -95,7 +95,7 @@ export default function AdminProjectDetailContent({
                     studyRound?.maxTotalScore ??
                     100;
                   return (
-                    <span className="rounded-lg bg-[#0A2540] px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
+                    <span className="rounded-lg bg-[#142B49] px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
                       คะแนน {Number(avgScore.toFixed(1))}/{maxScore}
                     </span>
                   );

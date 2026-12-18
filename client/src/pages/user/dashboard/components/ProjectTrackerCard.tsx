@@ -110,7 +110,7 @@ export default function ProjectTrackerCard({
                 aria-label="เลือกโครงการเพื่อติดตามสถานะ"
                 className="flex max-w-xs cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50/70 focus:ring-2 focus:ring-slate-200 focus:outline-none sm:max-w-sm"
               >
-                <span className="shrink-0 font-bold text-rose-600">
+                <span className="shrink-0 font-bold text-[#C62845]">
                   {trackedProject.projectCode}
                 </span>
                 <span className="text-slate-300">·</span>
@@ -175,7 +175,7 @@ export default function ProjectTrackerCard({
                             }`}
                           >
                             <div className="flex min-w-0 flex-1 items-center gap-2">
-                              <span className="shrink-0 font-bold text-rose-600">
+                              <span className="shrink-0 font-bold text-[#C62845]">
                                 {p.projectCode}
                               </span>
                               <span className="truncate">{p.projectName}</span>

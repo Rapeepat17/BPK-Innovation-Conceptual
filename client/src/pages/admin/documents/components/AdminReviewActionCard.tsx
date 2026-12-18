@@ -258,7 +258,7 @@ export default function AdminReviewActionCard({
     return (
       <section className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:flex-row sm:items-center">
         <div>
-          <p className="text-xs font-semibold text-rose-600">
+          <p className="text-xs font-semibold text-[#C62845]">
             Admin Review · สถานะปัจจุบัน
           </p>
           <p className="mt-1 text-sm font-bold text-slate-900">
@@ -405,7 +405,7 @@ export default function AdminReviewActionCard({
 
               <div className="flex flex-wrap items-center gap-2">
                 {studyEvaluationSummary.avgTotal != null && (
-                  <span className="rounded-lg bg-[#0A2540] px-3 py-1 text-xs font-bold text-white">
+                  <span className="rounded-lg bg-[#142B49] px-3 py-1 text-xs font-bold text-white">
                     คะแนนเฉลี่ยรวม{" "}
                     {Number(studyEvaluationSummary.avgTotal.toFixed(1))} /{" "}
                     {studyEvaluationSummary.maxTotal}
@@ -469,7 +469,7 @@ export default function AdminReviewActionCard({
 
                     <div className="flex items-center gap-2">
                       {rev.totalScore != null && (
-                        <span className="rounded-md bg-[#0A2540] px-2.5 py-0.5 text-xs font-bold text-white">
+                        <span className="rounded-md bg-[#142B49] px-2.5 py-0.5 text-xs font-bold text-white">
                           {rev.totalScore} / {rev.maxTotalScore ?? 100}
                         </span>
                       )}
@@ -517,7 +517,7 @@ export default function AdminReviewActionCard({
                 htmlFor="admin-close-project-type"
                 className="block text-xs font-bold text-slate-800 sm:text-sm"
               >
-                สรุปประเภทโครงการ <span className="text-rose-600">*</span>
+                สรุปประเภทโครงการ <span className="text-[#C62845]">*</span>
               </label>
               <p className="mt-0.5 text-xs text-slate-500">
                 ประเภทปัจจุบัน: {project.projectType.typeName}
@@ -530,7 +530,7 @@ export default function AdminReviewActionCard({
                 onChange={(e) =>
                   setSelectedProjectTypeId(Number(e.target.value))
                 }
-                className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white pr-9 pl-3.5 text-xs font-semibold text-slate-800 focus:border-[#0A2540] focus:outline-none"
+                className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white pr-9 pl-3.5 text-xs font-semibold text-slate-800 focus:border-[#142B49] focus:outline-none"
               >
                 {projectTypes.length === 0 ? (
                   <option value={project.projectType.projectTypeId}>
@@ -569,7 +569,7 @@ export default function AdminReviewActionCard({
                 </p>
               </div>
               {selectedContestStages.length > 0 && (
-                <span className="rounded-full bg-[#0A2540]/8 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A2540]">
+                <span className="rounded-full bg-[#142B49]/8 px-2.5 py-0.5 text-[11px] font-semibold text-[#142B49]">
                   เลือกแล้ว {selectedContestStages.length} เวที
                 </span>
               )}
@@ -583,7 +583,7 @@ export default function AdminReviewActionCard({
                     key={stage}
                     className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
                       isChecked
-                        ? "border-[#0A2540] bg-white text-[#0A2540] shadow-2xs"
+                        ? "border-[#142B49] bg-white text-[#142B49] shadow-2xs"
                         : "border-slate-200 bg-white/80 text-slate-700 hover:border-slate-300 hover:bg-white"
                     }`}
                   >
@@ -597,7 +597,7 @@ export default function AdminReviewActionCard({
                             : [...prev, stage]
                         )
                       }
-                      className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#0A2540]"
+                      className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#142B49]"
                     />
                     <span>{stage}</span>
                   </label>
@@ -626,7 +626,7 @@ export default function AdminReviewActionCard({
       </div>
 
       {actionError && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700">
+        <div className="rounded-xl border border-[#C62845]/25 bg-[#FCECEF] px-3.5 py-2 text-xs font-semibold text-[#C62845]">
           {actionError}
         </div>
       )}
@@ -636,7 +636,7 @@ export default function AdminReviewActionCard({
           type="button"
           onClick={() => void handleReturnRevision()}
           disabled={isSubmitting}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-100/70 disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#C62845]/25 bg-[#FCECEF] px-4 py-2 text-xs font-semibold text-[#C62845] transition hover:bg-rose-100/70 disabled:opacity-50"
         >
           <svg
             className="h-3.5 w-3.5"
@@ -658,7 +658,7 @@ export default function AdminReviewActionCard({
             type="button"
             onClick={() => void handleAssignAndForward()}
             disabled={isSubmitting || selectedIds.length < 3}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#1d63ed] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#1554d0] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#142B49] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#1D3B60] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting
               ? "กำลังดำเนินการ..."

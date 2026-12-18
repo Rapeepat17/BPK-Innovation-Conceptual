@@ -33,11 +33,11 @@ export default function HomePage() {
   }, [hash]);
 
   return (
-    <main className="bg-[#F6F8FC] text-[#0F1C33]">
+    <main className="bg-[#FFFFFF] text-[#1B2D40]">
       {/* Section 1: Hero */}
-      <section className="relative flex min-h-[calc(100dvh-76px)] flex-col justify-center overflow-hidden bg-[#060c22] text-white">
+      <section className="relative flex min-h-[calc(100dvh-76px)] flex-col justify-center overflow-hidden bg-[#142B49] text-white">
         <SmokeBackground />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060c22]/25 via-transparent to-[#060c22]/50" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#142B49]/35 via-transparent to-[#142B49]/60" />
 
         <div className="relative mx-auto grid w-full max-w-[1360px] items-center gap-10 px-6 py-12 lg:grid-cols-12 lg:gap-12 lg:px-10 lg:py-16">
           <HeroContent authTarget={authTarget} />

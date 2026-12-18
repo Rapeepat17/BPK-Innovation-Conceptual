@@ -101,7 +101,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
   return (
     <>
       <aside
-        className={`flex shrink-0 flex-col justify-between overflow-hidden border-r border-slate-200 bg-white py-5 ${
+        className={`flex shrink-0 flex-col justify-between overflow-hidden border-r border-white/10 bg-[#142B49] py-5 text-white ${
           collapsed ? "w-[72px] px-2" : "w-68 px-4"
         }`}
       >
@@ -111,7 +111,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
           ))}
         </nav>
 
-        <div className="space-y-2 border-t border-slate-100 pt-4">
+        <div className="space-y-2 border-t border-white/10 pt-4">
           {bottomItems.map((item) => (
             <SidebarNavItem key={item.to} item={item} collapsed={collapsed} />
           ))}
@@ -120,10 +120,10 @@ export default function Sidebar({ isOpen }: SidebarProps) {
             type="button"
             onClick={() => setIsLogoutConfirmOpen(true)}
             title={collapsed ? "ออกจากระบบ" : undefined}
-            className={`flex cursor-pointer items-center justify-center rounded-xl text-sm font-semibold text-red-600 transition ${
+            className={`flex cursor-pointer items-center justify-center rounded-xl text-sm font-semibold text-[#FCECEF] transition ${
               collapsed
-                ? "mx-auto h-11 w-11 gap-0 p-0 hover:bg-red-50"
-                : "w-full gap-2 border border-red-200 bg-red-50/70 px-4 py-2.5 hover:bg-red-100/80"
+                ? "mx-auto h-11 w-11 gap-0 p-0 hover:bg-[#C62845]"
+                : "w-full gap-2 border border-[#C62845]/45 bg-[#C62845]/20 px-4 py-2.5 hover:bg-[#C62845] hover:text-white"
             }`}
           >
             <svg
@@ -148,13 +148,13 @@ export default function Sidebar({ isOpen }: SidebarProps) {
 
       {isLogoutConfirmOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#142B49]/50 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="logout-confirm-title"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl">
-            <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+          <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center shadow-xl">
+            <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-full bg-[#FCECEF] text-[#C62845]">
               <svg
                 className="h-6 w-6"
                 viewBox="0 0 24 24"
@@ -172,11 +172,11 @@ export default function Sidebar({ isOpen }: SidebarProps) {
 
             <h2
               id="logout-confirm-title"
-              className="text-base font-bold text-slate-900"
+              className="text-base font-bold text-[#1B2D40]"
             >
               ยืนยันการออกจากระบบ
             </h2>
-            <p className="mt-1.5 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs text-[#64748B]">
               คุณต้องการออกจากระบบใช่หรือไม่?
             </p>
 
@@ -184,14 +184,14 @@ export default function Sidebar({ isOpen }: SidebarProps) {
               <button
                 type="button"
                 onClick={() => setIsLogoutConfirmOpen(false)}
-                className="flex-1 cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="flex-1 cursor-pointer rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#1B2D40] transition hover:bg-[#F5F6F8]"
               >
                 ยกเลิก
               </button>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex-1 cursor-pointer rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+                className="flex-1 cursor-pointer rounded-xl bg-[#C62845] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#A91F39]"
               >
                 ออกจากระบบ
               </button>
@@ -216,26 +216,32 @@ function SidebarNavItem({
       end={item.end}
       title={collapsed ? item.label : undefined}
       className={({ isActive }) =>
-        `flex items-center text-sm font-semibold transition ${
+        `relative flex items-center text-sm font-semibold transition ${
           collapsed
             ? "mx-auto h-11 w-11 justify-center rounded-xl p-0"
-            : "w-full justify-between rounded-2xl px-4 py-3"
+            : "w-full justify-between rounded-xl px-4 py-3"
         } ${
           isActive
-            ? "bg-gradient-to-r from-[#071c3a] to-[#12396b] text-white shadow-sm shadow-[#071c3a]/20"
-            : "text-slate-700 hover:bg-slate-100"
+            ? "bg-[#274766] text-white shadow-xs"
+            : "text-white/80 hover:bg-white/10 hover:text-white"
         }`
       }
     >
       {({ isActive }) => (
         <>
+          {isActive && !collapsed && (
+            <span
+              aria-hidden="true"
+              className="absolute top-2 bottom-2 left-0 w-1 rounded-r-full bg-[#C62845]"
+            />
+          )}
           <span
             className={`flex items-center ${collapsed ? "gap-0" : "gap-3"}`}
           >
             <MenuIcon
               icon={item.icon}
               className={`h-5 w-5 shrink-0 ${
-                isActive ? "text-white" : "text-slate-500"
+                isActive ? "text-[#C62845]" : "text-white/70"
               }`}
             />
             {!collapsed && (
@@ -245,8 +251,10 @@ function SidebarNavItem({
 
           {!collapsed && typeof item.badge === "number" && item.badge > 0 && (
             <span
-              className={`text-xs font-bold ${
-                isActive ? "text-white" : "text-red-500"
+              className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                isActive
+                  ? "bg-[#C62845] text-white"
+                  : "bg-[#C62845]/90 text-white"
               }`}
             >
               {item.badge}

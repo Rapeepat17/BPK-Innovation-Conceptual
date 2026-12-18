@@ -104,19 +104,19 @@ export default function AdminDashboardPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <nav className="flex items-center gap-2 text-xs text-[#64748B] sm:text-sm">
-            <Link to="/admin/home" className="transition hover:text-[#172033]">
+            <Link to="/admin/home" className="transition hover:text-[#1B2D40]">
               หน้าหลัก
             </Link>
             <span className="text-slate-300">/</span>
-            <span className="font-semibold text-[#172033]">แดชบอร์ด</span>
+            <span className="font-semibold text-[#1B2D40]">แดชบอร์ด</span>
           </nav>
 
           <div className="mt-2 flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-[#172033] sm:text-[28px]">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1B2D40] sm:text-[28px]">
               แดชบอร์ดสรุปผลและสถิติ
             </h1>
             {data?.selectedFiscalYear && (
-              <span className="rounded-lg border border-[#102A50]/15 bg-white px-2.5 py-0.5 text-xs font-semibold text-[#102A50] tabular-nums">
+              <span className="rounded-lg border border-[#142B49]/15 bg-white px-2.5 py-0.5 text-xs font-semibold text-[#142B49] tabular-nums">
                 ปีงบประมาณ {data.selectedFiscalYear}
               </span>
             )}
@@ -137,7 +137,7 @@ export default function AdminDashboardPage() {
               }
             }}
             aria-label="เลือกปีงบประมาณ"
-            className="h-10 cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-[#172033] shadow-2xs transition hover:border-slate-300 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 focus:outline-none"
+            className="h-10 cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-[#1B2D40] shadow-2xs transition hover:border-slate-300 focus:border-[#274766] focus:ring-2 focus:ring-[#274766]/15 focus:outline-none"
           >
             {fiscalYearOptions.map((fy) => (
               <option key={fy} value={fy}>
@@ -152,11 +152,11 @@ export default function AdminDashboardPage() {
             onClick={() => void loadData(selectedFiscalYear)}
             title="รีเฟรชข้อมูล"
             aria-label="รีเฟรชข้อมูล"
-            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-[#172033] shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-[#1B2D40] shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg
               className={`h-4 w-4 text-[#64748B] ${
-                isLoading ? "animate-spin text-[#2563EB]" : ""
+                isLoading ? "animate-spin text-[#274766]" : ""
               }`}
               viewBox="0 0 24 24"
               fill="none"
@@ -175,7 +175,7 @@ export default function AdminDashboardPage() {
             type="button"
             disabled={!data}
             onClick={() => data && exportDashboardCsv(data)}
-            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-[#172033] shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-[#1B2D40] shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg
               className="h-4 w-4 text-[#059669]"
@@ -208,12 +208,12 @@ export default function AdminDashboardPage() {
       />
 
       {error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-center">
-          <p className="text-sm font-semibold text-rose-700">{error}</p>
+        <div className="rounded-2xl border border-[#C62845]/25 bg-[#FCECEF] p-6 text-center">
+          <p className="text-sm font-semibold text-[#C62845]">{error}</p>
           <button
             type="button"
             onClick={() => void loadData(selectedFiscalYear)}
-            className="mt-3 cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700"
+            className="mt-3 cursor-pointer rounded-xl bg-[#C62845] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#A91F39]"
           >
             ลองใหม่อีกครั้ง
           </button>

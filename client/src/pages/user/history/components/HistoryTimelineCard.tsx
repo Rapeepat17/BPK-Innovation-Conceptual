@@ -47,7 +47,7 @@ export default function HistoryTimelineCard({
                 <li key={item.statusHistoryId} className="relative">
                   <span
                     className={`absolute top-1.5 -left-[25px] h-2.5 w-2.5 rounded-full ring-4 ring-white ${
-                      idx === 0 ? "bg-blue-600" : "bg-slate-300"
+                      idx === 0 ? "bg-[#142B49]" : "bg-slate-300"
                     }`}
                   />
                   <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">

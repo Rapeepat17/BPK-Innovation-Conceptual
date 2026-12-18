@@ -9,8 +9,8 @@ export default function HeroContent({ authTarget }: HeroContentProps) {
     <div className="lg:col-span-5">
       <p className="text-xs font-medium tracking-wide text-slate-300 sm:text-sm">
         โรงพยาบาลกรุงเทพภูเก็ต{" "}
-        <span className="mx-1.5 text-slate-500">/</span>{" "}
-        <span className="font-semibold text-sky-400">ศูนย์พัฒนาคุณภาพ</span>
+        <span className="mx-1.5 text-slate-400">/</span>{" "}
+        <span className="font-semibold text-[#C5A46D]">ศูนย์พัฒนาคุณภาพ</span>
       </p>
 
       <h1 className="mt-4 text-3xl font-bold leading-snug tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.2]">
@@ -27,7 +27,7 @@ export default function HeroContent({ authTarget }: HeroContentProps) {
       <div className="mt-8 flex flex-wrap items-center gap-3.5">
         <Link
           to={authTarget}
-          className="inline-flex items-center justify-center rounded-xl bg-white px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100"
+          className="inline-flex items-center justify-center rounded-xl bg-[#C62845] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#A91F39]"
         >
           เข้าใช้งานระบบ
         </Link>
@@ -40,10 +40,10 @@ export default function HeroContent({ authTarget }: HeroContentProps) {
               target.scrollIntoView({ behavior: "smooth" });
             }
           }}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#C5A46D]/60 hover:bg-white/15"
         >
           <svg
-            className="h-4 w-4 text-slate-300"
+            className="h-4 w-4 text-[#C5A46D]"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

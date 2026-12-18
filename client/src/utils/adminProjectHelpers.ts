@@ -43,13 +43,13 @@ export interface AdminProjectStatusInfo {
 type KnownAdminProjectStatusKey = Exclude<AdminProjectStatusKey, "UNKNOWN">;
 
 const TONE_STYLES: Record<AdminProjectStatusTone, string> = {
-  draft: "border-slate-200 bg-slate-100 text-slate-700",
+  draft: "border-[#E2E8F0] bg-[#F5F6F8] text-[#64748B]",
   pending: "border-amber-200 bg-amber-50 text-amber-700",
-  progress: "border-sky-200 bg-sky-50 text-sky-700",
-  revision: "border-rose-200 bg-rose-50 text-rose-700",
+  progress: "border-[#142B49]/20 bg-[#EAF0F6] text-[#142B49]",
+  revision: "border-[#C62845]/25 bg-[#FCECEF] text-[#C62845]",
   approved: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  closed: "border-slate-200 bg-slate-100 text-slate-600",
-  archived: "border-slate-300 bg-slate-100 text-slate-500",
+  closed: "border-[#142B49]/15 bg-[#EDF2F7] text-[#1B2D40]",
+  archived: "border-[#E2E8F0] bg-[#F5F6F8] text-[#64748B]",
 };
 
 const STATUS_DEFINITIONS: Record<
@@ -174,8 +174,8 @@ export function resolveAdminProjectStatus(
 
 const STAGE_BADGE_STYLES: Record<AdminProjectStage, string> = {
   PLAN: "border-amber-200 bg-amber-50 text-amber-700",
-  DO: "border-sky-200 bg-sky-50 text-sky-700",
-  STUDY: "border-violet-200 bg-violet-50 text-violet-700",
+  DO: "border-[#142B49]/20 bg-[#EAF0F6] text-[#142B49]",
+  STUDY: "border-[#274766]/25 bg-[#EDF2F7] text-[#274766]",
   CLOSED: "border-emerald-200 bg-emerald-50 text-emerald-700",
 };
 

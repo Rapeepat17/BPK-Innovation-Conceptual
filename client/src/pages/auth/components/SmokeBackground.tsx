@@ -62,7 +62,7 @@ const FRAGMENT_SHADER = `
     float f = fbm(p + 2.8 * r);
 
     // Deep navy / indigo palette matching BPK theme
-    vec3 colBase = vec3(0.024, 0.047, 0.133);      // #060c22
+    vec3 colBase = vec3(0.024, 0.047, 0.133);      // #142B49
     vec3 colMid = vec3(0.055, 0.110, 0.298);       // #0e1c4c
     vec3 colSwirl = vec3(0.118, 0.196, 0.490);     // #1e327d
     vec3 colHighlight = vec3(0.188, 0.298, 0.667); // #304caa

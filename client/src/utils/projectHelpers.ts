@@ -110,12 +110,12 @@ export function getStatusBadgeInfo(cycle: CycleLike | null | undefined): {
           stage === "DO"
             ? "กำลังดำเนินโครงการ · รอส่งผลงานฉบับเต็ม"
             : `กำลังดำเนินการ (${getStageLabel(stage)})`,
-        className: "border-sky-200 bg-sky-50 text-sky-700",
+        className: "border-[#142B49]/20 bg-[#EAF0F6] text-[#142B49]",
       };
     case "REVISION_REQUIRED":
       return {
         label: `ส่งกลับแก้ไข (${getStageLabel(stage)})`,
-        className: "border-rose-200 bg-rose-50 text-rose-700",
+        className: "border-[#C62845]/25 bg-[#FCECEF] text-[#C62845]",
       };
     case "APPROVED":
       return {
@@ -202,22 +202,22 @@ export function getActorRoleBadge(actorRole: string): {
 } {
   switch (actorRole) {
     case "USER":
-      return { label: "User", className: "bg-sky-50 text-sky-700" };
+      return { label: "User", className: "bg-[#EAF0F6] text-[#142B49]" };
     case "ADMIN":
-      return { label: "Admin", className: "bg-indigo-50 text-indigo-700" };
+      return { label: "Admin", className: "bg-[#FCECEF] text-[#C62845]" };
     case "WORKING_TEAM":
       return { label: "Working Team", className: "bg-emerald-50 text-emerald-700" };
     case "SYSTEM":
-      return { label: "System", className: "bg-slate-100 text-slate-600" };
+      return { label: "System", className: "bg-[#F5F6F8] text-[#64748B]" };
     default:
-      return { label: actorRole, className: "bg-slate-100 text-slate-600" };
+      return { label: actorRole, className: "bg-[#F5F6F8] text-[#64748B]" };
   }
 }
 
 const CORE_PROJECT_TYPE_PALETTE = [
-  "border-sky-200 bg-sky-50 text-sky-700",
+  "border-[#142B49]/20 bg-[#EAF0F6] text-[#142B49]",
   "border-emerald-200 bg-emerald-50 text-emerald-700",
-  "border-violet-200 bg-violet-50 text-violet-700",
+  "border-[#274766]/25 bg-[#EDF2F7] text-[#274766]",
   "border-amber-200 bg-amber-50 text-amber-800",
 ] as const;
 

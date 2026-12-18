@@ -167,7 +167,7 @@ export default function HeroBannerFormModal({
 
         <form onSubmit={handleSubmit} className="max-h-[80vh] space-y-4 overflow-y-auto px-6 py-5">
           {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-700">
+            <div className="rounded-xl border border-[#C62845]/25 bg-[#FCECEF] px-4 py-2.5 text-sm font-medium text-[#C62845]">
               {error}
             </div>
           )}
@@ -274,7 +274,7 @@ export default function HeroBannerFormModal({
             <button
               type="submit"
               disabled={submitting}
-              className="cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-60"
+              className="cursor-pointer rounded-xl bg-[#142B49] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1D3B60] disabled:opacity-60"
             >
               {submitting
                 ? "กำลังบันทึก..."

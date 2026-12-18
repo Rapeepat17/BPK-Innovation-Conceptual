@@ -11,14 +11,14 @@ const STATUS_BADGE_CLASSES: Record<
   { pill: string; dot: string; accent: string }
 > = {
   neutral: {
-    pill: "border-slate-200 bg-slate-50 text-[#172033]",
+    pill: "border-slate-200 bg-slate-50 text-[#1B2D40]",
     dot: "bg-slate-400",
     accent: "border-l-slate-300",
   },
   info: {
-    pill: "border-blue-200 bg-blue-50 text-[#2563EB]",
-    dot: "bg-[#2563EB]",
-    accent: "border-l-[#2563EB]",
+    pill: "border-blue-200 bg-blue-50 text-[#274766]",
+    dot: "bg-[#274766]",
+    accent: "border-l-[#274766]",
   },
   warning: {
     pill: "border-amber-200 bg-amber-50 text-amber-700",
@@ -50,10 +50,10 @@ export default function TrackingResultCard({
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold tracking-wide text-[#EF233C]">
+            <span className="rounded-lg border border-[#C62845]/25 bg-[#FCECEF] px-2.5 py-0.5 text-xs font-bold tracking-wide text-[#C62845]">
               {project.projectCode}
             </span>
-            <span className="rounded-lg border border-slate-200 bg-[#F5F7FB] px-2.5 py-0.5 text-xs font-semibold text-[#172033]">
+            <span className="rounded-lg border border-slate-200 bg-[#F5F6F8] px-2.5 py-0.5 text-xs font-semibold text-[#1B2D40]">
               {project.typeCode}
             </span>
             <span className="text-xs font-medium text-[#64748B]">
@@ -61,13 +61,13 @@ export default function TrackingResultCard({
             </span>
           </div>
 
-          <h3 className="mt-2.5 text-base font-bold leading-snug text-[#172033] sm:text-[17px]">
+          <h3 className="mt-2.5 text-base font-bold leading-snug text-[#1B2D40] sm:text-[17px]">
             {project.projectTitle}
           </h3>
 
           <p className="mt-1.5 text-xs text-[#64748B]">
             ผู้รับผิดชอบหลัก:{" "}
-            <span className="font-semibold text-[#172033]">
+            <span className="font-semibold text-[#1B2D40]">
               {project.ownerName}
             </span>{" "}
             <span className="mx-1 text-slate-300">•</span> อัปเดตล่าสุด{" "}
@@ -88,8 +88,8 @@ export default function TrackingResultCard({
             onClick={() => setIsExpanded((prev) => !prev)}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition active:scale-[0.98] ${
               isExpanded
-                ? "border-[#102A50] bg-[#102A50] text-white shadow-2xs"
-                : "border-slate-200 bg-white text-[#172033] hover:border-slate-300 hover:bg-[#F5F7FB]"
+                ? "border-[#142B49] bg-[#142B49] text-white shadow-2xs"
+                : "border-slate-200 bg-white text-[#1B2D40] hover:border-slate-300 hover:bg-[#F5F6F8]"
             }`}
           >
             <svg
@@ -117,7 +117,7 @@ export default function TrackingResultCard({
           </p>
 
           {/* 4-Step PDCA Stepper */}
-          <div className="rounded-xl border border-slate-200/70 bg-[#F5F7FB] p-4">
+          <div className="rounded-xl border border-slate-200/70 bg-[#F5F6F8] p-4">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {PDCA_STAGE_ORDER.map((stage, idx) => {
                 const isCompleted = idx < activeStageIndex;
@@ -128,7 +128,7 @@ export default function TrackingResultCard({
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                         isCurrent
-                          ? "bg-[#102A50] text-white shadow-2xs"
+                          ? "bg-[#142B49] text-white shadow-2xs"
                           : isCompleted
                           ? "bg-[#059669] text-white"
                           : "border border-slate-300 bg-white text-[#64748B]"
@@ -140,7 +140,7 @@ export default function TrackingResultCard({
                       <p
                         className={`text-xs font-bold ${
                           isCurrent
-                            ? "text-[#102A50]"
+                            ? "text-[#142B49]"
                             : isCompleted
                             ? "text-[#059669]"
                             : "text-[#64748B]"
@@ -151,7 +151,7 @@ export default function TrackingResultCard({
                       <div
                         className={`mt-1 h-1.5 rounded-full ${
                           isCurrent
-                            ? "bg-[#102A50]"
+                            ? "bg-[#142B49]"
                             : isCompleted
                             ? "bg-[#059669]"
                             : "bg-slate-200"
@@ -167,7 +167,7 @@ export default function TrackingResultCard({
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2 text-xs font-medium text-[#64748B]">
               <svg
-                className="h-4 w-4 shrink-0 text-[#2563EB]"
+                className="h-4 w-4 shrink-0 text-[#274766]"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -186,10 +186,10 @@ export default function TrackingResultCard({
             <button
               type="button"
               onClick={() => onInspect(project)}
-              className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-[#172033] transition hover:border-[#2563EB]/40 hover:bg-blue-50/50 hover:text-[#2563EB] active:scale-[0.98]"
+              className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-[#1B2D40] transition hover:border-[#274766]/40 hover:bg-blue-50/50 hover:text-[#274766] active:scale-[0.98]"
             >
               <svg
-                className="h-4 w-4 text-[#EF233C]"
+                className="h-4 w-4 text-[#C62845]"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"

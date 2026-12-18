@@ -131,7 +131,7 @@ export default function ProjectMembersTable({
                     disabled={members.length <= 1}
                     onClick={() => onRemoveMember(member.id)}
                     aria-label={`ลบสมาชิกแถวที่ ${index + 1}`}
-                    className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30"
+                    className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-[#C62845] disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     <svg
                       className="h-4 w-4"

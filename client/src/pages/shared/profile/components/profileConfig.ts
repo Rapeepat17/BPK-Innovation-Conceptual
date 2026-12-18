@@ -41,8 +41,8 @@ export const ROLE_PROFILE_META: Record<UserRole, RoleProfileMeta> = {
   ADMIN: {
     label: "Admin",
     englishLabel: "ADMIN",
-    badgeClass: "border-rose-400/30 bg-rose-400/15 text-rose-200",
-    accentBarClass: "bg-red-600",
+    badgeClass: "border-[#C62845]/40 bg-[#C62845]/20 text-[#FCECEF]",
+    accentBarClass: "bg-[#C62845]",
     description:
       "บริหารจัดการภาพรวมโครงการทั้งหมด มอบหมายคณะทำงาน ตรวจสอบความครบถ้วน และตั้งค่ามาตรฐานระบบ",
     capabilities: [

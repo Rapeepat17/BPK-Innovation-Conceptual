@@ -102,7 +102,7 @@ export default function WorkingTeamAssignedPage() {
               onClick={() => setActiveTab(tab.key)}
               className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
                 isActive
-                  ? "bg-[#0A2540] text-white shadow-2xs"
+                  ? "bg-[#142B49] text-white shadow-2xs"
                   : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
@@ -132,12 +132,12 @@ export default function WorkingTeamAssignedPage() {
           ))}
         </div>
       ) : error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-6 text-center">
-          <p className="text-sm font-semibold text-rose-700">{error}</p>
+        <div className="rounded-2xl border border-[#C62845]/25 bg-[#FCECEF] p-6 text-center">
+          <p className="text-sm font-semibold text-[#C62845]">{error}</p>
           <button
             type="button"
             onClick={() => void loadData()}
-            className="mt-3 cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700"
+            className="mt-3 cursor-pointer rounded-xl bg-[#C62845] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#A91F39]"
           >
             ลองใหม่อีกครั้ง
           </button>
@@ -163,7 +163,7 @@ export default function WorkingTeamAssignedPage() {
               >
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-0.5 font-bold text-rose-600">
+                    <span className="rounded-lg border border-[#C62845]/25 bg-[#FCECEF] px-2.5 py-0.5 font-bold text-[#C62845]">
                       {project.projectCode}
                     </span>
 
@@ -219,7 +219,7 @@ export default function WorkingTeamAssignedPage() {
 
                 <Link
                   to={`/working-team/assigned/${project.projectId}`}
-                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#1d63ed] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#1554d0]"
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#142B49] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#1D3B60]"
                 >
                   <span>{ctaLabel}</span>
                   <span aria-hidden="true">→</span>

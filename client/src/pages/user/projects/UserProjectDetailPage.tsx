@@ -76,8 +76,8 @@ export default function UserProjectDetailPage() {
           <span className="font-medium text-slate-800">รายละเอียดโครงการ</span>
         </nav>
 
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-8 text-center">
-          <p className="text-sm font-semibold text-rose-700">
+        <div className="rounded-2xl border border-[#C62845]/25 bg-[#FCECEF] p-8 text-center">
+          <p className="text-sm font-semibold text-[#C62845]">
             {error || "ไม่พบข้อมูลโครงการ"}
           </p>
           <div className="mt-4 flex justify-center gap-3">
@@ -90,7 +90,7 @@ export default function UserProjectDetailPage() {
             <button
               type="button"
               onClick={() => void loadDetail()}
-              className="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700"
+              className="cursor-pointer rounded-xl bg-[#C62845] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#A91F39]"
             >
               ลองใหม่อีกครั้ง
             </button>
@@ -139,7 +139,7 @@ export default function UserProjectDetailPage() {
       <div className="rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-2xs">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <p className="text-xs font-semibold text-rose-600">
+            <p className="text-xs font-semibold text-[#C62845]">
               สถานะและการดำเนินการขั้นถัดไป
             </p>
             <p className="mt-1 text-sm text-slate-700">
@@ -150,7 +150,7 @@ export default function UserProjectDetailPage() {
           {isCycleClosed(project.latestCycle) && project.isOwner !== false && (
             <Link
               to={`/user/submit?continueProjectId=${project.projectId}`}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#0A2540] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#10355B] active:scale-[0.98]"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#142B49] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#10355B] active:scale-[0.98]"
             >
               <svg
                 className="h-3.5 w-3.5"
@@ -186,7 +186,7 @@ export default function UserProjectDetailPage() {
       <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600">
+            <span className="rounded-lg border border-[#C62845]/25 bg-[#FCECEF] px-2.5 py-0.5 text-xs font-bold text-[#C62845]">
               {project.projectCode}
             </span>
             <span
@@ -213,7 +213,7 @@ export default function UserProjectDetailPage() {
               if (avgScore == null) return null;
               const maxScore = studyRound?.maxTotalScore ?? 100;
               return (
-                <span className="rounded-lg bg-[#0A2540] px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
+                <span className="rounded-lg bg-[#142B49] px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
                   คะแนน {Number(avgScore.toFixed(1))}/{maxScore}
                 </span>
               );

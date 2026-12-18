@@ -49,11 +49,11 @@ export default function TrackingSection() {
   return (
     <section
       id="tracking"
-      className="scroll-mt-20 bg-[#F6F8FC] pt-2 pb-16 text-[#0F1C33] sm:pt-4 sm:pb-20"
+      className="scroll-mt-20 bg-[#F5F6F8] pt-2 pb-16 text-[#1B2D40] sm:pt-4 sm:pb-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* Light-Luxury Floating Search Pavilion */}
-        <div className="bpk-card relative overflow-hidden bg-gradient-to-br from-[#F9FBFF] via-white to-[#FDFBF6] px-6 py-9 sm:px-10 sm:py-11">
+        <div className="bpk-card relative overflow-hidden bg-gradient-to-br from-[#F9FBFF] via-white to-[#FFFFFF] px-6 py-9 sm:px-10 sm:py-11">
           <div
             aria-hidden="true"
             className="bpk-gold-hairline absolute inset-x-0 top-0 h-[3px]"
@@ -83,10 +83,10 @@ export default function TrackingSection() {
           <div className="bpk-card animate-pdca-enter mt-6 p-6 sm:p-8">
             <div className="mb-5 flex flex-col justify-between gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
               <div>
-                <h3 className="text-base font-bold text-[#0F1C33] sm:text-lg">
+                <h3 className="text-base font-bold text-[#1B2D40] sm:text-lg">
                   ผลการค้นหา ({filteredProjects.length} โครงการ)
                 </h3>
-                <p className="mt-0.5 text-xs text-[#5B6B82]">
+                <p className="mt-0.5 text-xs text-[#64748B]">
                   แสดงข้อมูลสถานะ PDCA ล่าสุดและกำหนดการนัดหมายของแต่ละโครงการ
                 </p>
               </div>
@@ -99,8 +99,8 @@ export default function TrackingSection() {
                     onClick={() => setStageFilter("ALL")}
                     className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                       stageFilter === "ALL"
-                        ? "bg-[#102A50] text-white shadow-2xs"
-                        : "bg-[#F6F8FC] text-[#5B6B82] hover:bg-slate-200/70 hover:text-[#0F1C33]"
+                        ? "bg-[#142B49] text-white shadow-2xs"
+                        : "bg-[#F5F6F8] text-[#64748B] hover:bg-slate-200/70 hover:text-[#1B2D40]"
                     }`}
                   >
                     ทั้งหมด ({queryMatches.length})
@@ -120,8 +120,8 @@ export default function TrackingSection() {
                         onClick={() => setStageFilter(stage.key)}
                         className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                           isActive
-                            ? "bg-[#2563EB] text-white shadow-2xs"
-                            : "bg-[#F6F8FC] text-[#5B6B82] hover:bg-slate-200/70 hover:text-[#0F1C33]"
+                            ? "bg-[#274766] text-white shadow-2xs"
+                            : "bg-[#F5F6F8] text-[#64748B] hover:bg-slate-200/70 hover:text-[#1B2D40]"
                         }`}
                       >
                         {stage.label} ({count})
@@ -154,7 +154,7 @@ export default function TrackingSection() {
 
       {selectedProject && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A1B36]/55 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#142B49]/55 p-4 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="tracking-detail-title"
@@ -162,16 +162,16 @@ export default function TrackingSection() {
           <div className="bpk-card animate-pdca-enter w-full max-w-lg p-6 sm:p-7">
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
               <div>
-                <span className="rounded-full border border-[#C59B43]/35 bg-[#FBF6EC] px-3 py-1 text-xs font-bold text-[#8C691F]">
+                <span className="rounded-full border border-[#C5A46D]/35 bg-[#FCECEF] px-3 py-1 text-xs font-bold text-[#C62845]">
                   {selectedProject.projectCode}
                 </span>
                 <h3
                   id="tracking-detail-title"
-                  className="mt-3 text-lg font-bold text-[#0F1C33]"
+                  className="mt-3 text-lg font-bold text-[#1B2D40]"
                 >
                   {selectedProject.projectTitle}
                 </h3>
-                <p className="mt-1 text-xs text-[#5B6B82]">
+                <p className="mt-1 text-xs text-[#64748B]">
                   {selectedProject.departmentName} •{" "}
                   {selectedProject.projectType}
                 </p>
@@ -181,7 +181,7 @@ export default function TrackingSection() {
                 type="button"
                 onClick={() => setSelectedProject(null)}
                 aria-label="ปิดหน้าต่าง"
-                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#5B6B82] transition hover:bg-slate-100 hover:text-[#0F1C33]"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#64748B] transition hover:bg-slate-100 hover:text-[#1B2D40]"
               >
                 <svg
                   className="h-4 w-4"
@@ -198,31 +198,31 @@ export default function TrackingSection() {
               </button>
             </div>
 
-            <div className="mt-4 space-y-3 text-sm text-[#5B6B82]">
-              <div className="rounded-2xl bg-[#F6F8FC] p-4">
-                <p className="text-xs font-semibold text-[#5B6B82]">
+            <div className="mt-4 space-y-3 text-sm text-[#64748B]">
+              <div className="rounded-2xl bg-[#F5F6F8] p-4">
+                <p className="text-xs font-semibold text-[#64748B]">
                   สรุปสาระสำคัญ
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-[#0F1C33]">
+                <p className="mt-1 text-sm leading-relaxed text-[#1B2D40]">
                   {selectedProject.summary}
                 </p>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl bg-[#F6F8FC] p-3.5">
-                  <p className="text-xs font-semibold text-[#5B6B82]">
+                <div className="rounded-2xl bg-[#F5F6F8] p-3.5">
+                  <p className="text-xs font-semibold text-[#64748B]">
                     สถานะปัจจุบัน
                   </p>
-                  <p className="mt-1 text-xs font-bold text-[#0F1C33]">
+                  <p className="mt-1 text-xs font-bold text-[#1B2D40]">
                     {selectedProject.statusLabel}
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-[#F6F8FC] p-3.5">
-                  <p className="text-xs font-semibold text-[#5B6B82]">
+                <div className="rounded-2xl bg-[#F5F6F8] p-3.5">
+                  <p className="text-xs font-semibold text-[#64748B]">
                     ไฟล์เอกสารล่าสุด
                   </p>
-                  <p className="mt-1 truncate text-xs font-semibold text-[#2563EB]">
+                  <p className="mt-1 truncate text-xs font-semibold text-[#274766]">
                     {selectedProject.pdfTitle}
                   </p>
                 </div>
@@ -233,7 +233,7 @@ export default function TrackingSection() {
               <button
                 type="button"
                 onClick={() => setSelectedProject(null)}
-                className="cursor-pointer rounded-full bg-gradient-to-r from-[#0A1B36] to-[#16386B] px-6 py-2.5 text-xs font-semibold text-white transition hover:brightness-110 active:scale-[0.98]"
+                className="cursor-pointer rounded-full bg-[#142B49] hover:bg-[#1D3B60] px-6 py-2.5 text-xs font-semibold text-white transition hover:brightness-110 active:scale-[0.98]"
               >
                 ปิดหน้าต่าง
               </button>

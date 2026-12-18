@@ -421,7 +421,7 @@ export default function UserSubmitPage() {
         <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_12px_32px_-16px_rgba(15,23,42,0.12)] sm:p-8">
           <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
             <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#0A2540]/8 text-[#0A2540]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#142B49]/8 text-[#142B49]">
                 <svg
                   className="h-5 w-5"
                   viewBox="0 0 24 24"
@@ -458,7 +458,7 @@ export default function UserSubmitPage() {
                 <span className="text-xs font-medium text-slate-500">
                   ต่อยอดจากโครงการ (รหัสใหม่จะถูกสร้างอัตโนมัติ)
                 </span>
-                <span className="rounded-md bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-600">
+                <span className="rounded-md bg-rose-50 px-2 py-0.5 text-xs font-bold text-[#C62845]">
                   {continuingInfo.projectCode}
                 </span>
               </div>
@@ -518,7 +518,7 @@ export default function UserSubmitPage() {
           </div>
 
           {submitError && (
-            <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
+            <div className="mt-4 rounded-xl border border-[#C62845]/25 bg-[#FCECEF] px-4 py-2.5 text-xs font-semibold text-[#C62845]">
               {submitError}
             </div>
           )}
@@ -679,7 +679,7 @@ export default function UserSubmitPage() {
         </label>
 
         {submitError && (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          <div className="rounded-2xl border border-[#C62845]/25 bg-[#FCECEF] px-4 py-3 text-sm text-[#C62845]">
             {submitError}
           </div>
         )}
@@ -694,7 +694,7 @@ export default function UserSubmitPage() {
           <button
             type="submit"
             disabled={isSubmitting || isExtracting}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0A2540] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#10355B] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#142B49] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#10355B] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? "กำลังส่งแผนงาน..." : "ส่งแผนงานและบทคัดย่อโครงการ"}
           </button>
