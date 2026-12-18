@@ -50,19 +50,15 @@ export default function AwardsSection() {
       className="scroll-mt-20 overflow-hidden border-t border-[#E2E8F0] bg-[#F5F6F8] py-14 text-[#1B2D40] sm:py-18"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        {/* Centered Header */}
+        {/* Centered Clean Thai Header */}
         <div className="text-center">
-          <div className="inline-flex items-center gap-2">
-            <span className="h-[3px] w-5 rounded-full bg-[#C62845]" />
-            <p className="text-xs font-semibold tracking-wider text-[#C62845] uppercase">
-              QUALITY &amp; INNOVATION AWARDS
-            </p>
-            <span className="h-[3px] w-5 rounded-full bg-[#C5A46D]" />
-          </div>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#142B49] sm:text-[32px]">
+          <p className="text-xs font-semibold tracking-wide text-[#D6294B]">
+            เกียรติประวัติและนวัตกรรมองค์กร
+          </p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#142B49] sm:text-[34px]">
             รางวัลและความภาคภูมิใจ
           </h2>
-          <p className="mx-auto mt-1.5 max-w-xl text-sm text-[#64748B]">
+          <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-[#64748B]">
             ผลงานพัฒนาคุณภาพและนวัตกรรมของโรงพยาบาลที่ได้รับรางวัลระดับองค์กรและระดับประเทศ
           </p>
         </div>
@@ -103,14 +99,12 @@ export default function AwardsSection() {
             <div className="px-5 py-4 sm:px-6 sm:py-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
-                    AWARD_TIER_META[currentAward.awardTier].badgeClass
-                  }`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${AWARD_TIER_META[currentAward.awardTier].badgeClass
+                    }`}
                 >
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      AWARD_TIER_META[currentAward.awardTier].dotClass
-                    }`}
+                    className={`h-1.5 w-1.5 rounded-full ${AWARD_TIER_META[currentAward.awardTier].dotClass
+                      }`}
                   />
                   {AWARD_TIER_META[currentAward.awardTier].label}
                 </span>
@@ -212,11 +206,10 @@ export default function AwardsSection() {
                 type="button"
                 aria-label={`รางวัลที่ ${idx + 1}`}
                 onClick={() => setActiveIndex(idx)}
-                className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
-                  idx === activeIndex
-                    ? "w-7 bg-[#D6294B]"
-                    : "w-2 bg-slate-300 hover:bg-[#142B49]/50"
-                }`}
+                className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${idx === activeIndex
+                  ? "w-7 bg-[#D6294B]"
+                  : "w-2 bg-slate-300 hover:bg-[#142B49]/50"
+                  }`}
               />
             ))}
           </div>
@@ -342,9 +335,8 @@ export default function AwardsSection() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-bold ${
-                        AWARD_TIER_META[activeAward.awardTier].badgeClass
-                      }`}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-bold ${AWARD_TIER_META[activeAward.awardTier].badgeClass
+                        }`}
                     >
                       {AWARD_TIER_META[activeAward.awardTier].label}
                     </span>
@@ -446,8 +438,8 @@ function AwardVisual({
   const heightClass = thumb
     ? "h-32"
     : compact
-    ? "h-44 sm:h-48"
-    : "h-56 sm:h-64";
+      ? "h-44 sm:h-48"
+      : "h-56 sm:h-64";
 
   if (award.imageUrl) {
     return (
@@ -474,9 +466,8 @@ function AwardVisual({
         }}
       />
       <span
-        className={`relative flex items-center justify-center rounded-2xl border border-[#C5A46D]/40 bg-white/10 text-[#C5A46D] shadow-md ${
-          thumb ? "h-9 w-9 rounded-xl" : compact ? "h-11 w-11" : "h-14 w-14"
-        }`}
+        className={`relative flex items-center justify-center rounded-2xl border border-[#C5A46D]/40 bg-white/10 text-[#C5A46D] shadow-md ${thumb ? "h-9 w-9 rounded-xl" : compact ? "h-11 w-11" : "h-14 w-14"
+          }`}
       >
         <svg
           className={thumb ? "h-4 w-4" : compact ? "h-5 w-5" : "h-7 w-7"}

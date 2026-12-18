@@ -236,9 +236,8 @@ function SidebarNavItem({
           >
             <MenuIcon
               icon={item.icon}
-              className={`h-5 w-5 shrink-0 ${
-                isActive ? "text-white" : "text-white/70"
-              }`}
+              className={`h-5 w-5 shrink-0 ${isActive ? "text-white" : "text-white/70"
+                }`}
             />
             {!collapsed && (
               <span className="whitespace-nowrap">{item.label}</span>
