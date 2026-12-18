@@ -282,9 +282,7 @@ export default function AwardsSection() {
                   }
                   className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#142B49]/20 bg-white px-6 py-2 text-xs font-semibold text-[#142B49] shadow-2xs transition hover:border-[#142B49] hover:bg-[#142B49] hover:text-white"
                 >
-                  <span>
-                    เพิ่มเติม (อีก {total - visibleCards} รายการ)
-                  </span>
+                  <span>ดูเพิ่มเติม</span>
                   <svg
                     className="h-3.5 w-3.5"
                     viewBox="0 0 24 24"
