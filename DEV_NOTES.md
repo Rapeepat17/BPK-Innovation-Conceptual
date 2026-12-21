@@ -55,4 +55,6 @@ npm run seed                               # เพิ่มข้อมูล�
 git fetch origin main
 git merge origin/main
 
-
+npx prisma db push
+npx prisma generate
+npm run seed
