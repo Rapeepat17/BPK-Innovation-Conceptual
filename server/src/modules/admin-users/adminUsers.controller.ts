@@ -2,6 +2,10 @@ import type { Request, Response, NextFunction } from "express";
 import type { UserRole } from "../../generated/prisma/index.js";
 import { recordAuditLog } from "../../utils/auditLog.js";
 import {
+  buildPaginationMeta,
+  parsePaginationQuery,
+} from "../../utils/pagination.js";
+import {
   changeAdminUserRole,
   changeAdminUserStatus,
   createAdminUser,
@@ -12,13 +16,20 @@ import {
 } from "./adminUsers.service.js";
 
 export async function getUsers(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> {
   try {
-    const data = await listAdminUsers();
-    res.json({ success: true, data });
+    const pagination = parsePaginationQuery(req.query);
+    const { items, total } = await listAdminUsers(pagination);
+    res.json({
+      success: true,
+      data: items,
+      ...(pagination.enabled
+        ? { pagination: buildPaginationMeta(total, pagination.page, pagination.limit) }
+        : {}),
+    });
   } catch (error) {
     next(error);
   }

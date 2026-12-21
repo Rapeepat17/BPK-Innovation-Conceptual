@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "tsc && node -e \"import('node:fs').then(fs => fs.cpSync('src/generated', 'dist/generated', { recursive: true }))\"",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "seed": "tsx prisma/seed.js"

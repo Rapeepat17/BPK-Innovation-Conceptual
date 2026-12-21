@@ -1,4 +1,15 @@
-const TOKEN_KEY = "bpk_auth_token";
+export const TOKEN_KEY = "bpk_auth_token";
+export const AUTH_UNAUTHORIZED_EVENT = "bpk:auth-unauthorized";
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -34,8 +45,20 @@ export async function apiRequest<T>(
 
   const payload = await response.json().catch(() => null);
 
+  if (
+    response.status === 401 &&
+    !path.startsWith("/api/auth/login") &&
+    !path.startsWith("/api/auth/register")
+  ) {
+    clearStoredToken();
+    window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+  }
+
   if (!response.ok || !payload?.success) {
-    throw new Error(payload?.message || `Request failed (${response.status})`);
+    throw new ApiError(
+      payload?.message || `Request failed (${response.status})`,
+      response.status
+    );
   }
 
   return payload.data as T;

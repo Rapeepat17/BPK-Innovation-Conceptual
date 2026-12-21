@@ -3,10 +3,13 @@ import type { PublicDashboardData } from "../pages/public/dashboard/components/d
 import type { TrackingProject } from "../pages/public/tracking/components/trackingData";
 
 export async function fetchPublicDashboard(
-  fiscalYear?: number
+  fiscalYear?: number,
+  signal?: AbortSignal
 ): Promise<PublicDashboardData> {
   const query = fiscalYear ? `?fiscalYear=${fiscalYear}` : "";
-  return apiRequest<PublicDashboardData>(`/api/public/dashboard${query}`);
+  return apiRequest<PublicDashboardData>(`/api/public/dashboard${query}`, {
+    signal,
+  });
 }
 
 export async function searchPublicTracking(

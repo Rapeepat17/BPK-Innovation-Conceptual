@@ -1,6 +1,10 @@
 import type { Request, Response, NextFunction } from "express";
 import { HttpError } from "../../utils/httpError.js";
 import {
+  buildPaginationMeta,
+  parsePaginationQuery,
+} from "../../utils/pagination.js";
+import {
   assignWorkingTeamAndForward,
   changeAdminProjectOwner,
   closeAdminProject,
@@ -12,15 +16,19 @@ import {
 } from "./adminProjects.service.js";
 
 export async function getAdminProjects(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> {
   try {
-    const data = await listAdminProjects();
+    const pagination = parsePaginationQuery(req.query);
+    const { items, total } = await listAdminProjects(pagination);
     res.json({
       success: true,
-      data,
+      data: items,
+      ...(pagination.enabled
+        ? { pagination: buildPaginationMeta(total, pagination.page, pagination.limit) }
+        : {}),
     });
   } catch (error) {
     next(error);

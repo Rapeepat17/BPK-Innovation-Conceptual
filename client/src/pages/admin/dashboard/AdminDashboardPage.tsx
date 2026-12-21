@@ -72,25 +72,39 @@ export default function AdminDashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadData = useCallback(async (fiscalYear?: number) => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const response = await fetchAdminDashboard(fiscalYear);
-      setData(response);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถโหลดข้อมูลแดชบอร์ดผู้ดูแลระบบได้"
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const loadData = useCallback(
+    async (fiscalYear?: number, signal?: AbortSignal) => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const response = await fetchAdminDashboard(fiscalYear, signal);
+        if (signal?.aborted) return;
+        setData(response);
+      } catch (err) {
+        if (
+          signal?.aborted ||
+          (err instanceof DOMException && err.name === "AbortError")
+        ) {
+          return;
+        }
+        setError(
+          err instanceof Error
+            ? err.message
+            : "ไม่สามารถโหลดข้อมูลแดชบอร์ดผู้ดูแลระบบได้"
+        );
+      } finally {
+        if (!signal?.aborted) {
+          setIsLoading(false);
+        }
+      }
+    },
+    []
+  );
 
   useEffect(() => {
-    void loadData(selectedFiscalYear);
+    const controller = new AbortController();
+    void loadData(selectedFiscalYear, controller.signal);
+    return () => controller.abort();
   }, [loadData, selectedFiscalYear]);
 
   const fiscalYearOptions =
@@ -129,7 +143,7 @@ export default function AdminDashboardPage() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <select
-            value={data?.selectedFiscalYear ?? selectedFiscalYear ?? ""}
+            value={selectedFiscalYear ?? data?.selectedFiscalYear ?? ""}
             onChange={(e) => {
               const val = Number(e.target.value);
               if (Number.isFinite(val) && val > 0) {

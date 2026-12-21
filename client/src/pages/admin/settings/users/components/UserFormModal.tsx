@@ -105,9 +105,9 @@ export default function UserFormModal({
           fullName: fullName.trim(),
           email: email.trim(),
           departmentId,
-          phone: phone.trim() || undefined,
-          position: position.trim() || undefined,
-          specialty: specialty.trim() || undefined,
+          phone: phone.trim(),
+          position: position.trim(),
+          specialty: specialty.trim(),
           role,
           ...(password.trim() ? { password } : {}),
         });

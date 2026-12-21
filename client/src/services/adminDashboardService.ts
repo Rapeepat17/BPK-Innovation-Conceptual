@@ -71,8 +71,11 @@ export interface AdminDashboardData extends PublicDashboardData {
 }
 
 export async function fetchAdminDashboard(
-  fiscalYear?: number
+  fiscalYear?: number,
+  signal?: AbortSignal
 ): Promise<AdminDashboardData> {
   const query = fiscalYear ? `?fiscalYear=${fiscalYear}` : "";
-  return apiRequest<AdminDashboardData>(`/api/admin/dashboard${query}`);
+  return apiRequest<AdminDashboardData>(`/api/admin/dashboard${query}`, {
+    signal,
+  });
 }

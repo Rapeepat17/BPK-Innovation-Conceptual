@@ -2,7 +2,10 @@ import express, { type Request, type Response, type NextFunction } from "express
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import cors from "cors";
+import multer from "multer";
 import prisma from "./config/prisma.js";
+import { Prisma } from "./generated/prisma/index.js";
+import { HttpError } from "./utils/httpError.js";
 import masterRoutes from "./modules/master/master.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import adminUserRoutes from "./modules/admin-users/adminUsers.routes.js";
@@ -35,11 +38,11 @@ app.get("/api/health", async (_req: Request, res: Response) => {
       database: "connected",
     });
   } catch (error) {
+    console.error("Healthcheck database connection failed:", error);
     res.status(503).json({
       success: false,
       message: "BPK Innovation Conceptual API is running, but database connection failed",
       database: "disconnected",
-      error: error instanceof Error ? error.message : String(error),
     });
   }
 });
@@ -66,17 +69,56 @@ app.use((req: Request, res: Response) => {
   });
 });
 
-interface HttpError extends Error {
-  status?: number;
-}
-
 // Error Handler
-app.use((err: HttpError, _req: Request, res: Response, _next: NextFunction) => {
-  console.error(err);
-  const status = err.status || 500;
-  res.status(status).json({
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof HttpError) {
+    res.status(err.status).json({
+      success: false,
+      message: err.message,
+    });
+    return;
+  }
+
+  if (err instanceof multer.MulterError) {
+    const message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "ขนาดไฟล์เกินที่กำหนด (สูงสุด 15 MB ต่อไฟล์)"
+        : err.code === "LIMIT_FILE_COUNT" || err.code === "LIMIT_UNEXPECTED_FILE"
+          ? "จำนวนหรือประเภทไฟล์ที่อัปโหลดเกินที่กำหนด"
+          : "ไม่สามารถอัปโหลดไฟล์ได้ กรุณาตรวจสอบไฟล์อีกครั้ง";
+    res.status(400).json({ success: false, message });
+    return;
+  }
+
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    console.error("Prisma error:", err.code, err.meta);
+    if (err.code === "P2002") {
+      res.status(409).json({
+        success: false,
+        message: "ข้อมูลซ้ำกับที่มีอยู่แล้วในระบบ",
+      });
+      return;
+    }
+    if (err.code === "P2023" || err.code === "P2000" || err.code === "P2003") {
+      res.status(400).json({
+        success: false,
+        message: "รูปแบบหรือความยาวข้อมูลไม่ถูกต้อง",
+      });
+      return;
+    }
+    if (err.code === "P2025") {
+      res.status(404).json({
+        success: false,
+        message: "ไม่พบข้อมูลที่ต้องการดำเนินการ",
+      });
+      return;
+    }
+  }
+
+  console.error("Unhandled server error:", err);
+  res.status(500).json({
     success: false,
-    message: err.message || "Internal server error",
+    message: "เกิดข้อผิดพลาดภายในระบบ กรุณาลองใหม่อีกครั้ง",
   });
 });
 

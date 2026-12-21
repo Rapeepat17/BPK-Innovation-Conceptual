@@ -1,4 +1,4 @@
-import { Prisma, type ScoreType } from "../../generated/prisma/client.js";
+import { Prisma, type ScoreType } from "../../generated/prisma/index.js";
 import prisma from "../../config/prisma.js";
 
 export interface RatingOptionDto {

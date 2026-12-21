@@ -1,5 +1,9 @@
 import type { NextFunction, Request, Response } from "express";
 import {
+  buildPaginationMeta,
+  parsePaginationQuery,
+} from "../../utils/pagination.js";
+import {
   getAssignedProjectDetail,
   getStudyEvaluationSetup,
   listAssignedProjects,
@@ -45,8 +49,15 @@ export async function getManagedProjects(
       return;
     }
 
-    const data = await listManagedProjects(userId);
-    res.json({ success: true, data });
+    const pagination = parsePaginationQuery(req.query);
+    const { items, total } = await listManagedProjects(userId, pagination);
+    res.json({
+      success: true,
+      data: items,
+      ...(pagination.enabled
+        ? { pagination: buildPaginationMeta(total, pagination.page, pagination.limit) }
+        : {}),
+    });
   } catch (error) {
     next(error);
   }
@@ -64,8 +75,15 @@ export async function getReviewHistory(
       return;
     }
 
-    const data = await listReviewHistory(userId);
-    res.json({ success: true, data });
+    const pagination = parsePaginationQuery(req.query);
+    const { items, total } = await listReviewHistory(userId, pagination);
+    res.json({
+      success: true,
+      data: items,
+      ...(pagination.enabled
+        ? { pagination: buildPaginationMeta(total, pagination.page, pagination.limit) }
+        : {}),
+    });
   } catch (error) {
     next(error);
   }
@@ -83,8 +101,15 @@ export async function getAssignedProjects(
       return;
     }
 
-    const data = await listAssignedProjects(userId);
-    res.json({ success: true, data });
+    const pagination = parsePaginationQuery(req.query);
+    const { items, total } = await listAssignedProjects(userId, pagination);
+    res.json({
+      success: true,
+      data: items,
+      ...(pagination.enabled
+        ? { pagination: buildPaginationMeta(total, pagination.page, pagination.limit) }
+        : {}),
+    });
   } catch (error) {
     next(error);
   }
@@ -125,10 +150,19 @@ export async function postPlanReview(
       return;
     }
 
+    const rawDecision = req.body?.decision;
+    if (rawDecision !== "PASS" && rawDecision !== "REVISION") {
+      res.status(400).json({
+        success: false,
+        message: "กรุณาระบุผลการพิจารณาให้ถูกต้อง (PASS หรือ REVISION)",
+      });
+      return;
+    }
+
     const data = await submitPlanReview({
       projectId: req.params.projectId,
       reviewerId: userId,
-      decision: (req.body?.decision ?? "PASS") as "PASS" | "REVISION",
+      decision: rawDecision,
       comment: req.body?.comment ?? "",
       file: req.file,
     });
@@ -174,10 +208,19 @@ export async function postStudyReview(
         ? parsedProjectTypeId
         : undefined;
 
+    const rawDecision = req.body?.decision;
+    if (rawDecision !== "PASS" && rawDecision !== "REVISION") {
+      res.status(400).json({
+        success: false,
+        message: "กรุณาระบุผลการประเมินให้ถูกต้อง (PASS หรือ REVISION)",
+      });
+      return;
+    }
+
     const data = await submitStudyReview({
       projectId: req.params.projectId,
       reviewerId: userId,
-      decision: (req.body?.decision ?? "PASS") as "PASS" | "REVISION",
+      decision: rawDecision,
       comment: req.body?.comment ?? "",
       pageComments,
       scores,

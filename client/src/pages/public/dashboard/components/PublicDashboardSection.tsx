@@ -29,7 +29,7 @@ export default function PublicDashboardSection() {
     isAuthenticated && user ? getDashboardPathByRole(user.role) : "/login";
 
   const loadDashboard = useCallback(
-    async (fiscalYear?: number, asRefresh = false) => {
+    async (fiscalYear?: number, asRefresh = false, signal?: AbortSignal) => {
       if (asRefresh) {
         setIsRefreshing(true);
       } else {
@@ -38,25 +38,35 @@ export default function PublicDashboardSection() {
       setErrorMessage(null);
 
       try {
-        const result = await fetchPublicDashboard(fiscalYear);
+        const result = await fetchPublicDashboard(fiscalYear, signal);
+        if (signal?.aborted) return;
         setData(result);
-        setSelectedFiscalYear((prev) => prev ?? result.selectedFiscalYear);
       } catch (error) {
+        if (
+          signal?.aborted ||
+          (error instanceof DOMException && error.name === "AbortError")
+        ) {
+          return;
+        }
         setErrorMessage(
           error instanceof Error
             ? error.message
             : "ไม่สามารถโหลดข้อมูลแดชบอร์ดได้"
         );
       } finally {
-        setIsLoading(false);
-        setIsRefreshing(false);
+        if (!signal?.aborted) {
+          setIsLoading(false);
+          setIsRefreshing(false);
+        }
       }
     },
     []
   );
 
   useEffect(() => {
-    void loadDashboard(selectedFiscalYear);
+    const controller = new AbortController();
+    void loadDashboard(selectedFiscalYear, false, controller.signal);
+    return () => controller.abort();
   }, [loadDashboard, selectedFiscalYear]);
 
   useEffect(() => {
@@ -75,7 +85,7 @@ export default function PublicDashboardSection() {
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.01 }
     );
 
     observer.observe(el);

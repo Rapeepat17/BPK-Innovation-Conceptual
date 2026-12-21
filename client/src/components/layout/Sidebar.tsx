@@ -77,9 +77,10 @@ const ROLE_BOTTOM_MENUS: Partial<Record<UserRole, SidebarItem[]>> = {
 
 interface SidebarProps {
   isOpen: boolean;
+  onCloseMobile?: () => void;
 }
 
-export default function Sidebar({ isOpen }: SidebarProps) {
+export default function Sidebar({ isOpen, onCloseMobile }: SidebarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
@@ -100,9 +101,20 @@ export default function Sidebar({ isOpen }: SidebarProps) {
 
   return (
     <>
+      {isOpen && (
+        <div
+          aria-hidden="true"
+          onClick={onCloseMobile}
+          className="fixed inset-0 z-30 bg-slate-900/45 backdrop-blur-[1px] lg:hidden"
+        />
+      )}
+
       <aside
-        className={`flex shrink-0 flex-col justify-between overflow-hidden border-r border-white/10 bg-[#142B49] py-5 text-white ${collapsed ? "w-[72px] px-2" : "w-68 px-4"
-          }`}
+        className={`fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col justify-between overflow-hidden border-r border-white/10 bg-[#142B49] py-5 text-white transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 ${
+          isOpen
+            ? "w-68 translate-x-0 px-4"
+            : "w-68 -translate-x-full px-4 lg:w-[72px] lg:px-2"
+        }`}
       >
         <nav className="min-h-0 flex-1 space-y-1.5 overflow-y-auto">
           {menuItems.map((item) => (

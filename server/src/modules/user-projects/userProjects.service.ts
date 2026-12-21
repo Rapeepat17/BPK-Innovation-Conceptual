@@ -69,21 +69,21 @@ async function generateNextProjectCode(
   tx: Prisma.TransactionClient,
   fiscalYear: number
 ): Promise<string> {
-  const prefix = `QC-${fiscalYear}-`;
-  const latest = await tx.project.findFirst({
-    where: { projectCode: { startsWith: prefix } },
-    orderBy: { projectCode: "desc" },
-    select: { projectCode: true },
-  });
+  // Serialize project code allocation per fiscal year inside this transaction
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${fiscalYear})`;
 
-  let nextNumber = 1;
-  if (latest?.projectCode) {
-    const tail = latest.projectCode.slice(prefix.length);
-    const parsed = Number.parseInt(tail, 10);
-    if (!Number.isNaN(parsed) && parsed >= 1) {
-      nextNumber = parsed + 1;
-    }
-  }
+  const prefix = `QC-${fiscalYear}-`;
+  const rows = await tx.$queryRaw<Array<{ max_num: number | null }>>`
+    SELECT MAX(CAST(SUBSTRING(project_code FROM '[0-9]+$') AS INTEGER)) AS max_num
+    FROM projects
+    WHERE project_code LIKE ${`${prefix}%`}
+  `;
+
+  const maxNum = rows[0]?.max_num;
+  const nextNumber =
+    typeof maxNum === "number" && Number.isInteger(maxNum) && maxNum >= 1
+      ? maxNum + 1
+      : 1;
 
   return `${prefix}${String(nextNumber).padStart(3, "0")}`;
 }
@@ -483,12 +483,17 @@ async function buildAccessibleProjectWhere(
   };
 }
 
-export async function listMyProjects(userId: string) {
+export async function listMyProjects(
+  userId: string,
+  pagination?: { enabled: boolean; skip: number; limit: number }
+) {
   const accessibleWhere = await buildAccessibleProjectWhere(userId);
-  const projects = await prisma.project.findMany({
-    where: accessibleWhere,
-    orderBy: { createdAt: "desc" },
-    select: {
+  const [projects, total] = await Promise.all([
+    prisma.project.findMany({
+      where: accessibleWhere,
+      orderBy: { createdAt: "desc" },
+      ...(pagination?.enabled ? { skip: pagination.skip, take: pagination.limit } : {}),
+      select: {
       projectId: true,
       ownerId: true,
       projectCode: true,
@@ -531,10 +536,14 @@ export async function listMyProjects(userId: string) {
           },
         },
       },
-    },
-  });
+      },
+    }),
+    pagination?.enabled
+      ? prisma.project.count({ where: accessibleWhere })
+      : Promise.resolve(0),
+  ]);
 
-  return projects.map((p) => {
+  const items = projects.map((p) => {
     const c = p.cycles[0] ?? null;
     const isOwner = p.ownerId === userId;
     return {
@@ -569,6 +578,8 @@ export async function listMyProjects(userId: string) {
       cycles: undefined,
     };
   });
+
+  return { items, total: pagination?.enabled ? total : items.length };
 }
 
 export async function getMyProjectDetail(projectId: string, userId: string) {
@@ -608,6 +619,12 @@ export async function submitUserDoStage(input: SubmitDoStageInput) {
     }
   }
 
+  const uuidRegex =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuidRegex.test(input.projectId)) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+
   const [project, submitter] = await Promise.all([
     prisma.project.findFirst({
       where: { projectId: input.projectId, isActive: true },
@@ -623,16 +640,6 @@ export async function submitUserDoStage(input: SubmitDoStageInput) {
             cycleId: true,
             currentStage: true,
             cycleStatus: true,
-            workingTeams: {
-              where: { isActive: true },
-              select: { userId: true },
-            },
-            reviewRounds: {
-              where: { reviewStage: "STUDY" },
-              orderBy: { roundNumber: "desc" },
-              take: 1,
-              select: { roundNumber: true },
-            },
           },
         },
       },
@@ -656,19 +663,31 @@ export async function submitUserDoStage(input: SubmitDoStageInput) {
     );
   }
 
-  const cycle = project.cycles[0];
-  if (!cycle) {
+  const preCheckCycle = project.cycles[0];
+  if (!preCheckCycle) {
     throw new HttpError(400, "ไม่พบข้อมูลรอบการดำเนินงานของโครงการ");
   }
-  if (cycle.currentStage !== "DO") {
+  if (preCheckCycle.currentStage !== "DO") {
     throw new HttpError(400, "โครงการนี้ไม่ได้อยู่ในขั้นตอน DO");
   }
 
   fs.mkdirSync(PROJECTS_UPLOAD_DIR, { recursive: true });
   const trimmedNote = (input.note ?? "").trim();
 
-  const preparedFiles = await Promise.all(
-    input.files.map(async (file) => {
+  const preparedFiles: Array<{
+    absoluteFilePath: string;
+    storedFileName: string;
+    storageKey: string;
+    storageUrl: string;
+    checksumSha256: string;
+    cleanOriginalName: string;
+    fileType: FileType;
+    mimeType: string;
+    size: number;
+  }> = [];
+
+  try {
+    for (const file of input.files) {
       const ext = path.extname(file.originalname).toLowerCase();
       const storedFileName = `${Date.now()}-${crypto.randomUUID()}${ext}`;
       const absoluteFilePath = path.join(PROJECTS_UPLOAD_DIR, storedFileName);
@@ -683,7 +702,7 @@ export async function submitUserDoStage(input: SubmitDoStageInput) {
 
       await fs.promises.writeFile(absoluteFilePath, file.buffer);
 
-      return {
+      preparedFiles.push({
         absoluteFilePath,
         storedFileName,
         storageKey,
@@ -693,24 +712,83 @@ export async function submitUserDoStage(input: SubmitDoStageInput) {
         fileType,
         mimeType: file.mimetype || "application/octet-stream",
         size: file.size,
-      };
-    })
-  );
+      });
+    }
 
-  try {
     await prisma.$transaction(async (tx) => {
-      const projectFile = await tx.projectFile.create({
-        data: {
+      // Lock the cycle row to prevent concurrent double-submit races
+      await tx.$executeRaw`
+        SELECT 1 FROM project_cycles WHERE cycle_id = ${preCheckCycle.cycleId}::uuid FOR UPDATE
+      `;
+
+      const cycle = await tx.projectCycle.findUnique({
+        where: { cycleId: preCheckCycle.cycleId },
+        select: {
+          cycleId: true,
+          currentStage: true,
+          cycleStatus: true,
+          workingTeams: {
+            where: { isActive: true },
+            select: { userId: true },
+          },
+          reviewRounds: {
+            where: { reviewStage: "STUDY" },
+            orderBy: { roundNumber: "desc" },
+            take: 1,
+            select: { roundNumber: true },
+          },
+        },
+      });
+
+      if (!cycle) {
+        throw new HttpError(400, "ไม่พบข้อมูลรอบการดำเนินงานของโครงการ");
+      }
+      if (cycle.currentStage !== "DO") {
+        throw new HttpError(400, "โครงการนี้ไม่ได้อยู่ในขั้นตอน DO");
+      }
+
+      const existingDoFile = await tx.projectFile.findFirst({
+        where: {
           cycleId: cycle.cycleId,
           fileStage: "DO",
-          documentName: "ผลงานฉบับเต็ม (Full Report / DO)",
-          description:
-            trimmedNote || "ไฟล์ผลงานฉบับเต็มที่อัปโหลดในขั้นตอน DO",
+          isActive: true,
         },
+        orderBy: { createdAt: "asc" },
+        select: { fileId: true },
+      });
+
+      const projectFile = existingDoFile
+        ? await tx.projectFile.update({
+            where: { fileId: existingDoFile.fileId },
+            data: {
+              ...(trimmedNote ? { description: trimmedNote } : {}),
+            },
+            select: { fileId: true },
+          })
+        : await tx.projectFile.create({
+            data: {
+              cycleId: cycle.cycleId,
+              fileStage: "DO",
+              documentName: "ผลงานฉบับเต็ม (Full Report / DO)",
+              description:
+                trimmedNote || "ไฟล์ผลงานฉบับเต็มที่อัปโหลดในขั้นตอน DO",
+            },
+            select: { fileId: true },
+          });
+
+      // Mark previous DO versions as no longer latest before inserting new version
+      await tx.fileVersion.updateMany({
+        where: {
+          fileId: projectFile.fileId,
+          isLatest: true,
+        },
+        data: { isLatest: false },
       });
 
       const requiredCount = Math.max(1, cycle.workingTeams.length);
       const nextRoundNumber = (cycle.reviewRounds[0]?.roundNumber ?? 0) + 1;
+      const versionNumber = `${nextRoundNumber}.0`;
+      const versionLabel = `DO_v${nextRoundNumber}.0`;
 
       const reviewRound = await tx.reviewRound.create({
         data: {
@@ -729,9 +807,9 @@ export async function submitUserDoStage(input: SubmitDoStageInput) {
         const fileVersion = await tx.fileVersion.create({
           data: {
             fileId: projectFile.fileId,
-            versionNumber: "1.0",
+            versionNumber,
             fileIndex: idx + 1,
-            versionLabel: "DO_v1.0",
+            versionLabel,
             fileName: item.cleanOriginalName.slice(0, 255),
             storedFileName: item.storedFileName,
             storageProvider: "LOCAL",
@@ -743,6 +821,7 @@ export async function submitUserDoStage(input: SubmitDoStageInput) {
             fileSize: BigInt(item.size),
             checksumSha256: item.checksumSha256,
             uploadedBy: submitter.userId,
+            uploadNote: trimmedNote || null,
             isLatest: true,
           },
         });
@@ -768,29 +847,30 @@ export async function submitUserDoStage(input: SubmitDoStageInput) {
         data: {
           cycleId: cycle.cycleId,
           changedBy: submitter.userId,
-          actorRole: "USER",
+          actorRole: submitter.role,
           oldStage: cycle.currentStage,
           newStage: "STUDY",
           oldStatus: cycle.cycleStatus,
           newStatus: "PENDING_REVIEW",
-          actionLabel: "ส่งผลงานฉบับเต็ม (DO) เข้าสู่การประเมิน",
+          actionLabel: `ส่งผลงานฉบับเต็ม (${versionLabel}) เข้าสู่การประเมิน`,
           changeReason:
             trimmedNote ||
             `ผู้ดำเนินโครงการส่งผลงานฉบับเต็ม (${preparedFiles.length} ไฟล์) เข้าสู่ขั้นตอน STUDY เพื่อให้ Working Team ประเมินผล`,
         },
       });
 
-      for (const wt of cycle.workingTeams) {
-        await tx.notification.create({
-          data: {
+      if (cycle.workingTeams.length > 0) {
+        await tx.notification.createMany({
+          data: cycle.workingTeams.map((wt) => ({
             userId: wt.userId,
             cycleId: cycle.cycleId,
             eventKey: `DO_SUBMITTED:${reviewRound.reviewRoundId}:${wt.userId}`,
             eventType: "DO_SUBMITTED",
-            recipientRole: "WORKING_TEAM",
+            recipientRole: "WORKING_TEAM" as const,
             subject: `มีผลงานฉบับเต็มรอประเมิน (STUDY): ${project.projectCode}`,
             message: `ผู้ดำเนินโครงการ "${project.projectName}" (${project.projectCode}) ส่งผลงานฉบับเต็ม (${preparedFiles.length} ไฟล์) เรียบร้อยแล้ว กรุณาเข้าประเมินผลในขั้นตอน STUDY`,
-          },
+          })),
+          skipDuplicates: true,
         });
       }
 
@@ -804,7 +884,7 @@ export async function submitUserDoStage(input: SubmitDoStageInput) {
           entityId: project.projectId,
           actorName: submitter.fullName,
           actorRole: submitter.role,
-          description: `ส่งผลงานฉบับเต็ม (DO) โครงการ ${project.projectCode} จำนวน ${preparedFiles.length} ไฟล์ เข้าสู่ขั้นตอน STUDY`,
+          description: `ส่งผลงานฉบับเต็ม (${versionLabel}) โครงการ ${project.projectCode} จำนวน ${preparedFiles.length} ไฟล์ เข้าสู่ขั้นตอน STUDY`,
         },
         tx
       );

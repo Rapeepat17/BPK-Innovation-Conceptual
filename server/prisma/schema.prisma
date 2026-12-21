@@ -283,6 +283,8 @@ model User {
   updatedHeroBanners        HeroBanner[]
   updatedSystemSettings     SystemSetting[]
 
+  @@index([departmentId])
+  @@index([role, isActive])
   @@map("users")
 }
 
@@ -355,6 +357,11 @@ model Project {
   cycles      ProjectCycle[]
   members     ProjectMember[]
 
+  @@index([ownerId])
+  @@index([departmentId])
+  @@index([projectTypeId])
+  @@index([isActive, updatedAt])
+  @@index([isActive, createdAt])
   @@map("projects")
 }
 
@@ -400,6 +407,12 @@ model ProjectCycle {
   notifications           Notification[]
 
   @@unique([projectId, cycleNumber])
+  @@index([currentStage, cycleStatus])
+  @@index([fiscalYear])
+  @@index([finalProgramLevel])
+  @@index([approvedReviewRoundId])
+  @@index([finalVersionId])
+  @@index([contestSubmittedBy])
   @@map("project_cycles")
 }
 
@@ -418,6 +431,9 @@ model ProjectMember {
   project Project @relation(fields: [projectId], references: [projectId], onDelete: Cascade)
   user    User?   @relation(fields: [userId], references: [userId], onDelete: SetNull)
 
+  @@index([projectId])
+  @@index([userId])
+  @@index([memberEmployeeId])
   @@map("project_members")
 }
 
@@ -434,6 +450,8 @@ model CycleWorkingTeam {
   assignedByUser User         @relation("WorkingTeamAssignedBy", fields: [assignedBy], references: [userId])
 
   @@unique([cycleId, userId])
+  @@index([userId, isActive, assignedAt])
+  @@index([assignedBy])
   @@map("cycle_working_teams")
 }
 
@@ -451,6 +469,7 @@ model ProjectFile {
   cycle    ProjectCycle  @relation(fields: [cycleId], references: [cycleId], onDelete: Cascade)
   versions FileVersion[]
 
+  @@index([cycleId, isActive, fileStage])
   @@map("project_files")
 }
 
@@ -484,6 +503,9 @@ model FileVersion {
   aiJobFiles       AiJobFile[]
 
   @@unique([fileId, versionNumber, fileIndex])
+  @@index([fileId, isLatest])
+  @@index([uploadedBy])
+  @@index([uploadedAt])
   @@map("file_versions")
 }
 
@@ -536,6 +558,8 @@ model ReviewRound {
   reviews                 Review[]
 
   @@unique([cycleId, reviewStage, roundNumber])
+  @@index([cycleId, createdAt])
+  @@index([finalProgramLevel])
   @@map("review_rounds")
 }
 
@@ -550,6 +574,7 @@ model ReviewRoundFile {
   fileVersion FileVersion @relation(fields: [versionId], references: [versionId], onDelete: Cascade)
 
   @@unique([reviewRoundId, versionId])
+  @@index([versionId])
   @@map("review_round_files")
 }
 
@@ -579,6 +604,9 @@ model Review {
   attachments         ReviewAttachment[]
 
   @@unique([reviewRoundId, reviewerId])
+  @@index([reviewerId, reviewStatus, reviewedAt])
+  @@index([assessedLevel])
+  @@index([assessedProjectTypeId])
   @@map("reviews")
 }
 
@@ -596,6 +624,7 @@ model ReviewScore {
   criterion EvaluationCriterion @relation(fields: [criterionId], references: [criterionId])
 
   @@unique([reviewId, criterionId])
+  @@index([criterionId])
   @@map("review_scores")
 }
 
@@ -615,6 +644,9 @@ model ReviewComment {
   user        User         @relation(fields: [userId], references: [userId])
   fileVersion FileVersion? @relation(fields: [versionId], references: [versionId], onDelete: SetNull)
 
+  @@index([reviewId])
+  @@index([userId])
+  @@index([versionId])
   @@map("review_comments")
 }
 
@@ -638,6 +670,9 @@ model ReviewAttachment {
   review   Review @relation(fields: [reviewId], references: [reviewId], onDelete: Cascade)
   uploader User   @relation(fields: [uploadedBy], references: [userId])
 
+  @@index([reviewId])
+  @@index([uploadedBy])
+  @@index([uploadedAt])
   @@map("review_attachments")
 }
 
@@ -668,6 +703,8 @@ model AiProcessingJob {
   requestedByUser User          @relation(fields: [requestedBy], references: [userId])
   jobFiles        AiJobFile[]
 
+  @@index([cycleId, status, createdAt])
+  @@index([requestedBy])
   @@map("ai_processing_jobs")
 }
 
@@ -687,6 +724,8 @@ model AiJobFile {
   aiJob       AiProcessingJob @relation(fields: [aiJobId], references: [aiJobId], onDelete: Cascade)
   fileVersion FileVersion?    @relation(fields: [versionId], references: [versionId], onDelete: SetNull)
 
+  @@index([aiJobId])
+  @@index([versionId])
   @@map("ai_job_files")
 }
 
@@ -708,6 +747,8 @@ model StatusHistory {
   cycle         ProjectCycle @relation(fields: [cycleId], references: [cycleId], onDelete: Cascade)
   changedByUser User?        @relation(fields: [changedBy], references: [userId], onDelete: SetNull)
 
+  @@index([cycleId, createdAt])
+  @@index([changedBy])
   @@map("status_histories")
 }
 
@@ -729,6 +770,8 @@ model Notification {
   deliveries NotificationDelivery[]
 
   @@unique([userId, eventKey])
+  @@index([userId, isRead, createdAt])
+  @@index([cycleId])
   @@map("notifications")
 }
 
@@ -745,6 +788,8 @@ model NotificationDelivery {
 
   notification Notification @relation(fields: [notificationId], references: [notificationId], onDelete: Cascade)
 
+  @@index([notificationId])
+  @@index([status, createdAt])
   @@map("notification_deliveries")
 }
 
@@ -765,5 +810,9 @@ model AuditLog {
 
   user User? @relation(fields: [userId], references: [userId], onDelete: SetNull)
 
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@index([category])
   @@map("audit_logs")
 }

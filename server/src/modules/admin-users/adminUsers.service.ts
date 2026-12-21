@@ -111,12 +111,21 @@ async function assertActiveDepartment(departmentId: number | string): Promise<nu
   return parsed;
 }
 
-export async function listAdminUsers() {
-  const users = await prisma.user.findMany({
-    select: USER_SELECT,
-    orderBy: { createdAt: "desc" },
-  });
-  return users.map(formatAdminUser);
+export async function listAdminUsers(pagination?: {
+  enabled: boolean;
+  skip: number;
+  limit: number;
+}) {
+  const [users, total] = await Promise.all([
+    prisma.user.findMany({
+      select: USER_SELECT,
+      orderBy: { createdAt: "desc" },
+      ...(pagination?.enabled ? { skip: pagination.skip, take: pagination.limit } : {}),
+    }),
+    pagination?.enabled ? prisma.user.count() : Promise.resolve(0),
+  ]);
+  const items = users.map(formatAdminUser);
+  return { items, total: pagination?.enabled ? total : items.length };
 }
 
 export async function createAdminUser(input: CreateAdminUserInput) {
@@ -192,11 +201,17 @@ export async function createAdminUser(input: CreateAdminUserInput) {
   return formatAdminUser(created);
 }
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function updateAdminUser(
   userId: string,
   input: UpdateAdminUserInput,
   actorUserId?: string
 ) {
+  if (!UUID_REGEX.test(userId)) {
+    throw new HttpError(404, "ไม่พบบัญชีผู้ใช้ในระบบ");
+  }
   const { fullName, email, phone, departmentId, position, specialty, role, password } =
     input;
 
@@ -241,15 +256,23 @@ export async function updateAdminUser(
     passwordHash = await bcrypt.hash(password, 10);
   }
 
+  if (fullName !== undefined && !String(fullName).trim()) {
+    throw new HttpError(400, "ชื่อ-นามสกุลต้องไม่เป็นค่าว่าง");
+  }
+
   const updated = await prisma.user.update({
     where: { userId },
     data: {
-      ...(fullName !== undefined ? { fullName: fullName.trim() } : {}),
+      ...(fullName !== undefined ? { fullName: String(fullName).trim() } : {}),
       ...(normalizedEmail !== undefined ? { email: normalizedEmail } : {}),
-      ...(phone !== undefined ? { phone: phone.trim() || null } : {}),
+      ...(phone !== undefined ? { phone: phone ? String(phone).trim() || null : null } : {}),
       ...(parsedDepartmentId !== undefined ? { departmentId: parsedDepartmentId } : {}),
-      ...(position !== undefined ? { position: position.trim() || null } : {}),
-      ...(specialty !== undefined ? { specialty: specialty.trim() || null } : {}),
+      ...(position !== undefined
+        ? { position: position ? String(position).trim() || null : null }
+        : {}),
+      ...(specialty !== undefined
+        ? { specialty: specialty ? String(specialty).trim() || null : null }
+        : {}),
       ...(role !== undefined ? { role } : {}),
       ...(passwordHash !== undefined ? { passwordHash } : {}),
     },
@@ -264,6 +287,9 @@ export async function changeAdminUserRole(
   role: unknown,
   actorUserId?: string
 ) {
+  if (!UUID_REGEX.test(userId)) {
+    throw new HttpError(404, "ไม่พบบัญชีผู้ใช้ในระบบ");
+  }
   if (!isValidRole(role)) {
     throw new HttpError(400, "บทบาทผู้ใช้งานไม่ถูกต้อง");
   }
@@ -291,6 +317,9 @@ export async function changeAdminUserStatus(
   isActive: unknown,
   actorUserId?: string
 ) {
+  if (!UUID_REGEX.test(userId)) {
+    throw new HttpError(404, "ไม่พบบัญชีผู้ใช้ในระบบ");
+  }
   if (typeof isActive !== "boolean") {
     throw new HttpError(400, "สถานะบัญชีไม่ถูกต้อง");
   }

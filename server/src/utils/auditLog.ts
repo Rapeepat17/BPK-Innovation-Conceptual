@@ -1,4 +1,4 @@
-import type { ActorRole, AuditAction, AuditCategory, Prisma } from "../generated/prisma/client.js";
+import type { ActorRole, AuditAction, AuditCategory, Prisma } from "../generated/prisma/index.js";
 import prisma from "../config/prisma.js";
 
 export interface RecordAuditLogParams {

@@ -274,14 +274,12 @@ export default function RegisterPage() {
 
               <div className="flex items-center gap-1.5">
                 <span
-                  className={`h-2 rounded-full transition-all ${
-                    step === 1 ? "w-6 bg-[#142B49]" : "w-2 bg-slate-300"
-                  }`}
+                  className={`h-2 rounded-full transition-all ${step === 1 ? "w-6 bg-[#142B49]" : "w-2 bg-slate-300"
+                    }`}
                 />
                 <span
-                  className={`h-2 rounded-full transition-all ${
-                    step === 2 ? "w-6 bg-[#C62845]" : "w-2 bg-slate-300"
-                  }`}
+                  className={`h-2 rounded-full transition-all ${step === 2 ? "w-6 bg-[#C62845]" : "w-2 bg-slate-300"
+                    }`}
                 />
               </div>
             </div>

@@ -298,22 +298,20 @@ export default function StudyReviewActionCard({
             return (
               <span
                 key={wt.user.userId}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
-                  passed
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    : returned
-                      ? "border-[#C62845]/25 bg-[#FCECEF] text-[#C62845]"
-                      : "border-slate-200/90 bg-white text-slate-700"
-                }`}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${passed
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : returned
+                    ? "border-[#B84040]/30 bg-[#FDF2F2] text-[#B84040]"
+                    : "border-slate-200/90 bg-white text-slate-700"
+                  }`}
               >
                 <span
-                  className={`h-2 w-2 shrink-0 rounded-full ${
-                    passed
-                      ? "bg-emerald-500"
-                      : returned
-                        ? "bg-rose-500"
-                        : "bg-amber-400"
-                  }`}
+                  className={`h-2 w-2 shrink-0 rounded-full ${passed
+                    ? "bg-emerald-500"
+                    : returned
+                      ? "bg-rose-500"
+                      : "bg-amber-400"
+                    }`}
                 />
                 <span>{wt.user.fullName}</span>
                 {isMe && (
@@ -338,7 +336,7 @@ export default function StudyReviewActionCard({
           {/* DO Files Box */}
           <div className="mt-4 rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#C62845]">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#B84040]">
                 <svg
                   className="h-4 w-4 shrink-0"
                   viewBox="0 0 24 24"
@@ -369,7 +367,7 @@ export default function StudyReviewActionCard({
                     className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-rose-100 bg-rose-50 text-[#C62845]">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-rose-100 bg-rose-50 text-[#B84040]">
                         <svg
                           className="h-4 w-4"
                           viewBox="0 0 24 24"
@@ -410,7 +408,7 @@ export default function StudyReviewActionCard({
                         <a
                           href={ver.storageUrl}
                           download={ver.fileName}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#142B49] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
                         >
                           ดาวน์โหลด
                         </a>
@@ -473,7 +471,7 @@ export default function StudyReviewActionCard({
                     <button
                       type="button"
                       onClick={() => setAttachedFiles([])}
-                      className="cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold text-[#C62845] hover:bg-rose-50"
+                      className="cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold text-[#B84040] hover:bg-rose-50"
                     >
                       ล้างทั้งหมด
                     </button>
@@ -529,7 +527,7 @@ export default function StudyReviewActionCard({
                             prev.filter((_, i) => i !== idx)
                           )
                         }
-                        className="shrink-0 cursor-pointer text-xs font-semibold text-[#C62845] hover:underline"
+                        className="shrink-0 cursor-pointer text-xs font-semibold text-[#B84040] hover:underline"
                       >
                         ลบ
                       </button>
@@ -540,7 +538,7 @@ export default function StudyReviewActionCard({
             </div>
 
             {formError && (
-              <p className="text-xs font-semibold text-[#C62845]">{formError}</p>
+              <p className="text-xs font-semibold text-[#B84040]">{formError}</p>
             )}
 
             {/* Action Buttons */}
@@ -549,7 +547,7 @@ export default function StudyReviewActionCard({
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => void handleRevision()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#C62845]/25 bg-[#FCECEF] px-4 py-2.5 text-xs font-semibold text-[#C62845] transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#B84040]/30 bg-[#FDF2F2] px-4 py-2.5 text-xs font-semibold text-[#B84040] transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <svg
                   className="h-4 w-4"
@@ -570,7 +568,7 @@ export default function StudyReviewActionCard({
                 type="button"
                 disabled={isSubmitting || isLoadingSetup}
                 onClick={() => void handleProceedToScoring()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#142B49] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1D3B60] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0B1F3A] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#163A5F] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <span>
                   {isLoadingSetup
@@ -603,7 +601,7 @@ export default function StudyReviewActionCard({
               <span className="font-semibold text-slate-600">
                 คะแนนรวมที่ประเมิน:
               </span>
-              <span className="rounded-lg bg-[#142B49] px-3 py-1 text-xs font-bold text-white">
+              <span className="rounded-lg bg-[#0B1F3A] px-3 py-1 text-xs font-bold text-white">
                 {totalGivenScore} / {totalMaxScore} คะแนน
               </span>
             </div>
@@ -657,16 +655,15 @@ export default function StudyReviewActionCard({
                         return (
                           <div
                             key={item.criterionId}
-                            className={`flex flex-col gap-3 py-3.5 pr-4 pl-6 transition hover:bg-slate-50/50 ${
-                              isRating
-                                ? ""
-                                : "sm:flex-row sm:items-center sm:justify-between"
-                            }`}
+                            className={`flex flex-col gap-3 py-3.5 pr-4 pl-6 transition hover:bg-slate-50/50 ${isRating
+                              ? ""
+                              : "sm:flex-row sm:items-center sm:justify-between"
+                              }`}
                           >
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-semibold text-slate-700 sm:text-sm">
                                 {section.subCriteria &&
-                                section.subCriteria.length > 0
+                                  section.subCriteria.length > 0
                                   ? `${sIdx + 1}.${iIdx + 1} `
                                   : ""}
                                 {item.criterionName}
@@ -698,11 +695,10 @@ export default function StudyReviewActionCard({
                                           },
                                         }));
                                       }}
-                                      className={`cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                                        selected
-                                          ? "border-[#142B49] bg-[#142B49] text-white shadow-2xs"
-                                          : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-                                      }`}
+                                      className={`cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${selected
+                                        ? "border-[#1d63ed] bg-[#0B1F3A] text-white shadow-2xs"
+                                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                                        }`}
                                     >
                                       {opt.label} ({opt.score})
                                     </button>
@@ -743,7 +739,7 @@ export default function StudyReviewActionCard({
                                     }));
                                   }}
                                   placeholder="0"
-                                  className="h-9 w-20 rounded-xl border border-slate-200 bg-white px-2.5 text-center text-sm font-bold text-slate-900 focus:border-[#142B49] focus:ring-2 focus:ring-blue-500/15 focus:outline-none"
+                                  className="h-9 w-20 rounded-xl border border-slate-200 bg-white px-2.5 text-center text-sm font-bold text-slate-900 focus:border-[#1d63ed] focus:ring-2 focus:ring-blue-500/15 focus:outline-none"
                                 />
                                 <span className="w-16 text-xs font-medium text-slate-400">
                                   / {itemMax} คะแนน
@@ -767,7 +763,7 @@ export default function StudyReviewActionCard({
                 htmlFor="assessed-project-type"
                 className="block text-xs font-bold text-slate-800 sm:text-sm"
               >
-                ประเมินประเภทโครงการ <span className="text-[#C62845]">*</span>
+                ประเมินประเภทโครงการ <span className="text-[#B84040]">*</span>
               </label>
               <p className="mt-0.5 text-xs text-slate-500">
                 ประเภทที่ผู้ส่งผลงานเลือกมา: {project.projectType.typeName}
@@ -781,7 +777,7 @@ export default function StudyReviewActionCard({
                   setAssessedProjectTypeId(Number(e.target.value));
                   setFormError(null);
                 }}
-                className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white pr-9 pl-3.5 text-xs font-semibold text-slate-800 focus:border-[#142B49] focus:outline-none"
+                className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white pr-9 pl-3.5 text-xs font-semibold text-slate-800 focus:border-[#0B1F3A] focus:outline-none"
               >
                 {(setup?.projectTypes ?? []).map((pt) => (
                   <option key={pt.projectTypeId} value={pt.projectTypeId}>
@@ -804,7 +800,7 @@ export default function StudyReviewActionCard({
           </div>
 
           {formError && (
-            <p className="text-xs font-semibold text-[#C62845]">{formError}</p>
+            <p className="text-xs font-semibold text-[#B84040]">{formError}</p>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

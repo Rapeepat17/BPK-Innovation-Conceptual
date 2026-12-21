@@ -286,7 +286,7 @@ export async function updateUserProfile(userId: string, input: UpdateProfileInpu
   let normalizedEmail: string | undefined;
   if (input.email !== undefined) {
     normalizedEmail = String(input.email).trim().toLowerCase();
-    if (!normalizedEmail || !normalizedEmail.includes("@")) {
+    if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       throw new HttpError(400, "กรุณาระบุอีเมลให้ถูกต้อง");
     }
     const existingEmailUser = await prisma.user.findFirst({
@@ -307,12 +307,12 @@ export async function updateUserProfile(userId: string, input: UpdateProfileInpu
     if (!Number.isInteger(parsedDepartmentId) || parsedDepartmentId <= 0) {
       throw new HttpError(400, "รหัสหน่วยงานไม่ถูกต้อง");
     }
-    const dept = await prisma.department.findUnique({
-      where: { departmentId: parsedDepartmentId },
+    const dept = await prisma.department.findFirst({
+      where: { departmentId: parsedDepartmentId, isActive: true },
       select: { departmentId: true },
     });
     if (!dept) {
-      throw new HttpError(404, "ไม่พบข้อมูลหน่วยงานที่เลือก");
+      throw new HttpError(404, "ไม่พบข้อมูลหน่วยงานที่เลือกหรือหน่วยงานถูกปิดใช้งาน");
     }
   }
 
@@ -321,9 +321,15 @@ export async function updateUserProfile(userId: string, input: UpdateProfileInpu
     data: {
       fullName,
       ...(normalizedEmail ? { email: normalizedEmail } : {}),
-      phone: input.phone ? String(input.phone).trim() : null,
-      position: input.position ? String(input.position).trim() : null,
-      specialty: input.specialty ? String(input.specialty).trim() : null,
+      ...(input.phone !== undefined
+        ? { phone: input.phone ? String(input.phone).trim() : null }
+        : {}),
+      ...(input.position !== undefined
+        ? { position: input.position ? String(input.position).trim() : null }
+        : {}),
+      ...(input.specialty !== undefined
+        ? { specialty: input.specialty ? String(input.specialty).trim() : null }
+        : {}),
       ...(parsedDepartmentId ? { departmentId: parsedDepartmentId } : {}),
     },
     include: {

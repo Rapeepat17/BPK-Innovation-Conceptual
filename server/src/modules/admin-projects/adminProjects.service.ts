@@ -74,7 +74,7 @@ export async function assignWorkingTeamAndForward(
                 where: { reviewStage: "PLAN" },
                 orderBy: { roundNumber: "desc" },
                 take: 1,
-                select: { roundNumber: true },
+                select: { roundNumber: true, status: true },
               },
             },
           },
@@ -102,10 +102,40 @@ export async function assignWorkingTeamAndForward(
     if (!cycle) {
       throw new HttpError(400, "ไม่พบรอบการดำเนินงานของโครงการ");
     }
-    if (cycle.currentStage !== "PLAN" || cycle.cycleStatus !== "PENDING_REVIEW") {
+
+    await tx.$executeRaw`
+      SELECT 1 FROM project_cycles WHERE cycle_id = ${cycle.cycleId}::uuid FOR UPDATE
+    `;
+
+    const lockedCycle = await tx.projectCycle.findUnique({
+      where: { cycleId: cycle.cycleId },
+      select: {
+        currentStage: true,
+        cycleStatus: true,
+        reviewRounds: {
+          where: {
+            reviewStage: "PLAN",
+            status: { in: ["PENDING", "IN_PROGRESS"] },
+          },
+          select: { reviewRoundId: true },
+        },
+      },
+    });
+
+    if (
+      !lockedCycle ||
+      lockedCycle.currentStage !== "PLAN" ||
+      lockedCycle.cycleStatus !== "PENDING_REVIEW"
+    ) {
       throw new HttpError(
         400,
         "โครงการนี้ไม่ได้อยู่ในสถานะรอ Admin ตรวจสอบเอกสารขั้น PLAN"
+      );
+    }
+    if (lockedCycle.reviewRounds.length > 0) {
+      throw new HttpError(
+        409,
+        "โครงการนี้ถูกมอบหมาย Working Team ในรอบปัจจุบันไปแล้ว"
       );
     }
     if (workingUsers.length !== uniqueIds.length) {
@@ -114,6 +144,15 @@ export async function assignWorkingTeamAndForward(
         "พบรายชื่อ Working Team ที่ไม่ถูกต้องหรือถูกปิดใช้งาน"
       );
     }
+
+    await tx.cycleWorkingTeam.updateMany({
+      where: {
+        cycleId: cycle.cycleId,
+        userId: { notIn: uniqueIds },
+        isActive: true,
+      },
+      data: { isActive: false },
+    });
 
     for (const userId of uniqueIds) {
       await tx.cycleWorkingTeam.upsert({
@@ -367,13 +406,29 @@ export async function closeAdminProject(
     if (!cycle) {
       throw new HttpError(400, "ไม่พบรอบการดำเนินงานของโครงการ");
     }
-    if (cycle.cycleStatus === "CLOSED" || cycle.cycleStatus === "ARCHIVED") {
+
+    await tx.$executeRaw`
+      SELECT 1 FROM project_cycles WHERE cycle_id = ${cycle.cycleId}::uuid FOR UPDATE
+    `;
+
+    const lockedCycle = await tx.projectCycle.findUnique({
+      where: { cycleId: cycle.cycleId },
+      select: { currentStage: true, cycleStatus: true },
+    });
+
+    if (
+      !lockedCycle ||
+      lockedCycle.cycleStatus === "CLOSED" ||
+      lockedCycle.cycleStatus === "ARCHIVED"
+    ) {
       throw new HttpError(400, "โครงการนี้ถูกปิดไปแล้ว");
     }
 
     const readyToClose =
-      cycle.currentStage === "CLOSED" ||
-      (cycle.currentStage === "STUDY" && cycle.cycleStatus === "APPROVED");
+      (lockedCycle.currentStage === "CLOSED" &&
+        lockedCycle.cycleStatus === "PENDING_REVIEW") ||
+      (lockedCycle.currentStage === "STUDY" &&
+        lockedCycle.cycleStatus === "APPROVED");
 
     if (!readyToClose) {
       throw new HttpError(
@@ -408,12 +463,40 @@ export async function closeAdminProject(
         )
       : [];
 
+    const latestDoVersion = await tx.fileVersion.findFirst({
+      where: {
+        isLatest: true,
+        projectFile: {
+          cycleId: cycle.cycleId,
+          fileStage: "DO",
+          isActive: true,
+        },
+      },
+      orderBy: [{ uploadedAt: "desc" }, { fileIndex: "asc" }],
+      select: { versionId: true },
+    });
+
+    if (latestDoVersion) {
+      await tx.fileVersion.updateMany({
+        where: {
+          isLatest: true,
+          projectFile: {
+            cycleId: cycle.cycleId,
+            fileStage: "DO",
+            isActive: true,
+          },
+        },
+        data: { isFinalDeliverable: true },
+      });
+    }
+
     await tx.projectCycle.update({
       where: { cycleId: cycle.cycleId },
       data: {
         currentStage: "CLOSED",
         cycleStatus: "CLOSED",
         closedAt: new Date(),
+        ...(latestDoVersion ? { finalVersionId: latestDoVersion.versionId } : {}),
         ...(recommendedContests !== undefined
           ? { recommendedContests: sanitizedRecommendedContests }
           : {}),
@@ -454,16 +537,19 @@ export async function closeAdminProject(
       tx
     );
 
-    await tx.notification.create({
-      data: {
-        userId: project.ownerId,
-        cycleId: cycle.cycleId,
-        eventKey: `PROJECT_CLOSED:${cycle.cycleId}`,
-        eventType: "PROJECT_CLOSED",
-        recipientRole: "USER",
-        subject: `ปิดโครงการเรียบร้อย: ${project.projectCode}`,
-        message: `โครงการ "${project.projectName}" (${project.projectCode}) ได้รับการตรวจสอบความครบถ้วนและปิดโครงการเรียบร้อยแล้ว`,
-      },
+    await tx.notification.createMany({
+      data: [
+        {
+          userId: project.ownerId,
+          cycleId: cycle.cycleId,
+          eventKey: `PROJECT_CLOSED:${cycle.cycleId}`,
+          eventType: "PROJECT_CLOSED",
+          recipientRole: "USER",
+          subject: `ปิดโครงการเรียบร้อย: ${project.projectCode}`,
+          message: `โครงการ "${project.projectName}" (${project.projectCode}) ได้รับการตรวจสอบความครบถ้วนและปิดโครงการเรียบร้อยแล้ว`,
+        },
+      ],
+      skipDuplicates: true,
     });
   });
 
@@ -671,11 +757,18 @@ export async function changeAdminProjectOwner(
 }
 
 
-export async function listAdminProjects() {
-  const projects = await prisma.project.findMany({
-    where: { isActive: true },
-    orderBy: { updatedAt: "desc" },
-    select: {
+export async function listAdminProjects(pagination?: {
+  enabled: boolean;
+  skip: number;
+  limit: number;
+}) {
+  const where = { isActive: true };
+  const [projects, total] = await Promise.all([
+    prisma.project.findMany({
+      where,
+      orderBy: { updatedAt: "desc" },
+      ...(pagination?.enabled ? { skip: pagination.skip, take: pagination.limit } : {}),
+      select: {
       projectId: true,
       projectCode: true,
       projectName: true,
@@ -743,10 +836,12 @@ export async function listAdminProjects() {
           },
         },
       },
-    },
-  });
+      },
+    }),
+    pagination?.enabled ? prisma.project.count({ where }) : Promise.resolve(0),
+  ]);
 
-  return projects.map(({ cycles, _count, ...project }) => {
+  const items = projects.map(({ cycles, _count, ...project }) => {
     const cycle = cycles[0] ?? null;
 
     return {
@@ -789,4 +884,6 @@ export async function listAdminProjects() {
         : null,
     };
   });
+
+  return { items, total: pagination?.enabled ? total : items.length };
 }

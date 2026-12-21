@@ -81,12 +81,10 @@
 }
 
 .bpk-gold-hairline {
-  background: linear-gradient(
-    90deg,
-    #142b49 0%,
-    #c62845 55%,
-    #c5a46d 100%
-  );
+  background: linear-gradient(90deg,
+      #142b49 0%,
+      #c62845 55%,
+      #c5a46d 100%);
 }
 
 @keyframes hero-float {

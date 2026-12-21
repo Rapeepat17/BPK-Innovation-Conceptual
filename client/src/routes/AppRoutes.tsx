@@ -1,42 +1,108 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "../components/layout/AppLayout";
 import PublicLayout from "../components/layout/PublicLayout";
-import HomePage from "../pages/public/home/HomePage";
-import PdcaPage from "../pages/public/pdca/PdcaPage";
-import EvaluationPage from "../pages/public/evaluation/EvaluationPage";
-import TrackingPage from "../pages/public/tracking/TrackingPage";
-import PortfolioPage from "../pages/public/portfolio/PortfolioPage";
-import AwardsPage from "../pages/public/awards/AwardsPage";
-import PublicDashboardPage from "../pages/public/dashboard/PublicDashboardPage";
-import LoginPage from "../pages/auth/LoginPage";
-import RegisterPage from "../pages/auth/RegisterPage";
-import UserDashboardPage from "../pages/user/dashboard/UserDashboardPage";
-import UserContestsPage from "../pages/user/contests/UserContestsPage";
-import UserHistoryPage from "../pages/user/history/UserHistoryPage";
-import UserProjectHistoryDetailPage from "../pages/user/history/UserProjectHistoryDetailPage";
-import UserProjectDetailPage from "../pages/user/projects/UserProjectDetailPage";
-import UserProjectsPage from "../pages/user/projects/UserProjectsPage";
-import UserSubmitPage from "../pages/user/submit/UserSubmitPage";
-import WorkingTeamDashboardPage from "../pages/working-team/dashboard/WorkingTeamDashboardPage";
-import WorkingTeamProjectsPage from "../pages/working-team/projects/WorkingTeamProjectsPage";
-import WorkingTeamHistoryPage from "../pages/working-team/history/WorkingTeamHistoryPage";
-import WorkingTeamAssignedPage from "../pages/working-team/assigned/WorkingTeamAssignedPage";
-import WorkingTeamReviewPage from "../pages/working-team/assigned/WorkingTeamReviewPage";
-import AdminDocumentReviewPage from "../pages/admin/documents/AdminDocumentReviewPage";
-import AdminDocumentsPage from "../pages/admin/documents/AdminDocumentsPage";
-import AdminProjectDetailPage from "../pages/admin/projects/AdminProjectDetailPage";
-import AdminProjectsPage from "../pages/admin/projects/AdminProjectsPage";
-import AdminHomePage from "../pages/admin/home/AdminHomePage";
-import AdminDashboardPage from "../pages/admin/dashboard/AdminDashboardPage";
-import AdminHistoryPage from "../pages/admin/history/AdminHistoryPage";
-import AdminProjectHistoryDetailPage from "../pages/admin/history/AdminProjectHistoryDetailPage";
-import AdminSettingsPage from "../pages/admin/settings/AdminSettingsPage";
-import ProfilePage from "../pages/shared/profile/ProfilePage";
 import ProtectedRoute from "./ProtectedRoute";
+
+const HomePage = lazy(() => import("../pages/public/home/HomePage"));
+const PdcaPage = lazy(() => import("../pages/public/pdca/PdcaPage"));
+const EvaluationPage = lazy(
+  () => import("../pages/public/evaluation/EvaluationPage")
+);
+const TrackingPage = lazy(
+  () => import("../pages/public/tracking/TrackingPage")
+);
+const PortfolioPage = lazy(
+  () => import("../pages/public/portfolio/PortfolioPage")
+);
+const AwardsPage = lazy(() => import("../pages/public/awards/AwardsPage"));
+const PublicDashboardPage = lazy(
+  () => import("../pages/public/dashboard/PublicDashboardPage")
+);
+const LoginPage = lazy(() => import("../pages/auth/LoginPage"));
+const RegisterPage = lazy(() => import("../pages/auth/RegisterPage"));
+
+const UserDashboardPage = lazy(
+  () => import("../pages/user/dashboard/UserDashboardPage")
+);
+const UserContestsPage = lazy(
+  () => import("../pages/user/contests/UserContestsPage")
+);
+const UserHistoryPage = lazy(
+  () => import("../pages/user/history/UserHistoryPage")
+);
+const UserProjectHistoryDetailPage = lazy(
+  () => import("../pages/user/history/UserProjectHistoryDetailPage")
+);
+const UserProjectDetailPage = lazy(
+  () => import("../pages/user/projects/UserProjectDetailPage")
+);
+const UserProjectsPage = lazy(
+  () => import("../pages/user/projects/UserProjectsPage")
+);
+const UserSubmitPage = lazy(
+  () => import("../pages/user/submit/UserSubmitPage")
+);
+
+const WorkingTeamDashboardPage = lazy(
+  () => import("../pages/working-team/dashboard/WorkingTeamDashboardPage")
+);
+const WorkingTeamProjectsPage = lazy(
+  () => import("../pages/working-team/projects/WorkingTeamProjectsPage")
+);
+const WorkingTeamHistoryPage = lazy(
+  () => import("../pages/working-team/history/WorkingTeamHistoryPage")
+);
+const WorkingTeamAssignedPage = lazy(
+  () => import("../pages/working-team/assigned/WorkingTeamAssignedPage")
+);
+const WorkingTeamReviewPage = lazy(
+  () => import("../pages/working-team/assigned/WorkingTeamReviewPage")
+);
+
+const AdminDocumentReviewPage = lazy(
+  () => import("../pages/admin/documents/AdminDocumentReviewPage")
+);
+const AdminDocumentsPage = lazy(
+  () => import("../pages/admin/documents/AdminDocumentsPage")
+);
+const AdminProjectDetailPage = lazy(
+  () => import("../pages/admin/projects/AdminProjectDetailPage")
+);
+const AdminProjectsPage = lazy(
+  () => import("../pages/admin/projects/AdminProjectsPage")
+);
+const AdminHomePage = lazy(
+  () => import("../pages/admin/home/AdminHomePage")
+);
+const AdminDashboardPage = lazy(
+  () => import("../pages/admin/dashboard/AdminDashboardPage")
+);
+const AdminHistoryPage = lazy(
+  () => import("../pages/admin/history/AdminHistoryPage")
+);
+const AdminProjectHistoryDetailPage = lazy(
+  () => import("../pages/admin/history/AdminProjectHistoryDetailPage")
+);
+const AdminSettingsPage = lazy(
+  () => import("../pages/admin/settings/AdminSettingsPage")
+);
+const ProfilePage = lazy(
+  () => import("../pages/shared/profile/ProfilePage")
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-3 border-slate-200 border-t-[#142B49]" />
+    </div>
+  );
+}
 
 export default function AppRoutes() {
   return (
-    <Routes>
+    <Suspense fallback={<RouteLoadingFallback />}>
+      <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/pdca" element={<PdcaPage />} />
@@ -119,5 +185,6 @@ export default function AppRoutes() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }

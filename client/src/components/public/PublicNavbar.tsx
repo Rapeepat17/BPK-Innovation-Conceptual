@@ -27,6 +27,7 @@ export default function PublicNavbar() {
   const { pathname } = useLocation();
   const [lang, setLang] = useState<"TH" | "EN">("TH");
   const [activeSection, setActiveSection] = useState<HomeSectionId>("home");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const updateScrollState = () => {
@@ -133,7 +134,8 @@ export default function PublicNavbar() {
                 }}
                 className={({ isActive }) => {
                   const active = isPdcaItem
-                    ? pathname === "/" && activeSection === "pdca"
+                    ? (pathname === "/" && activeSection === "pdca") ||
+                      pathname === "/pdca"
                     : isTrackingItem
                       ? (pathname === "/" && activeSection === "tracking") ||
                       pathname === "/tracking"
@@ -190,20 +192,78 @@ export default function PublicNavbar() {
           {isAuthenticated && user ? (
             <Link
               to={getDashboardPathByRole(user.role)}
-              className="whitespace-nowrap rounded-xl bg-[#142B49] px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1D3B60]"
+              className="whitespace-nowrap rounded-xl bg-[#142B49] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1D3B60] sm:px-5 sm:text-sm"
             >
               แดชบอร์ดของฉัน
             </Link>
           ) : (
             <Link
               to="/login"
-              className="whitespace-nowrap rounded-xl bg-[#142B49] px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1D3B60]"
+              className="whitespace-nowrap rounded-xl bg-[#142B49] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1D3B60] sm:px-5 sm:text-sm"
             >
               เข้าสู่ระบบ
             </Link>
           )}
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "ปิดเมนู" : "เปิดเมนู"}
+            aria-expanded={mobileMenuOpen}
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-[#142B49] transition hover:bg-slate-50 lg:hidden"
+          >
+            {mobileMenuOpen ? (
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            ) : (
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            )}
+          </button>
         </div>
       </div>
+
+      {mobileMenuOpen && (
+        <nav
+          aria-label="เมนูหลักบนมือถือ"
+          className="border-t border-slate-200 bg-white px-6 py-4 shadow-md lg:hidden"
+        >
+          <div className="flex flex-col gap-1.5">
+            {NAV_ITEMS.map((item) => {
+              const targetId = item.to.startsWith("/#")
+                ? item.to.slice(2)
+                : null;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={(e) => {
+                    setMobileMenuOpen(false);
+                    if (targetId && pathname === "/") {
+                      e.preventDefault();
+                      document
+                        .getElementById(targetId)
+                        ?.scrollIntoView({ behavior: "smooth" });
+                    } else if (item.to === "/" && pathname === "/") {
+                      e.preventDefault();
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
+                  }}
+                  className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#142B49] transition hover:bg-slate-50 hover:text-[#C62845]"
+                >
+                  {item.label}
+                </NavLink>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

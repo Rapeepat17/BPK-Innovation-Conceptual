@@ -2,6 +2,10 @@ import type { Request, Response, NextFunction } from "express";
 import prisma from "../../config/prisma.js";
 import { HttpError } from "../../utils/httpError.js";
 import {
+  buildPaginationMeta,
+  parsePaginationQuery,
+} from "../../utils/pagination.js";
+import {
   analyzeProjectConsistency,
   extractAndAnalyzeAbstract,
   extractTextFromUploadedFile,
@@ -115,10 +119,14 @@ export async function getMyProjects(
     if (!req.user) {
       throw new HttpError(401, "กรุณาเข้าสู่ระบบ");
     }
-    const projects = await listMyProjects(req.user.userId);
+    const pagination = parsePaginationQuery(req.query);
+    const { items, total } = await listMyProjects(req.user.userId, pagination);
     res.json({
       success: true,
-      data: projects,
+      data: items,
+      ...(pagination.enabled
+        ? { pagination: buildPaginationMeta(total, pagination.page, pagination.limit) }
+        : {}),
     });
   } catch (error) {
     next(error);

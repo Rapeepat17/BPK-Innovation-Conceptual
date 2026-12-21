@@ -140,11 +140,17 @@ export async function createHeroBanner(
   });
 }
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function updateHeroBanner(
   bannerId: string,
   input: UpdateHeroBannerInput,
   actorUserId: string
 ) {
+  if (!UUID_REGEX.test(bannerId)) {
+    throw new HttpError(404, "ไม่พบรูปภาพหน้าแรกในระบบ");
+  }
   const existing = await prisma.heroBanner.findUnique({
     where: { bannerId },
   });
@@ -222,6 +228,9 @@ export async function updateHeroBanner(
 }
 
 export async function removeHeroBanner(bannerId: string) {
+  if (!UUID_REGEX.test(bannerId)) {
+    throw new HttpError(404, "ไม่พบรูปภาพหน้าแรกในระบบ");
+  }
   const existing = await prisma.heroBanner.findUnique({
     where: { bannerId },
   });

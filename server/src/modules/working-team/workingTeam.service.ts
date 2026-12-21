@@ -40,24 +40,33 @@ export interface WorkingTeamAssignedProjectItem {
 
 async function queryWorkingTeamProjects(
   workingTeamUserId: string,
-  onlyActionable: boolean
-): Promise<WorkingTeamAssignedProjectItem[]> {
-  const assignments = await prisma.cycleWorkingTeam.findMany({
-    where: {
-      userId: workingTeamUserId,
-      isActive: true,
-      cycle: {
-        project: { isActive: true },
-        ...(onlyActionable
-          ? {
-              currentStage: { in: ["PLAN", "STUDY"] },
-              cycleStatus: { in: ["PENDING_REVIEW", "IN_PROGRESS"] },
-            }
-          : {}),
-      },
+  onlyActionable: boolean,
+  pagination?: { enabled: boolean; skip: number; limit: number }
+): Promise<{ items: WorkingTeamAssignedProjectItem[]; total: number }> {
+  const where = {
+    userId: workingTeamUserId,
+    isActive: true,
+    cycle: {
+      project: { isActive: true },
+      ...(onlyActionable
+        ? {
+            currentStage: { in: ["PLAN", "STUDY"] as Array<"PLAN" | "STUDY"> },
+            cycleStatus: {
+              in: ["PENDING_REVIEW", "IN_PROGRESS"] as Array<
+                "PENDING_REVIEW" | "IN_PROGRESS"
+              >,
+            },
+          }
+        : {}),
     },
-    orderBy: { assignedAt: "desc" },
-    select: {
+  };
+
+  const [assignments, total] = await Promise.all([
+    prisma.cycleWorkingTeam.findMany({
+      where,
+      orderBy: { assignedAt: "desc" },
+      ...(pagination?.enabled ? { skip: pagination.skip, take: pagination.limit } : {}),
+      select: {
       assignedAt: true,
       cycle: {
         select: {
@@ -97,10 +106,14 @@ async function queryWorkingTeamProjects(
           },
         },
       },
-    },
-  });
+      },
+    }),
+    pagination?.enabled
+      ? prisma.cycleWorkingTeam.count({ where })
+      : Promise.resolve(0),
+  ]);
 
-  return assignments.map(({ assignedAt, cycle }) => {
+  const items = assignments.map(({ assignedAt, cycle }) => {
     const latestRound = cycle.reviewRounds[0];
     const myReview = latestRound?.reviews[0];
     return {
@@ -121,18 +134,22 @@ async function queryWorkingTeamProjects(
       myReviewStatus: myReview?.reviewStatus ?? "PENDING",
     };
   });
+
+  return { items, total: pagination?.enabled ? total : items.length };
 }
 
 export async function listAssignedProjects(
-  workingTeamUserId: string
-): Promise<WorkingTeamAssignedProjectItem[]> {
-  return queryWorkingTeamProjects(workingTeamUserId, true);
+  workingTeamUserId: string,
+  pagination?: { enabled: boolean; skip: number; limit: number }
+) {
+  return queryWorkingTeamProjects(workingTeamUserId, true, pagination);
 }
 
 export async function listManagedProjects(
-  workingTeamUserId: string
-): Promise<WorkingTeamAssignedProjectItem[]> {
-  return queryWorkingTeamProjects(workingTeamUserId, false);
+  workingTeamUserId: string,
+  pagination?: { enabled: boolean; skip: number; limit: number }
+) {
+  return queryWorkingTeamProjects(workingTeamUserId, false, pagination);
 }
 
 export interface WorkingTeamReviewHistoryItem {
@@ -163,20 +180,25 @@ export interface WorkingTeamReviewHistoryItem {
 }
 
 export async function listReviewHistory(
-  workingTeamUserId: string
-): Promise<WorkingTeamReviewHistoryItem[]> {
-  const reviews = await prisma.review.findMany({
-    where: {
-      reviewerId: workingTeamUserId,
-      reviewStatus: "COMPLETED",
-      reviewRound: {
-        cycle: {
-          project: { isActive: true },
-        },
+  workingTeamUserId: string,
+  pagination?: { enabled: boolean; skip: number; limit: number }
+): Promise<{ items: WorkingTeamReviewHistoryItem[]; total: number }> {
+  const where = {
+    reviewerId: workingTeamUserId,
+    reviewStatus: "COMPLETED" as const,
+    reviewRound: {
+      cycle: {
+        project: { isActive: true },
       },
     },
-    orderBy: [{ reviewedAt: "desc" }, { createdAt: "desc" }],
-    select: {
+  };
+
+  const [reviews, total] = await Promise.all([
+    prisma.review.findMany({
+      where,
+      orderBy: [{ reviewedAt: "desc" }, { createdAt: "desc" }],
+      ...(pagination?.enabled ? { skip: pagination.skip, take: pagination.limit } : {}),
+      select: {
       reviewId: true,
       decision: true,
       overallComment: true,
@@ -216,10 +238,12 @@ export async function listReviewHistory(
           fileSize: true,
         },
       },
-    },
-  });
+      },
+    }),
+    pagination?.enabled ? prisma.review.count({ where }) : Promise.resolve(0),
+  ]);
 
-  return reviews.map((rev) => ({
+  const items = reviews.map((rev) => ({
     reviewId: rev.reviewId,
     reviewStage: rev.reviewRound.reviewStage,
     roundNumber: rev.reviewRound.roundNumber,
@@ -243,6 +267,8 @@ export async function listReviewHistory(
       fileSize: Number(att.fileSize),
     })),
   }));
+
+  return { items, total: pagination?.enabled ? total : items.length };
 }
 
 export async function getAssignedProjectDetail(
@@ -284,7 +310,14 @@ export async function submitPlanReview(input: SubmitPlanReviewInput) {
     throw new HttpError(400, "ผลการพิจารณาไม่ถูกต้อง");
   }
 
+  const uuidRegex =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuidRegex.test(input.projectId)) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+
   let savedFileMeta: {
+    absPath: string;
     originalName: string;
     storedFileName: string;
     storageKey: string;
@@ -299,12 +332,16 @@ export async function submitPlanReview(input: SubmitPlanReviewInput) {
     if (ext !== ".pdf") {
       throw new HttpError(400, "รองรับเฉพาะไฟล์แนบ .pdf เท่านั้น");
     }
+    if (!input.file.buffer || input.file.size <= 0) {
+      throw new HttpError(400, "ไฟล์ที่อัปโหลดต้องไม่เป็นไฟล์ว่าง");
+    }
     fs.mkdirSync(REVIEWS_UPLOAD_DIR, { recursive: true });
     const storedFileName = `${Date.now()}-${crypto.randomUUID()}.pdf`;
     const absPath = path.join(REVIEWS_UPLOAD_DIR, storedFileName);
     await fs.promises.writeFile(absPath, input.file.buffer);
 
     savedFileMeta = {
+      absPath,
       originalName: input.file.originalname.slice(0, 255),
       storedFileName,
       storageKey: `reviews/${storedFileName}`,
@@ -318,81 +355,103 @@ export async function submitPlanReview(input: SubmitPlanReviewInput) {
     };
   }
 
-  await prisma.$transaction(async (tx) => {
-    const project = await tx.project.findFirst({
-      where: { projectId: input.projectId, isActive: true },
-      select: {
-        projectId: true,
-        projectCode: true,
-        projectName: true,
-        ownerId: true,
-        cycles: {
-          orderBy: { cycleNumber: "desc" },
-          take: 1,
-          select: {
-            cycleId: true,
-            currentStage: true,
-            cycleStatus: true,
-            workingTeams: {
-              where: { isActive: true },
-              select: { userId: true },
-            },
-            reviewRounds: {
-              where: { reviewStage: "PLAN" },
-              orderBy: { roundNumber: "desc" },
-              take: 1,
-              select: {
-                reviewRoundId: true,
-                requiredCount: true,
-              },
+  try {
+    await prisma.$transaction(async (tx) => {
+      const project = await tx.project.findFirst({
+        where: { projectId: input.projectId, isActive: true },
+        select: {
+          projectId: true,
+          projectCode: true,
+          projectName: true,
+          ownerId: true,
+          cycles: {
+            orderBy: { cycleNumber: "desc" },
+            take: 1,
+            select: { cycleId: true },
+          },
+        },
+      });
+
+      if (!project || !project.cycles[0]) {
+        throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+      }
+
+      const targetCycleId = project.cycles[0].cycleId;
+      // Lock cycle row to serialize concurrent final votes
+      await tx.$executeRaw`
+        SELECT 1 FROM project_cycles WHERE cycle_id = ${targetCycleId}::uuid FOR UPDATE
+      `;
+
+      const cycle = await tx.projectCycle.findUnique({
+        where: { cycleId: targetCycleId },
+        select: {
+          cycleId: true,
+          currentStage: true,
+          cycleStatus: true,
+          workingTeams: {
+            where: { isActive: true },
+            select: { userId: true },
+          },
+          reviewRounds: {
+            where: { reviewStage: "PLAN" },
+            orderBy: { roundNumber: "desc" },
+            take: 1,
+            select: {
+              reviewRoundId: true,
+              requiredCount: true,
+              status: true,
             },
           },
         },
-      },
-    });
+      });
 
-    if (!project) {
-      throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
-    }
+      if (!cycle) {
+        throw new HttpError(400, "ไม่พบรอบการดำเนินงานของโครงการ");
+      }
+      if (cycle.currentStage !== "PLAN") {
+        throw new HttpError(400, "โครงการนี้ไม่ได้อยู่ในขั้นตอน PLAN");
+      }
+      if (cycle.cycleStatus === "CLOSED" || cycle.cycleStatus === "ARCHIVED") {
+        throw new HttpError(400, "โครงการนี้ถูกปิดไปแล้ว");
+      }
+      if (cycle.cycleStatus === "REVISION_REQUIRED") {
+        throw new HttpError(400, "โครงการนี้อยู่ระหว่างรอผู้ดำเนินโครงการแก้ไข");
+      }
 
-    const cycle = project.cycles[0];
-    if (!cycle) {
-      throw new HttpError(400, "ไม่พบรอบการดำเนินงานของโครงการ");
-    }
-    if (cycle.currentStage !== "PLAN") {
-      throw new HttpError(400, "โครงการนี้ไม่ได้อยู่ในขั้นตอน PLAN");
-    }
-    if (cycle.cycleStatus === "CLOSED" || cycle.cycleStatus === "ARCHIVED") {
-      throw new HttpError(400, "โครงการนี้ถูกปิดไปแล้ว");
-    }
+      const isAssigned = cycle.workingTeams.some(
+        (wt) => wt.userId === input.reviewerId
+      );
+      if (!isAssigned) {
+        throw new HttpError(403, "คุณไม่ได้รับมอบหมายให้ตรวจโครงการนี้");
+      }
 
-    const isAssigned = cycle.workingTeams.some(
-      (wt) => wt.userId === input.reviewerId
-    );
-    if (!isAssigned) {
-      throw new HttpError(403, "คุณไม่ได้รับมอบหมายให้ตรวจโครงการนี้");
-    }
+      const reviewer = await tx.user.findUnique({
+        where: { userId: input.reviewerId },
+        select: { fullName: true },
+      });
+      const reviewerName = reviewer?.fullName || "Working Team";
 
-    const reviewer = await tx.user.findUnique({
-      where: { userId: input.reviewerId },
-      select: { fullName: true },
-    });
-    const reviewerName = reviewer?.fullName || "Working Team";
+      const round = cycle.reviewRounds[0];
+      if (!round) {
+        throw new HttpError(400, "ไม่พบรอบการตรวจแผนงานของโครงการ");
+      }
+      if (round.status === "COMPLETED" || round.status === "CANCELLED") {
+        throw new HttpError(400, "รอบการพิจารณาแผนงานนี้สิ้นสุดแล้ว");
+      }
 
-    const round = cycle.reviewRounds[0];
-    if (!round) {
-      throw new HttpError(400, "ไม่พบรอบการตรวจแผนงานของโครงการ");
-    }
-
-    const existingReview = await tx.review.findUnique({
-      where: {
-        reviewRoundId_reviewerId: {
-          reviewRoundId: round.reviewRoundId,
-          reviewerId: input.reviewerId,
+      const existingReview = await tx.review.findUnique({
+        where: {
+          reviewRoundId_reviewerId: {
+            reviewRoundId: round.reviewRoundId,
+            reviewerId: input.reviewerId,
+          },
         },
-      },
-      select: { reviewId: true },
-    });
+        select: { reviewId: true, reviewStatus: true },
+      });
+
+      if (existingReview?.reviewStatus === "COMPLETED") {
+        throw new HttpError(409, "คุณได้ส่งผลการพิจารณาในรอบนี้ไปแล้ว");
+      }
 
     const review = existingReview
       ? await tx.review.update({
@@ -535,16 +594,19 @@ export async function submitPlanReview(input: SubmitPlanReviewInput) {
         },
       });
 
-      await tx.notification.create({
-        data: {
-          userId: project.ownerId,
-          cycleId: cycle.cycleId,
-          eventKey: `PLAN_REVISION:${round.reviewRoundId}:${Date.now()}`,
-          eventType: "REVISION_REQUIRED",
-          recipientRole: "USER",
-          subject: `ส่งกลับแก้ไขแผนงาน: ${project.projectCode}`,
-          message: `คณะทำงานพิจารณาแผนงานโครงการ "${project.projectName}" (${project.projectCode}) ครบทุกคนแล้ว กรุณาตรวจสอบข้อเสนอแนะและส่งเอกสารแก้ไข`,
-        },
+      await tx.notification.createMany({
+        data: [
+          {
+            userId: project.ownerId,
+            cycleId: cycle.cycleId,
+            eventKey: `PLAN_REVISION:${round.reviewRoundId}`,
+            eventType: "REVISION_REQUIRED",
+            recipientRole: "USER",
+            subject: `ส่งกลับแก้ไขแผนงาน: ${project.projectCode}`,
+            message: `คณะทำงานพิจารณาแผนงานโครงการ "${project.projectName}" (${project.projectCode}) ครบทุกคนแล้ว กรุณาตรวจสอบข้อเสนอแนะและส่งเอกสารแก้ไข`,
+          },
+        ],
+        skipDuplicates: true,
       });
 
       await recordAuditLog(
@@ -590,16 +652,19 @@ export async function submitPlanReview(input: SubmitPlanReviewInput) {
         },
       });
 
-      await tx.notification.create({
-        data: {
-          userId: project.ownerId,
-          cycleId: cycle.cycleId,
-          eventKey: `PLAN_APPROVED:${round.reviewRoundId}`,
-          eventType: "PLAN_APPROVED",
-          recipientRole: "USER",
-          subject: `แผนงานผ่านการพิจารณา: ${project.projectCode}`,
-          message: `แผนงานโครงการ "${project.projectName}" (${project.projectCode}) ผ่านการพิจารณาจากคณะทำงานครบทุกคนแล้ว เข้าสู่ขั้นตอน DO`,
-        },
+      await tx.notification.createMany({
+        data: [
+          {
+            userId: project.ownerId,
+            cycleId: cycle.cycleId,
+            eventKey: `PLAN_APPROVED:${round.reviewRoundId}`,
+            eventType: "PLAN_APPROVED",
+            recipientRole: "USER",
+            subject: `แผนงานผ่านการพิจารณา: ${project.projectCode}`,
+            message: `แผนงานโครงการ "${project.projectName}" (${project.projectCode}) ผ่านการพิจารณาจากคณะทำงานครบทุกคนแล้ว เข้าสู่ขั้นตอน DO`,
+          },
+        ],
+        skipDuplicates: true,
       });
 
       await recordAuditLog(
@@ -617,7 +682,13 @@ export async function submitPlanReview(input: SubmitPlanReviewInput) {
         tx
       );
     }
-  });
+    });
+  } catch (err) {
+    if (savedFileMeta) {
+      await fs.promises.unlink(savedFileMeta.absPath).catch(() => undefined);
+    }
+    throw err;
+  }
 
   return getAssignedProjectDetail(input.projectId, input.reviewerId);
 }
@@ -772,6 +843,12 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
 
   try {
     await prisma.$transaction(async (tx) => {
+      const uuidRegex =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!uuidRegex.test(input.projectId)) {
+        throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+      }
+
       const project = await tx.project.findFirst({
         where: { projectId: input.projectId, isActive: true },
         select: {
@@ -782,24 +859,7 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
           cycles: {
             orderBy: { cycleNumber: "desc" },
             take: 1,
-            select: {
-              cycleId: true,
-              currentStage: true,
-              cycleStatus: true,
-              workingTeams: {
-                where: { isActive: true },
-                select: { userId: true },
-              },
-              reviewRounds: {
-                where: { reviewStage: "STUDY" },
-                orderBy: { roundNumber: "desc" },
-                take: 1,
-                select: {
-                  reviewRoundId: true,
-                  requiredCount: true,
-                },
-              },
-            },
+            select: { cycleId: true },
           },
         },
       });
@@ -808,9 +868,43 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
         throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
       }
 
-      const cycle = project.cycles[0];
+      const targetCycleId = project.cycles[0].cycleId;
+      // Lock cycle row to serialize concurrent final STUDY votes
+      await tx.$executeRaw`
+        SELECT 1 FROM project_cycles WHERE cycle_id = ${targetCycleId}::uuid FOR UPDATE
+      `;
+
+      const cycle = await tx.projectCycle.findUnique({
+        where: { cycleId: targetCycleId },
+        select: {
+          cycleId: true,
+          currentStage: true,
+          cycleStatus: true,
+          workingTeams: {
+            where: { isActive: true },
+            select: { userId: true },
+          },
+          reviewRounds: {
+            where: { reviewStage: "STUDY" },
+            orderBy: { roundNumber: "desc" },
+            take: 1,
+            select: {
+              reviewRoundId: true,
+              requiredCount: true,
+              status: true,
+            },
+          },
+        },
+      });
+
+      if (!cycle) {
+        throw new HttpError(404, "ไม่พบข้อมูลรอบการดำเนินงานของโครงการ");
+      }
       if (cycle.currentStage !== "STUDY") {
         throw new HttpError(400, "โครงการไม่ได้อยู่ในขั้นตอน STUDY");
+      }
+      if (cycle.cycleStatus === "REVISION_REQUIRED") {
+        throw new HttpError(400, "โครงการนี้อยู่ระหว่างรอผู้ดำเนินโครงการแก้ไข");
       }
 
       const isAssigned = cycle.workingTeams.some(
@@ -834,8 +928,11 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
             status: "IN_PROGRESS",
             startedAt: new Date(),
           },
-          select: { reviewRoundId: true, requiredCount: true },
+          select: { reviewRoundId: true, requiredCount: true, status: true },
         });
+      }
+      if (round.status === "COMPLETED" || round.status === "CANCELLED") {
+        throw new HttpError(400, "รอบการประเมินผลงานนี้สิ้นสุดแล้ว");
       }
 
       const reviewerUser = await tx.user.findUnique({
@@ -870,12 +967,27 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
 
         let sumScore = 0;
         let sumMax = 0;
+        const seenCriteria = new Set<number>();
         for (const s of input.scores) {
+          if (seenCriteria.has(s.criterionId)) {
+            throw new HttpError(400, "พบรายการเกณฑ์การประเมินซ้ำกัน");
+          }
+          seenCriteria.add(s.criterionId);
+
           const crit = criteriaMap.get(s.criterionId);
           if (!crit) continue;
           const maxNum = Number(crit.maxScore);
-          const numScore = s.score != null ? Number(s.score) : null;
-          if (numScore != null) sumScore += numScore;
+          let numScore: number | null = null;
+          if (s.score != null) {
+            numScore = Number(s.score);
+            if (!Number.isFinite(numScore) || numScore < 0 || numScore > maxNum) {
+              throw new HttpError(
+                400,
+                `คะแนนของหัวข้อ "${crit.criterionName}" ต้องอยู่ระหว่าง 0 ถึง ${maxNum}`
+              );
+            }
+            sumScore += numScore;
+          }
           sumMax += maxNum;
           scoreRows.push({
             criterionId: crit.criterionId,
@@ -897,6 +1009,10 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
           },
         },
       });
+
+      if (existingReview?.reviewStatus === "COMPLETED") {
+        throw new HttpError(409, "คุณได้ส่งผลการประเมินในรอบนี้ไปแล้ว");
+      }
 
       const review = existingReview
         ? await tx.review.update({
@@ -1071,16 +1187,19 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
           },
         });
 
-        await tx.notification.create({
-          data: {
-            userId: project.ownerId,
-            cycleId: cycle.cycleId,
-            eventKey: `STUDY_REVISION:${round.reviewRoundId}:${Date.now()}`,
-            eventType: "REVISION_REQUIRED",
-            recipientRole: "USER",
-            subject: `ส่งกลับแก้ไขผลงานฉบับเต็ม: ${project.projectCode}`,
-            message: `คณะทำงานตรวจผลงานโครงการ "${project.projectName}" (${project.projectCode}) ครบทุกคนแล้ว กรุณาตรวจสอบข้อเสนอแนะและส่งผลงานแก้ไข`,
-          },
+        await tx.notification.createMany({
+          data: [
+            {
+              userId: project.ownerId,
+              cycleId: cycle.cycleId,
+              eventKey: `STUDY_REVISION:${round.reviewRoundId}`,
+              eventType: "REVISION_REQUIRED",
+              recipientRole: "USER",
+              subject: `ส่งกลับแก้ไขผลงานฉบับเต็ม: ${project.projectCode}`,
+              message: `คณะทำงานตรวจผลงานโครงการ "${project.projectName}" (${project.projectCode}) ครบทุกคนแล้ว กรุณาตรวจสอบข้อเสนอแนะและส่งผลงานแก้ไข`,
+            },
+          ],
+          skipDuplicates: true,
         });
       } else {
         const scoredReviews = completedReviews.filter(
@@ -1132,16 +1251,19 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
           },
         });
 
-        await tx.notification.create({
-          data: {
-            userId: project.ownerId,
-            cycleId: cycle.cycleId,
-            eventKey: `STUDY_APPROVED:${round.reviewRoundId}`,
-            eventType: "STUDY_APPROVED",
-            recipientRole: "USER",
-            subject: `ผลงานผ่านการประเมิน (STUDY): ${project.projectCode}`,
-            message: `ผลงานโครงการ "${project.projectName}" (${project.projectCode}) ผ่านการประเมินจากคณะทำงานครบทุกคนแล้ว รอ Admin ตรวจสอบและปิดโครงการ`,
-          },
+        await tx.notification.createMany({
+          data: [
+            {
+              userId: project.ownerId,
+              cycleId: cycle.cycleId,
+              eventKey: `STUDY_APPROVED:${round.reviewRoundId}`,
+              eventType: "STUDY_APPROVED",
+              recipientRole: "USER",
+              subject: `ผลงานผ่านการประเมิน (STUDY): ${project.projectCode}`,
+              message: `ผลงานโครงการ "${project.projectName}" (${project.projectCode}) ผ่านการประเมินจากคณะทำงานครบทุกคนแล้ว รอ Admin ตรวจสอบและปิดโครงการ`,
+            },
+          ],
+          skipDuplicates: true,
         });
       }
 
