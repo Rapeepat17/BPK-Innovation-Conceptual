@@ -16,6 +16,7 @@ import ProjectDetailTabs from "../../../user/projects/components/ProjectDetailTa
 import ProjectMembersTable from "../../../user/projects/components/ProjectMembersTable";
 import ProjectStepper from "../../../user/projects/components/ProjectStepper";
 import WorkingTeamListCard from "../../../user/projects/components/WorkingTeamListCard";
+import AdminReviewProgressCard from "./AdminReviewProgressCard";
 import ChangeOwnerModal from "./ChangeOwnerModal";
 
 interface AdminProjectDetailContentProps {
@@ -55,6 +56,7 @@ export default function AdminProjectDetailContent({
               โครงการนี้ประเมินผลครบถ้วนแล้ว พร้อมให้ Admin ตรวจสอบและปิดโครงการ
             </p>
           )}
+          <AdminReviewProgressCard project={project} />
         </div>
       )}
 

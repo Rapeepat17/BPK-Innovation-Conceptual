@@ -25,6 +25,7 @@ export interface WorkingTeamAssignedProjectItem {
   updatedAt: string;
   reviewedCount: number;
   requiredCount: number;
+  workingTeamCount?: number;
   myReviewStatus: string;
 }
 

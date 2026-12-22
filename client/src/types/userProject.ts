@@ -302,6 +302,7 @@ export interface MyProjectDetail {
     workingTeams: ProjectDetailWorkingTeam[];
     files: ProjectDetailFile[];
     reviewRounds: ProjectDetailReviewRound[];
+    activeReviewRound?: ProjectDetailReviewRound | null;
     statusHistories: ProjectDetailStatusHistory[];
     latestAiJob: {
       aiJobId: string;

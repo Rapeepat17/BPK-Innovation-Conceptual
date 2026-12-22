@@ -35,6 +35,7 @@ export interface WorkingTeamAssignedProjectItem {
   updatedAt: string;
   reviewedCount: number;
   requiredCount: number;
+  workingTeamCount: number;
   myReviewStatus: string;
 }
 
@@ -104,6 +105,11 @@ async function queryWorkingTeamProjects(
               },
             },
           },
+          _count: {
+            select: {
+              workingTeams: { where: { isActive: true } },
+            },
+          },
         },
       },
       },
@@ -131,6 +137,7 @@ async function queryWorkingTeamProjects(
       updatedAt: cycle.updatedAt.toISOString(),
       reviewedCount: latestRound?.reviewedCount ?? 0,
       requiredCount: latestRound?.requiredCount ?? 0,
+      workingTeamCount: cycle._count.workingTeams,
       myReviewStatus: myReview?.reviewStatus ?? "PENDING",
     };
   });
@@ -1148,6 +1155,11 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
           },
         });
 
+        await tx.projectCycle.update({
+          where: { cycleId: cycle.cycleId },
+          data: { cycleStatus: "IN_PROGRESS" },
+        });
+
         await tx.statusHistory.create({
           data: {
             cycleId: cycle.cycleId,
@@ -1156,7 +1168,7 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
             oldStage: cycle.currentStage,
             newStage: cycle.currentStage,
             oldStatus: cycle.cycleStatus,
-            newStatus: cycle.cycleStatus,
+            newStatus: "IN_PROGRESS",
             actionLabel: `Working Team ตรวจผลงานฉบับเต็ม (${completedCount}/${requiredCount} คน)`,
             changeReason:
               trimmedComment ||

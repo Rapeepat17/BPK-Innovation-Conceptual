@@ -80,6 +80,8 @@ export function getStatusBadgeInfo(cycle: CycleLike | null | undefined): {
 } {
   const stage = cycle?.currentStage;
   const status = cycle?.cycleStatus;
+  const teamCount =
+    cycle?.workingTeamCount ?? cycle?.workingTeams?.length ?? 0;
 
   if (status === "CLOSED" || status === "ARCHIVED") {
     return {
@@ -95,16 +97,44 @@ export function getStatusBadgeInfo(cycle: CycleLike | null | undefined): {
         className: "border-slate-200 bg-slate-100 text-slate-700",
       };
     case "PENDING_REVIEW":
+      if (stage === "PLAN") {
+        if (teamCount > 0) {
+          return {
+            label: "Working Team กำลังดำเนินการ (Plan)",
+            className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+          };
+        }
+        return {
+          label: "รอ Admin ตรวจสอบ & มอบหมาย Working Team",
+          className: "border-amber-200 bg-amber-50 text-amber-700",
+        };
+      }
+      if (stage === "STUDY") {
+        return {
+          label: "Working Team กำลังดำเนินการ (Study)",
+          className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+        };
+      }
       return {
         label:
-          stage === "PLAN"
-            ? "รอ Admin ตรวจสอบ & มอบหมาย Working Team"
-            : stage === "CLOSED"
-              ? "รอ Admin ตรวจสอบ & ปิดโครงการ"
-              : `รอพิจารณา (${getStageLabel(stage)})`,
+          stage === "CLOSED"
+            ? "รอ Admin ตรวจสอบ & ปิดโครงการ"
+            : `รอพิจารณา (${getStageLabel(stage)})`,
         className: "border-amber-200 bg-amber-50 text-amber-700",
       };
     case "IN_PROGRESS":
+      if (stage === "PLAN") {
+        return {
+          label: "Working Team กำลังดำเนินการ (Plan)",
+          className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+        };
+      }
+      if (stage === "STUDY") {
+        return {
+          label: "Working Team กำลังดำเนินการ (Study)",
+          className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+        };
+      }
       return {
         label:
           stage === "DO"
@@ -179,6 +209,9 @@ export function getNextActionMessage(
   }
 
   if (currentStage === "DO") {
+    if (cycleStatus === "REVISION_REQUIRED") {
+      return "คณะทำงานส่งกลับให้ปรับปรุงผลงาน กรุณาตรวจสอบข้อเสนอแนะและอัปโหลดไฟล์ผลงานฉบับแก้ไขในขั้น DO";
+    }
     return "อยู่ระหว่างดำเนินโครงการและจัดทำผลงานฉบับเต็ม (DO)";
   }
 

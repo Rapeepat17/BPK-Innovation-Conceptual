@@ -97,6 +97,8 @@ export default function WorkingTeamDashboardPage() {
     ? getStatusBadgeInfo({
         currentStage: selectedProject.currentStage,
         cycleStatus: selectedProject.cycleStatus,
+        workingTeamCount:
+          selectedProject.workingTeamCount ?? selectedProject.requiredCount,
       })
     : null;
 
@@ -104,7 +106,10 @@ export default function WorkingTeamDashboardPage() {
     ? resolveCurrentStepNumber({
         currentStage: selectedProject.currentStage,
         cycleStatus: selectedProject.cycleStatus,
-        workingTeamCount: Math.max(selectedProject.requiredCount, 1),
+        workingTeamCount: Math.max(
+          selectedProject.workingTeamCount ?? selectedProject.requiredCount,
+          1
+        ),
       })
     : 1;
 
@@ -366,6 +371,8 @@ export default function WorkingTeamDashboardPage() {
               const statusBadge = getStatusBadgeInfo({
                 currentStage: project.currentStage,
                 cycleStatus: project.cycleStatus,
+                workingTeamCount:
+                  project.workingTeamCount ?? project.requiredCount,
               });
               const ctaLabel = isStudy ? "ประเมินผลงาน" : "พิจารณาแผนงาน";
 

@@ -239,6 +239,44 @@ export async function loadProjectDetail(
   }
 
   const rawCycle = project.cycles[0] ?? null;
+  const formattedReviewRounds = rawCycle
+    ? rawCycle.reviewRounds.map((rr) => ({
+        ...rr,
+        averageTotalScore:
+          rr.averageTotalScore != null ? Number(rr.averageTotalScore) : null,
+        maxTotalScore:
+          rr.maxTotalScore != null ? Number(rr.maxTotalScore) : null,
+        reviews: rr.reviews.map((rev) => ({
+          ...rev,
+          totalScore: rev.totalScore != null ? Number(rev.totalScore) : null,
+          maxTotalScore:
+            rev.maxTotalScore != null ? Number(rev.maxTotalScore) : null,
+          scores: rev.scores.map((s) => ({
+            ...s,
+            score: s.score != null ? Number(s.score) : null,
+            maxScoreSnapshot: Number(s.maxScoreSnapshot),
+          })),
+          attachments: rev.attachments.map((att) => ({
+            ...att,
+            fileSize: Number(att.fileSize),
+          })),
+        })),
+      }))
+    : [];
+
+  const isInActiveReviewStage =
+    rawCycle != null &&
+    (rawCycle.currentStage === "PLAN" || rawCycle.currentStage === "STUDY") &&
+    (rawCycle.cycleStatus === "PENDING_REVIEW" ||
+      rawCycle.cycleStatus === "IN_PROGRESS");
+
+  const activeReviewRound = isInActiveReviewStage
+    ? (formattedReviewRounds.find(
+        (rr) =>
+          rr.reviewStage === rawCycle.currentStage && rr.status !== "CANCELLED"
+      ) ?? null)
+    : null;
+
   const latestCycle = rawCycle
     ? {
         ...rawCycle,
@@ -263,28 +301,8 @@ export async function loadProjectDetail(
             fileSize: Number(v.fileSize),
           })),
         })),
-        reviewRounds: rawCycle.reviewRounds.map((rr) => ({
-          ...rr,
-          averageTotalScore:
-            rr.averageTotalScore != null ? Number(rr.averageTotalScore) : null,
-          maxTotalScore:
-            rr.maxTotalScore != null ? Number(rr.maxTotalScore) : null,
-          reviews: rr.reviews.map((rev) => ({
-            ...rev,
-            totalScore: rev.totalScore != null ? Number(rev.totalScore) : null,
-            maxTotalScore:
-              rev.maxTotalScore != null ? Number(rev.maxTotalScore) : null,
-            scores: rev.scores.map((s) => ({
-              ...s,
-              score: s.score != null ? Number(s.score) : null,
-              maxScoreSnapshot: Number(s.maxScoreSnapshot),
-            })),
-            attachments: rev.attachments.map((att) => ({
-              ...att,
-              fileSize: Number(att.fileSize),
-            })),
-          })),
-        })),
+        reviewRounds: formattedReviewRounds,
+        activeReviewRound,
         latestAiJob: rawCycle.aiJobs[0] ?? null,
         aiJobs: undefined,
       }

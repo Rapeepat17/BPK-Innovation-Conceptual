@@ -62,10 +62,13 @@ const STATUS_DEFINITIONS: Record<
     tone: "pending",
   },
   PLAN_AWAITING_WORKING_TEAM: {
-    label: "รอ Working Team พิจารณาแผนงาน",
-    tone: "pending",
+    label: "Working Team กำลังดำเนินการ (Plan)",
+    tone: "approved",
   },
-  PLAN_IN_PROGRESS: { label: "กำลังพิจารณาแผนงาน", tone: "progress" },
+  PLAN_IN_PROGRESS: {
+    label: "Working Team กำลังดำเนินการ (Plan)",
+    tone: "approved",
+  },
   PLAN_REVISION_REQUIRED: { label: "ส่งกลับแก้ไขแผนงาน", tone: "revision" },
   PLAN_APPROVED: { label: "แผนงานผ่านการพิจารณา", tone: "approved" },
   DO_IN_PROGRESS: {
@@ -78,8 +81,8 @@ const STATUS_DEFINITIONS: Record<
     tone: "revision",
   },
   STUDY_IN_PROGRESS: {
-    label: "อยู่ระหว่างประเมินผลงาน (STUDY)",
-    tone: "progress",
+    label: "Working Team กำลังดำเนินการ (Study)",
+    tone: "approved",
   },
   STUDY_REVISION_REQUIRED: {
     label: "ส่งกลับแก้ไขผลงาน (STUDY)",

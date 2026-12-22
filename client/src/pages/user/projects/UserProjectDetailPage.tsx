@@ -15,6 +15,7 @@ import ProjectMembersTable from "./components/ProjectMembersTable";
 import ProjectStepper from "./components/ProjectStepper";
 import ResubmitPlanActionCard from "./components/ResubmitPlanActionCard";
 import SubmitDoActionCard from "./components/SubmitDoActionCard";
+import UserReviewProgressCard from "./components/UserReviewProgressCard";
 import WorkingTeamListCard from "./components/WorkingTeamListCard";
 
 export default function UserProjectDetailPage() {
@@ -174,6 +175,8 @@ export default function UserProjectDetailPage() {
             คุณอยู่ในรายชื่อสมาชิกโครงการนี้ (ดูข้อมูลอย่างเดียว — เฉพาะผู้ดำเนินโครงการเท่านั้นที่สามารถแก้ไขหรือส่งเอกสารต่อได้)
           </p>
         )}
+
+        <UserReviewProgressCard project={project} />
       </div>
 
       <ResubmitPlanActionCard
