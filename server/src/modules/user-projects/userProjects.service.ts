@@ -900,3 +900,305 @@ export async function submitUserDoStage(input: SubmitDoStageInput) {
 
   return getMyProjectDetail(input.projectId, input.userId);
 }
+
+export interface ResubmitPlanStageInput {
+  projectId: string;
+  userId: string;
+  note?: string;
+  file: Express.Multer.File;
+}
+
+export async function resubmitUserPlanStage(input: ResubmitPlanStageInput) {
+  const uuidRegex =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuidRegex.test(input.projectId)) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+
+  const allowedExts = new Set([".pdf", ".docx", ".doc"]);
+  const ext = path.extname(input.file.originalname).toLowerCase();
+  if (!allowedExts.has(ext)) {
+    throw new HttpError(
+      400,
+      "รองรับเฉพาะไฟล์ .pdf, .docx หรือ .doc สำหรับส่งแก้ไขแผนงาน"
+    );
+  }
+  if (!input.file.buffer || input.file.size <= 0) {
+    throw new HttpError(400, "ไฟล์ที่อัปโหลดต้องไม่เป็นไฟล์ว่าง");
+  }
+
+  const [project, submitter] = await Promise.all([
+    prisma.project.findFirst({
+      where: { projectId: input.projectId, isActive: true },
+      select: {
+        projectId: true,
+        projectCode: true,
+        projectName: true,
+        ownerId: true,
+        cycles: {
+          orderBy: { cycleNumber: "desc" },
+          take: 1,
+          select: {
+            cycleId: true,
+            currentStage: true,
+            cycleStatus: true,
+          },
+        },
+      },
+    }),
+    prisma.user.findUnique({
+      where: { userId: input.userId },
+      select: { userId: true, fullName: true, role: true },
+    }),
+  ]);
+
+  if (!submitter) {
+    throw new HttpError(401, "ไม่พบข้อมูลผู้ใช้งาน");
+  }
+  if (!project) {
+    throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
+  }
+  if (project.ownerId !== input.userId) {
+    throw new HttpError(
+      403,
+      "เฉพาะผู้ดำเนินโครงการเท่านั้นที่สามารถส่งแก้ไขแผนงานได้"
+    );
+  }
+
+  const preCheckCycle = project.cycles[0];
+  if (!preCheckCycle) {
+    throw new HttpError(400, "ไม่พบข้อมูลรอบการดำเนินงานของโครงการ");
+  }
+  if (
+    preCheckCycle.currentStage !== "PLAN" ||
+    preCheckCycle.cycleStatus !== "REVISION_REQUIRED"
+  ) {
+    throw new HttpError(
+      400,
+      "โครงการนี้ไม่ได้อยู่ในสถานะรอแก้ไขแผนงาน (PLAN)"
+    );
+  }
+
+  fs.mkdirSync(PROJECTS_UPLOAD_DIR, { recursive: true });
+  const trimmedNote = (input.note ?? "").trim();
+  const storedFileName = `${Date.now()}-${crypto.randomUUID()}${ext}`;
+  const absoluteFilePath = path.join(PROJECTS_UPLOAD_DIR, storedFileName);
+  const storageKey = `projects/${storedFileName}`;
+  const storageUrl = `/uploads/projects/${storedFileName}`;
+  const checksumSha256 = crypto
+    .createHash("sha256")
+    .update(input.file.buffer)
+    .digest("hex");
+  const cleanOriginalName = sanitizeOriginalFilename(input.file.originalname);
+  const fileType = resolveFileType(cleanOriginalName);
+
+  await fs.promises.writeFile(absoluteFilePath, input.file.buffer);
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`
+        SELECT 1 FROM project_cycles WHERE cycle_id = ${preCheckCycle.cycleId}::uuid FOR UPDATE
+      `;
+
+      const cycle = await tx.projectCycle.findUnique({
+        where: { cycleId: preCheckCycle.cycleId },
+        select: {
+          cycleId: true,
+          currentStage: true,
+          cycleStatus: true,
+          workingTeams: {
+            where: { isActive: true },
+            select: { userId: true },
+          },
+          reviewRounds: {
+            where: { reviewStage: "PLAN" },
+            orderBy: { roundNumber: "desc" },
+            take: 1,
+            select: { roundNumber: true },
+          },
+        },
+      });
+
+      if (
+        !cycle ||
+        cycle.currentStage !== "PLAN" ||
+        cycle.cycleStatus !== "REVISION_REQUIRED"
+      ) {
+        throw new HttpError(
+          400,
+          "โครงการนี้ไม่ได้อยู่ในสถานะรอแก้ไขแผนงาน (PLAN)"
+        );
+      }
+
+      const existingPlanFile = await tx.projectFile.findFirst({
+        where: {
+          cycleId: cycle.cycleId,
+          fileStage: "PLAN",
+          isActive: true,
+        },
+        orderBy: { createdAt: "asc" },
+        select: {
+          fileId: true,
+          _count: { select: { versions: true } },
+        },
+      });
+
+      const projectFile = existingPlanFile
+        ? existingPlanFile
+        : await tx.projectFile.create({
+            data: {
+              cycleId: cycle.cycleId,
+              fileStage: "PLAN",
+              documentName: "แผนงาน / บทคัดย่อโครงการ",
+              description: "ไฟล์บทคัดย่อ/แผนงานที่อัปโหลดในขั้นตอน PLAN",
+            },
+            select: {
+              fileId: true,
+              _count: { select: { versions: true } },
+            },
+          });
+
+      await tx.fileVersion.updateMany({
+        where: { fileId: projectFile.fileId, isLatest: true },
+        data: { isLatest: false },
+      });
+
+      const nextVersionSeq = projectFile._count.versions + 1;
+      const versionNumber = `${nextVersionSeq}.0`;
+      const versionLabel = `PLAN_v${nextVersionSeq}.0`;
+
+      const fileVersion = await tx.fileVersion.create({
+        data: {
+          fileId: projectFile.fileId,
+          versionNumber,
+          fileIndex: 1,
+          versionLabel,
+          fileName: cleanOriginalName.slice(0, 255),
+          storedFileName,
+          storageProvider: "LOCAL",
+          storageContainer: "projects",
+          storageKey,
+          storageUrl,
+          fileType,
+          mimeType: input.file.mimetype || "application/octet-stream",
+          fileSize: BigInt(input.file.size),
+          checksumSha256,
+          uploadedBy: submitter.userId,
+          uploadNote: trimmedNote || null,
+          isLatest: true,
+        },
+      });
+
+      await tx.projectCycle.update({
+        where: { cycleId: cycle.cycleId },
+        data: {
+          cycleStatus: "PENDING_REVIEW",
+        },
+      });
+
+      if (cycle.workingTeams.length > 0) {
+        const nextRoundNumber = (cycle.reviewRounds[0]?.roundNumber ?? 0) + 1;
+        const reviewRound = await tx.reviewRound.create({
+          data: {
+            cycleId: cycle.cycleId,
+            versionLabel,
+            reviewStage: "PLAN",
+            roundNumber: nextRoundNumber,
+            reviewerCount: cycle.workingTeams.length,
+            requiredCount: cycle.workingTeams.length,
+            status: "PENDING",
+            startedAt: new Date(),
+          },
+        });
+
+        await tx.reviewRoundFile.create({
+          data: {
+            reviewRoundId: reviewRound.reviewRoundId,
+            versionId: fileVersion.versionId,
+            sortOrder: 1,
+          },
+        });
+
+        await tx.review.createMany({
+          data: cycle.workingTeams.map((wt) => ({
+            reviewRoundId: reviewRound.reviewRoundId,
+            reviewerId: wt.userId,
+            reviewerRole: "WORKING_TEAM" as const,
+            reviewStatus: "PENDING" as const,
+          })),
+          skipDuplicates: true,
+        });
+
+        await tx.notification.createMany({
+          data: cycle.workingTeams.map((wt) => ({
+            userId: wt.userId,
+            cycleId: cycle.cycleId,
+            eventKey: `PLAN_RESUBMITTED:${reviewRound.reviewRoundId}:${wt.userId}`,
+            eventType: "PLAN_RESUBMITTED",
+            recipientRole: "WORKING_TEAM" as const,
+            subject: `ผู้ดำเนินโครงการส่งแผนงานแก้ไขแล้ว (${versionLabel}): ${project.projectCode}`,
+            message: `โครงการ "${project.projectName}" (${project.projectCode}) ส่งไฟล์แผนงานฉบับแก้ไข (${versionLabel}) เรียบร้อยแล้ว กรุณาเข้าพิจารณาอีกครั้ง`,
+          })),
+          skipDuplicates: true,
+        });
+      } else {
+        const admins = await tx.user.findMany({
+          where: { role: "ADMIN", isActive: true },
+          select: { userId: true },
+        });
+        if (admins.length > 0) {
+          await tx.notification.createMany({
+            data: admins.map((admin) => ({
+              userId: admin.userId,
+              cycleId: cycle.cycleId,
+              eventKey: `PLAN_RESUBMITTED:${fileVersion.versionId}:${admin.userId}`,
+              eventType: "PLAN_RESUBMITTED",
+              recipientRole: "ADMIN" as const,
+              subject: `ส่งแก้ไขแผนงานรอตรวจสอบ (${versionLabel}): ${project.projectCode}`,
+              message: `ผู้ดำเนินโครงการ "${project.projectName}" (${project.projectCode}) ส่งไฟล์แผนงานแก้ไข (${versionLabel}) แล้ว กรุณาตรวจสอบและมอบหมาย Working Team`,
+            })),
+            skipDuplicates: true,
+          });
+        }
+      }
+
+      await tx.statusHistory.create({
+        data: {
+          cycleId: cycle.cycleId,
+          changedBy: submitter.userId,
+          actorRole: submitter.role,
+          oldStage: cycle.currentStage,
+          newStage: "PLAN",
+          oldStatus: cycle.cycleStatus,
+          newStatus: "PENDING_REVIEW",
+          actionLabel: `ส่งแก้ไขแผนงาน (${versionLabel})`,
+          changeReason:
+            trimmedNote ||
+            (cycle.workingTeams.length > 0
+              ? `ผู้ดำเนินโครงการส่งแผนงานฉบับแก้ไข (${versionLabel}) ให้ Working Team พิจารณาอีกครั้ง`
+              : `ผู้ดำเนินโครงการส่งแผนงานฉบับแก้ไข (${versionLabel}) รอ Admin ตรวจสอบ`),
+        },
+      });
+
+      await recordAuditLog(
+        {
+          userId: submitter.userId,
+          action: "UPLOAD",
+          category: "SUBMISSION",
+          subType: "RESUBMIT_PLAN",
+          entityType: "PROJECT",
+          entityId: project.projectId,
+          actorName: submitter.fullName,
+          actorRole: submitter.role,
+          description: `ส่งแก้ไขแผนงาน (${versionLabel}) โครงการ ${project.projectCode}`,
+        },
+        tx
+      );
+    });
+  } catch (err) {
+    await fs.promises.unlink(absoluteFilePath).catch(() => undefined);
+    throw err;
+  }
+
+  return getMyProjectDetail(input.projectId, input.userId);
+}

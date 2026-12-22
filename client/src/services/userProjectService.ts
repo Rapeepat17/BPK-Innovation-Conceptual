@@ -101,7 +101,26 @@ export async function submitMyProjectDoStage(
   }
 
   return apiRequest<MyProjectDetail>(
-    `/api/user/projects/${projectId}/submit-do`,
+    `/api/user/projects/${encodeURIComponent(projectId)}/submit-do`,
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+}
+
+export async function resubmitMyProjectPlan(
+  projectId: string,
+  payload: { file: File; note?: string }
+): Promise<MyProjectDetail> {
+  const formData = new FormData();
+  formData.append("file", payload.file);
+  if (payload.note?.trim()) {
+    formData.append("note", payload.note.trim());
+  }
+
+  return apiRequest<MyProjectDetail>(
+    `/api/user/projects/${encodeURIComponent(projectId)}/resubmit-plan`,
     {
       method: "POST",
       body: formData,

@@ -63,7 +63,13 @@ export default function WorkingTeamDashboardPage() {
     const pendingStudy = projects.filter(
       (p) => p.currentStage === "STUDY" && isPendingForMe(p)
     ).length;
-    const completed = projects.filter((p) => !isPendingForMe(p)).length;
+    const completed = projects.filter(
+      (p) =>
+        p.myReviewStatus === "COMPLETED" ||
+        p.currentStage === "CLOSED" ||
+        p.cycleStatus === "CLOSED" ||
+        p.cycleStatus === "ARCHIVED"
+    ).length;
 
     return {
       total: projects.length,
@@ -98,6 +104,7 @@ export default function WorkingTeamDashboardPage() {
     ? resolveCurrentStepNumber({
         currentStage: selectedProject.currentStage,
         cycleStatus: selectedProject.cycleStatus,
+        workingTeamCount: Math.max(selectedProject.requiredCount, 1),
       })
     : 1;
 
@@ -387,7 +394,7 @@ export default function WorkingTeamDashboardPage() {
                             : "border-amber-200 bg-amber-50 text-amber-800"
                         }`}
                       >
-                        {isStudy ? "Step 2 · STUDY" : "Step 1 · PLAN"}
+                        {isStudy ? "Step 3 · STUDY" : "Step 1 · PLAN"}
                       </span>
                       <span
                         className={`rounded-lg border px-2 py-0.5 font-semibold ${statusBadge.className}`}

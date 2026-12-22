@@ -15,6 +15,7 @@ import {
 import {
   getMyProjectDetail,
   listMyProjects,
+  resubmitUserPlanStage,
   submitUserDoStage,
   submitUserProject,
   type SubmitAiMetaInput,
@@ -242,6 +243,39 @@ export async function postSubmitDoStage(
       success: true,
       data: updated,
       message: "ส่งผลงานฉบับเต็มเข้าสู่ขั้นตอน STUDY เรียบร้อยแล้ว",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function postResubmitPlanStage(
+  req: Request<{ projectId: string }, unknown, { note?: string }>,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new HttpError(401, "กรุณาเข้าสู่ระบบ");
+    }
+    if (!req.file) {
+      throw new HttpError(
+        400,
+        "กรุณาแนบไฟล์แผนงาน/บทคัดย่อฉบับแก้ไข (.pdf, .docx หรือ .doc)"
+      );
+    }
+
+    const updated = await resubmitUserPlanStage({
+      projectId: req.params.projectId,
+      userId: req.user.userId,
+      note: req.body?.note,
+      file: req.file,
+    });
+
+    res.json({
+      success: true,
+      data: updated,
+      message: "ส่งแผนงานฉบับแก้ไขเรียบร้อยแล้ว",
     });
   } catch (error) {
     next(error);

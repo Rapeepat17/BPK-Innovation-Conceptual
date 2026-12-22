@@ -150,6 +150,7 @@ export async function loadProjectDetail(
                 where: { reviewStatus: "COMPLETED" },
                 select: {
                   reviewId: true,
+                  reviewerId: true,
                   reviewerRole: true,
                   decision: true,
                   assessedLevel: true,
@@ -158,7 +159,7 @@ export async function loadProjectDetail(
                   maxTotalScore: true,
                   overallComment: true,
                   reviewedAt: true,
-                  reviewer: { select: { fullName: true, position: true } },
+                  reviewer: { select: { userId: true, fullName: true, position: true } },
                   assessedLevelConfig: {
                     select: { levelCode: true, levelLabel: true },
                   },

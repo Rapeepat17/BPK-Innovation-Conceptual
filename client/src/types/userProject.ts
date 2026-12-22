@@ -196,6 +196,7 @@ export interface ProjectDetailReviewRound {
   completedAt: string | null;
   reviews: Array<{
     reviewId: string;
+    reviewerId?: string;
     reviewerRole: string;
     decision: string | null;
     assessedLevel?: string | null;
@@ -205,6 +206,7 @@ export interface ProjectDetailReviewRound {
     overallComment: string | null;
     reviewedAt: string | null;
     reviewer: {
+      userId?: string;
       fullName: string;
       position: string | null;
     };

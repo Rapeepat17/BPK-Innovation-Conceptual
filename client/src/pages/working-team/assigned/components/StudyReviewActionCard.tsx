@@ -83,18 +83,23 @@ export default function StudyReviewActionCard({
     project.projectType.projectTypeId
   );
 
-  if (!cycle || cycle.currentStage !== "STUDY") {
+  if (
+    !cycle ||
+    cycle.currentStage !== "STUDY" ||
+    cycle.cycleStatus === "REVISION_REQUIRED"
+  ) {
     return null;
   }
 
   const latestRound =
-    cycle.reviewRounds.find((r) => r.reviewStage === "STUDY") ??
-    cycle.reviewRounds[0] ??
-    null;
+    cycle.reviewRounds.find((r) => r.reviewStage === "STUDY") ?? null;
 
-  const myReview = latestRound?.reviews.find(
-    (r) => r.reviewer.fullName === user?.fullName
-  );
+  const myReview = latestRound?.reviews.find((r) => {
+    const revUserId = r.reviewer.userId ?? r.reviewerId;
+    return revUserId && user?.userId
+      ? revUserId === user.userId
+      : r.reviewer.fullName === user?.fullName;
+  });
   const hasAlreadyReviewed = Boolean(myReview?.reviewedAt || myReview?.decision);
 
   const workingTeams = cycle.workingTeams ?? [];
@@ -212,9 +217,15 @@ export default function StudyReviewActionCard({
   const handleSubmitScore = async () => {
     setFormError(null);
 
-    const missing = scorableCriteria.find(
-      (c) => scoreMap[c.criterionId]?.score == null
-    );
+    if (scorableCriteria.length === 0) {
+      setFormError("ไม่พบเกณฑ์การประเมินในระบบ กรุณาติดต่อผู้ดูแลระบบ");
+      return;
+    }
+
+    const missing = scorableCriteria.find((c) => {
+      const score = scoreMap[c.criterionId]?.score;
+      return score == null || !Number.isFinite(score);
+    });
     if (missing) {
       setFormError(`กรุณาให้คะแนนหัวข้อ "${missing.criterionName}"`);
       return;
@@ -287,13 +298,16 @@ export default function StudyReviewActionCard({
 
         <div className="mt-3 flex flex-wrap gap-2">
           {workingTeams.map((wt) => {
-            const rev = latestRound?.reviews.find(
-              (r) => r.reviewer.fullName === wt.user.fullName
-            );
+            const rev = latestRound?.reviews.find((r) => {
+              const revUserId = r.reviewer.userId ?? r.reviewerId;
+              return revUserId
+                ? revUserId === wt.user.userId
+                : r.reviewer.fullName === wt.user.fullName;
+            });
             const isCompleted = Boolean(rev?.reviewedAt || rev?.decision);
             const passed = isCompleted && rev?.decision === "PASS";
             const returned = isCompleted && rev?.decision === "REVISION";
-            const isMe = wt.user.fullName === user?.fullName;
+            const isMe = wt.user.userId === user?.userId;
 
             return (
               <span
@@ -729,6 +743,9 @@ export default function StudyReviewActionCard({
                                       return;
                                     }
                                     const parsed = Number(raw);
+                                    if (!Number.isFinite(parsed)) {
+                                      return;
+                                    }
                                     const clamped = Math.max(
                                       0,
                                       Math.min(itemMax, parsed)

@@ -125,6 +125,9 @@ export function resolveAdminProjectStatus(
   if (cycleStatus === "ARCHIVED") return buildStatusInfo("ARCHIVED");
   if (cycleStatus === "CLOSED") return buildStatusInfo("CLOSED");
   if (currentStage === "CLOSED") {
+    if (cycleStatus === "REVISION_REQUIRED") {
+      return buildStatusInfo("DO_REVISION_REQUIRED");
+    }
     return buildStatusInfo("STUDY_AWAITING_ADMIN_CLOSE");
   }
 

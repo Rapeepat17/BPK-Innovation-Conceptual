@@ -13,6 +13,7 @@ import {
 import ProjectDetailTabs from "./components/ProjectDetailTabs";
 import ProjectMembersTable from "./components/ProjectMembersTable";
 import ProjectStepper from "./components/ProjectStepper";
+import ResubmitPlanActionCard from "./components/ResubmitPlanActionCard";
 import SubmitDoActionCard from "./components/SubmitDoActionCard";
 import WorkingTeamListCard from "./components/WorkingTeamListCard";
 
@@ -174,6 +175,14 @@ export default function UserProjectDetailPage() {
           </p>
         )}
       </div>
+
+      <ResubmitPlanActionCard
+        project={project}
+        onSubmitted={(updated) => {
+          setProject(updated);
+          setFeedback("ส่งแผนงานฉบับแก้ไขเรียบร้อยแล้ว");
+        }}
+      />
 
       <SubmitDoActionCard
         project={project}

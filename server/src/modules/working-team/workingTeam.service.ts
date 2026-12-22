@@ -113,7 +113,7 @@ async function queryWorkingTeamProjects(
       : Promise.resolve(0),
   ]);
 
-  const items = assignments.map(({ assignedAt, cycle }) => {
+  const mapped = assignments.map(({ assignedAt, cycle }) => {
     const latestRound = cycle.reviewRounds[0];
     const myReview = latestRound?.reviews[0];
     return {
@@ -135,7 +135,18 @@ async function queryWorkingTeamProjects(
     };
   });
 
-  return { items, total: pagination?.enabled ? total : items.length };
+  const items = onlyActionable
+    ? mapped.filter((item) => item.myReviewStatus !== "COMPLETED")
+    : mapped;
+
+  return {
+    items,
+    total: pagination?.enabled
+      ? onlyActionable
+        ? items.length
+        : total
+      : items.length,
+  };
 }
 
 export async function listAssignedProjects(

@@ -307,13 +307,49 @@ export async function returnProjectForRevision(
     if (!cycle) {
       throw new HttpError(400, "ไม่พบรอบการดำเนินงานของโครงการ");
     }
-    if (cycle.cycleStatus === "CLOSED" || cycle.cycleStatus === "ARCHIVED") {
+
+    await tx.$executeRaw`
+      SELECT 1 FROM project_cycles WHERE cycle_id = ${cycle.cycleId}::uuid FOR UPDATE
+    `;
+
+    const lockedCycle = await tx.projectCycle.findUnique({
+      where: { cycleId: cycle.cycleId },
+      select: { currentStage: true, cycleStatus: true },
+    });
+
+    if (
+      !lockedCycle ||
+      lockedCycle.cycleStatus === "CLOSED" ||
+      lockedCycle.cycleStatus === "ARCHIVED"
+    ) {
       throw new HttpError(400, "โครงการนี้ถูกปิดไปแล้ว");
     }
 
+    // Cancel any open review rounds so returning for revision never leaves stale active rounds
+    await tx.reviewRound.updateMany({
+      where: {
+        cycleId: cycle.cycleId,
+        status: { in: ["PENDING", "IN_PROGRESS"] },
+      },
+      data: {
+        status: "CANCELLED",
+        completedAt: new Date(),
+      },
+    });
+
+    // If Admin returns from STUDY or CLOSED (awaiting close), move stage back to DO so owner can resubmit deliverables
+    const targetStage =
+      lockedCycle.currentStage === "STUDY" ||
+      lockedCycle.currentStage === "CLOSED"
+        ? "DO"
+        : lockedCycle.currentStage;
+
     await tx.projectCycle.update({
       where: { cycleId: cycle.cycleId },
-      data: { cycleStatus: "REVISION_REQUIRED" },
+      data: {
+        currentStage: targetStage,
+        cycleStatus: "REVISION_REQUIRED",
+      },
     });
 
     await tx.statusHistory.create({
@@ -321,9 +357,9 @@ export async function returnProjectForRevision(
         cycleId: cycle.cycleId,
         changedBy: adminUserId,
         actorRole: "ADMIN",
-        oldStage: cycle.currentStage,
-        newStage: cycle.currentStage,
-        oldStatus: cycle.cycleStatus,
+        oldStage: lockedCycle.currentStage,
+        newStage: targetStage,
+        oldStatus: lockedCycle.cycleStatus,
         newStatus: "REVISION_REQUIRED",
         actionLabel: "Admin ส่งกลับให้ผู้ดำเนินโครงการแก้ไข",
         changeReason: trimmedNote,
@@ -350,16 +386,19 @@ export async function returnProjectForRevision(
       tx
     );
 
-    await tx.notification.create({
-      data: {
-        userId: project.ownerId,
-        cycleId: cycle.cycleId,
-        eventKey: `ADMIN_RETURN_REVISION:${cycle.cycleId}:${Date.now()}`,
-        eventType: "REVISION_REQUIRED",
-        recipientRole: "USER",
-        subject: `ส่งกลับแก้ไขโครงการ: ${project.projectCode}`,
-        message: `Admin ส่งกลับโครงการ "${project.projectName}" ให้แก้ไข: ${trimmedNote}`,
-      },
+    await tx.notification.createMany({
+      data: [
+        {
+          userId: project.ownerId,
+          cycleId: cycle.cycleId,
+          eventKey: `ADMIN_RETURN_REVISION:${cycle.cycleId}:${Date.now()}`,
+          eventType: "REVISION_REQUIRED",
+          recipientRole: "USER",
+          subject: `ส่งกลับแก้ไขโครงการ: ${project.projectCode}`,
+          message: `Admin ส่งกลับโครงการ "${project.projectName}" ให้แก้ไข: ${trimmedNote}`,
+        },
+      ],
+      skipDuplicates: true,
     });
   });
 
@@ -675,6 +714,18 @@ export async function changeAdminProjectOwner(
     if (!project) {
       throw new HttpError(404, "ไม่พบข้อมูลโครงการ");
     }
+
+    const latestCycleCheck = project.cycles[0];
+    if (
+      latestCycleCheck?.cycleStatus === "CLOSED" ||
+      latestCycleCheck?.cycleStatus === "ARCHIVED"
+    ) {
+      throw new HttpError(
+        400,
+        "ไม่สามารถเปลี่ยนผู้ดำเนินโครงการของโครงการที่ปิดแล้วได้"
+      );
+    }
+
     if (!newOwner) {
       throw new HttpError(
         400,
@@ -714,6 +765,22 @@ export async function changeAdminProjectOwner(
         userId: null,
       },
       data: { userId: newOwner.userId },
+    });
+
+    await tx.projectMember.updateMany({
+      where: { projectId, isLeader: true },
+      data: { isLeader: false },
+    });
+
+    await tx.projectMember.updateMany({
+      where: {
+        projectId,
+        OR: [
+          { userId: newOwner.userId },
+          { memberEmployeeId: newOwner.employeeId },
+        ],
+      },
+      data: { isLeader: true },
     });
 
     const trimmedReason = reason?.trim();
