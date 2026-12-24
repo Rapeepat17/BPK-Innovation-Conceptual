@@ -58,3 +58,29 @@ git merge origin/main
 npx prisma db push
 npx prisma generate
 npm run seed
+
+
+จาก git status ตอนนี้ไฟล์ server/.env ถูก ignore ไว้อยู่แล้ว (รหัสผ่านจะไม่หลุดขึ้น Git) ส่วนไฟล์ที่ขึ้น Git จะมี package.json, package-lock.json, .env.example, mailService.ts และ testMail.ts
+
+พอเพื่อน git pull ลงเครื่องตัวเองแล้ว ต้องทำ 2–3 ขั้นตอน นี้ครับ:
+
+ติดตั้ง Library ใหม่ (nodemailer):
+
+bash
+cd server
+npm install
+
+เพิ่มตัวแปรอีเมลใน server/.env ของเครื่องเพื่อน: เพราะ .env ไม่ได้ขึ้น Git เพื่อนต้องก๊อปปี้ส่วนนี้จาก server/.env.example ไปเติมใน server/.env ของตัวเอง (จะใช้อีเมลกลางของทีมหรือ Gmail ของเพื่อนก็ได้ — ส่งรหัสให้กันทางแชทส่วนตัว ห้ามเอาขึ้น Git):
+
+env
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT=587
+SMTP_USER="อีเมล@gmail.com"
+SMTP_PASS="รหัส_App_Password_16_หลัก"
+SMTP_FROM="BPK Innovation <อีเมล@gmail.com>"
+TEST_MAIL_TO="อีเมล_Outlook_ปลายทาง"
+
+ทดสอบรัน (ในโฟลเดอร์ server/):
+
+bash
+npx tsx src/scripts/testMail.ts
