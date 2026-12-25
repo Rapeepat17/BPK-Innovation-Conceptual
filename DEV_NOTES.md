@@ -60,27 +60,27 @@ npx prisma generate
 npm run seed
 
 
-จาก git status ตอนนี้ไฟล์ server/.env ถูก ignore ไว้อยู่แล้ว (รหัสผ่านจะไม่หลุดขึ้น Git) ส่วนไฟล์ที่ขึ้น Git จะมี package.json, package-lock.json, .env.example, mailService.ts และ testMail.ts
 
-พอเพื่อน git pull ลงเครื่องตัวเองแล้ว ต้องทำ 2–3 ขั้นตอน นี้ครับ:
+---
 
-ติดตั้ง Library ใหม่ (nodemailer):
+## 6. อัปเดตโค้ดระบบแจ้งเตือนอีเมล Outlook (สำหรับทีมหลัง `git pull`)
 
-bash
+เปิด Docker (`bpk-postgres`) ก่อน แล้วทำตามลำดับ:
+
+1. **ติดตั้ง package และอัปเดต Prisma DB** (โฟลเดอร์ `server/`):
+```bash
 cd server
 npm install
+npx prisma migrate deploy --config prisma7.config.ts
+npx prisma generate --config prisma7.config.ts
+```
+*(ไม่ต้องรัน `npm run seed` ใหม่ ถ้ามีข้อมูลเดิมใน DB อยู่แล้ว)*
 
-เพิ่มตัวแปรอีเมลใน server/.env ของเครื่องเพื่อน: เพราะ .env ไม่ได้ขึ้น Git เพื่อนต้องก๊อปปี้ส่วนนี้จาก server/.env.example ไปเติมใน server/.env ของตัวเอง (จะใช้อีเมลกลางของทีมหรือ Gmail ของเพื่อนก็ได้ — ส่งรหัสให้กันทางแชทส่วนตัว ห้ามเอาขึ้น Git):
+2. **เพิ่มค่าตั้งค่าใน `server/.env`**:
+```env
+APP_BASE_URL="http://localhost:5173"
+MAIL_PROVIDER="disabled"
+```
+*(ถ้าต้องการทดสอบส่งอีเมลให้เปลี่ยนเป็น `MAIL_PROVIDER="smtp"` แล้วใส่ค่า `SMTP_*` ตามตัวอย่างใน `server/.env.example` หรือหากใช้ Outlook องค์กรให้เปลี่ยนเป็น `MAIL_PROVIDER="graph"` พร้อมค่า `AZURE_*`)*
 
-env
-SMTP_HOST="smtp.gmail.com"
-SMTP_PORT=587
-SMTP_USER="อีเมล@gmail.com"
-SMTP_PASS="รหัส_App_Password_16_หลัก"
-SMTP_FROM="BPK Innovation <อีเมล@gmail.com>"
-TEST_MAIL_TO="อีเมล_Outlook_ปลายทาง"
-
-ทดสอบรัน (ในโฟลเดอร์ server/):
-
-bash
-npx tsx src/scripts/testMail.ts
+3. **รัน `npm run dev` ทั้งฝั่ง `server` และ `client` ตามปกติ**
