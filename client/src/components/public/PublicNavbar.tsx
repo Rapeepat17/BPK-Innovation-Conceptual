@@ -83,7 +83,7 @@ export default function PublicNavbar() {
           </div>
           <span className="hidden h-7 w-px bg-[#E2E8F0] sm:inline-block" />
           <span className="hidden whitespace-nowrap text-sm font-bold text-[#142B49] sm:inline">
-            BPK &amp; DPK Innovation Conceptual
+            BPK&amp;DBK Innovation Conceptual
           </span>
         </Link>
 

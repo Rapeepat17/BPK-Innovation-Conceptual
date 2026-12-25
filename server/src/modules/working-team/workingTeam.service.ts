@@ -6,6 +6,10 @@ import prisma from "../../config/prisma.js";
 import { recordAuditLog } from "../../utils/auditLog.js";
 import { HttpError } from "../../utils/httpError.js";
 import { loadProjectDetail } from "../projects/projectDetail.service.js";
+import {
+  dispatchDeliveriesInBackground,
+  persistNotificationsInTx,
+} from "../notifications/index.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -538,6 +542,7 @@ export async function submitPlanReview(input: SubmitPlanReviewInput) {
     );
     const allReviewed = completedCount >= requiredCount;
 
+    let queuedPlanDeliveryIds: string[] = [];
     if (!allReviewed) {
       await tx.reviewRound.update({
         where: { reviewRoundId: round.reviewRoundId },
@@ -612,19 +617,18 @@ export async function submitPlanReview(input: SubmitPlanReviewInput) {
         },
       });
 
-      await tx.notification.createMany({
-        data: [
-          {
-            userId: project.ownerId,
-            cycleId: cycle.cycleId,
-            eventKey: `PLAN_REVISION:${round.reviewRoundId}`,
-            eventType: "REVISION_REQUIRED",
-            recipientRole: "USER",
-            subject: `ส่งกลับแก้ไขแผนงาน: ${project.projectCode}`,
-            message: `คณะทำงานพิจารณาแผนงานโครงการ "${project.projectName}" (${project.projectCode}) ครบทุกคนแล้ว กรุณาตรวจสอบข้อเสนอแนะและส่งเอกสารแก้ไข`,
-          },
-        ],
-        skipDuplicates: true,
+      queuedPlanDeliveryIds = await persistNotificationsInTx(tx, {
+        eventType: "REVISION_REQUIRED",
+        projectId: project.projectId,
+        projectCode: project.projectCode,
+        projectName: project.projectName,
+        cycleId: cycle.cycleId,
+        currentStage: "PLAN",
+        ownerUserId: project.ownerId,
+        revisionSource: "PLAN_REVIEW",
+        dedupRefId: round.reviewRoundId,
+        actorName: "คณะทำงานพิจารณาแผนงาน (Working Team)",
+        reason: trimmedComment,
       });
 
       await recordAuditLog(
@@ -670,19 +674,16 @@ export async function submitPlanReview(input: SubmitPlanReviewInput) {
         },
       });
 
-      await tx.notification.createMany({
-        data: [
-          {
-            userId: project.ownerId,
-            cycleId: cycle.cycleId,
-            eventKey: `PLAN_APPROVED:${round.reviewRoundId}`,
-            eventType: "PLAN_APPROVED",
-            recipientRole: "USER",
-            subject: `แผนงานผ่านการพิจารณา: ${project.projectCode}`,
-            message: `แผนงานโครงการ "${project.projectName}" (${project.projectCode}) ผ่านการพิจารณาจากคณะทำงานครบทุกคนแล้ว เข้าสู่ขั้นตอน DO`,
-          },
-        ],
-        skipDuplicates: true,
+      queuedPlanDeliveryIds = await persistNotificationsInTx(tx, {
+        eventType: "PLAN_APPROVED",
+        projectId: project.projectId,
+        projectCode: project.projectCode,
+        projectName: project.projectName,
+        cycleId: cycle.cycleId,
+        reviewRoundId: round.reviewRoundId,
+        ownerUserId: project.ownerId,
+        actorName: "คณะทำงานพิจารณาแผนงาน (Working Team)",
+        commentSummary: trimmedComment,
       });
 
       await recordAuditLog(
@@ -700,6 +701,10 @@ export async function submitPlanReview(input: SubmitPlanReviewInput) {
         tx
       );
     }
+
+    return queuedPlanDeliveryIds;
+    }).then((deliveryIds) => {
+      dispatchDeliveriesInBackground(deliveryIds);
     });
   } catch (err) {
     if (savedFileMeta) {
@@ -1146,6 +1151,7 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
       );
       const allReviewed = completedCount >= requiredCount;
 
+      let queuedStudyDeliveryIds: string[] = [];
       if (!allReviewed) {
         await tx.reviewRound.update({
           where: { reviewRoundId: round.reviewRoundId },
@@ -1210,19 +1216,20 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
           },
         });
 
-        await tx.notification.createMany({
-          data: [
-            {
-              userId: project.ownerId,
-              cycleId: cycle.cycleId,
-              eventKey: `STUDY_REVISION:${round.reviewRoundId}`,
-              eventType: "REVISION_REQUIRED",
-              recipientRole: "USER",
-              subject: `ส่งกลับแก้ไขผลงานฉบับเต็ม: ${project.projectCode}`,
-              message: `คณะทำงานตรวจผลงานโครงการ "${project.projectName}" (${project.projectCode}) ครบทุกคนแล้ว กรุณาตรวจสอบข้อเสนอแนะและส่งผลงานแก้ไข`,
-            },
-          ],
-          skipDuplicates: true,
+        queuedStudyDeliveryIds = await persistNotificationsInTx(tx, {
+          eventType: "REVISION_REQUIRED",
+          projectId: project.projectId,
+          projectCode: project.projectCode,
+          projectName: project.projectName,
+          cycleId: cycle.cycleId,
+          currentStage: "DO",
+          ownerUserId: project.ownerId,
+          revisionSource: "STUDY_REVIEW",
+          dedupRefId: round.reviewRoundId,
+          actorName: "คณะทำงานประเมินผลงาน (Working Team)",
+          reason:
+            trimmedComment ||
+            "กรุณาตรวจสอบข้อเสนอแนะรายหน้า/สไลด์ในระบบ และอัปโหลดไฟล์ผลงานฉบับแก้ไข",
         });
       } else {
         const scoredReviews = completedReviews.filter(
@@ -1274,19 +1281,19 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
           },
         });
 
-        await tx.notification.createMany({
-          data: [
-            {
-              userId: project.ownerId,
-              cycleId: cycle.cycleId,
-              eventKey: `STUDY_APPROVED:${round.reviewRoundId}`,
-              eventType: "STUDY_APPROVED",
-              recipientRole: "USER",
-              subject: `ผลงานผ่านการประเมิน (STUDY): ${project.projectCode}`,
-              message: `ผลงานโครงการ "${project.projectName}" (${project.projectCode}) ผ่านการประเมินจากคณะทำงานครบทุกคนแล้ว รอ Admin ตรวจสอบและปิดโครงการ`,
-            },
-          ],
-          skipDuplicates: true,
+        queuedStudyDeliveryIds = await persistNotificationsInTx(tx, {
+          eventType: "STUDY_APPROVED",
+          projectId: project.projectId,
+          projectCode: project.projectCode,
+          projectName: project.projectName,
+          cycleId: cycle.cycleId,
+          reviewRoundId: round.reviewRoundId,
+          ownerUserId: project.ownerId,
+          averageScore: avgTotal,
+          maxScore: maxTotal != null ? Number(maxTotal) : null,
+          actorName: "คณะทำงานประเมินผลงาน (Working Team)",
+          commentSummary: trimmedComment || null,
+          notifyAdminsToClose: true,
         });
       }
 
@@ -1305,6 +1312,10 @@ export async function submitStudyReview(input: SubmitStudyReviewInput) {
         },
         tx
       );
+
+      return queuedStudyDeliveryIds;
+    }).then((deliveryIds) => {
+      dispatchDeliveriesInBackground(deliveryIds);
     });
   } catch (err) {
     await Promise.all(

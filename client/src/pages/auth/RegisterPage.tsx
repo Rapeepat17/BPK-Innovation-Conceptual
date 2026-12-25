@@ -255,7 +255,7 @@ export default function RegisterPage() {
               </div>
               <div className="h-10 w-px shrink-0 bg-[#E2E8F0]" />
               <p className="text-xs font-bold leading-snug text-[#142B49]">
-                BPK&amp;DPK Innovation Conceptual
+                BPK&amp;DBK Innovation Conceptual
               </p>
             </div>
 

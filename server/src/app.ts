@@ -18,6 +18,10 @@ import adminDashboardRoutes from "./modules/admin-dashboard/adminDashboard.route
 import userProjectRoutes from "./modules/user-projects/userProjects.routes.js";
 import workingTeamRoutes from "./modules/working-team/workingTeam.routes.js";
 import publicDashboardRoutes from "./modules/public-dashboard/publicDashboard.routes.js";
+import {
+  adminNotificationRouter,
+  userNotificationRouter,
+} from "./modules/notifications/index.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -56,6 +60,8 @@ app.use("/api/admin/hero-banners", adminHeroBannerRoutes);
 app.use("/api/admin/criteria", adminCriteriaRoutes);
 app.use("/api/admin/projects", adminProjectRoutes);
 app.use("/api/admin/dashboard", adminDashboardRoutes);
+app.use("/api/admin/notifications", adminNotificationRouter);
+app.use("/api/notifications", userNotificationRouter);
 app.use("/api/user/projects", userProjectRoutes);
 app.use("/api/working-team", workingTeamRoutes);
 app.use("/api/public", publicDashboardRoutes);
