@@ -7,6 +7,10 @@ import type { FileType, Prisma } from "../../generated/prisma/index.js";
 import { HttpError } from "../../utils/httpError.js";
 import { recordAuditLog } from "../../utils/auditLog.js";
 import { loadProjectDetail } from "../projects/projectDetail.service.js";
+import {
+  dispatchDeliveriesInBackground,
+  persistNotificationsInTx,
+} from "../notifications/index.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -182,6 +186,7 @@ export async function submitUserProject(input: SubmitProjectInput) {
   const formattedPhone = `${phoneDigits.slice(0, 3)}-${phoneDigits.slice(3, 6)}-${phoneDigits.slice(6)}`;
 
   try {
+    let queuedDeliveryIds: string[] = [];
     const result = await prisma.$transaction(async (tx) => {
       let resolvedProjectTypeId = projectType.projectTypeId;
       let resolvedProjectTypeName = projectType.typeName;
@@ -415,25 +420,18 @@ export async function submitUserProject(input: SubmitProjectInput) {
         });
       }
 
-      const admins = await tx.user.findMany({
-        where: { role: "ADMIN", isActive: true },
-        select: { userId: true },
+      queuedDeliveryIds = await persistNotificationsInTx(tx, {
+        eventType: "PROJECT_SUBMITTED",
+        projectId: project.projectId,
+        projectCode: project.projectCode,
+        projectName,
+        projectTypeName: resolvedProjectTypeName,
+        departmentName: department.departmentName,
+        cycleId: cycle.cycleId,
+        submitterUserId: submitter.userId,
+        submitterName: submitter.fullName,
+        isContinuation: resolvedSourceType === "CONTINUATION",
       });
-
-      if (admins.length > 0) {
-        await tx.notification.createMany({
-          data: admins.map((admin) => ({
-            userId: admin.userId,
-            cycleId: cycle.cycleId,
-            eventKey: `PROJECT_SUBMITTED:${cycle.cycleId}:${admin.userId}`,
-            eventType: "PROJECT_SUBMITTED",
-            recipientRole: "ADMIN",
-            subject: `มีโครงการใหม่ส่งบทคัดย่อ: ${project.projectCode}`,
-            message: `${submitter.fullName} (${department.departmentName}) ได้ส่งแผนงาน/บทคัดย่อโครงการ "${projectName}" (${resolvedProjectTypeName}) เพื่อรอ Admin มอบหมาย Working Team พิจารณา`,
-          })),
-          skipDuplicates: true,
-        });
-      }
 
       return {
         projectId: project.projectId,
@@ -448,6 +446,7 @@ export async function submitUserProject(input: SubmitProjectInput) {
       };
     });
 
+    dispatchDeliveriesInBackground(queuedDeliveryIds);
     return result;
   } catch (error) {
     await fs.promises.unlink(absoluteFilePath).catch(() => {});
@@ -859,18 +858,20 @@ export async function submitUserDoStage(input: SubmitDoStageInput) {
         },
       });
 
+      let queuedDoDeliveryIds: string[] = [];
       if (cycle.workingTeams.length > 0) {
-        await tx.notification.createMany({
-          data: cycle.workingTeams.map((wt) => ({
-            userId: wt.userId,
-            cycleId: cycle.cycleId,
-            eventKey: `DO_SUBMITTED:${reviewRound.reviewRoundId}:${wt.userId}`,
-            eventType: "DO_SUBMITTED",
-            recipientRole: "WORKING_TEAM" as const,
-            subject: `มีผลงานฉบับเต็มรอประเมิน (STUDY): ${project.projectCode}`,
-            message: `ผู้ดำเนินโครงการ "${project.projectName}" (${project.projectCode}) ส่งผลงานฉบับเต็ม (${preparedFiles.length} ไฟล์) เรียบร้อยแล้ว กรุณาเข้าประเมินผลในขั้นตอน STUDY`,
-          })),
-          skipDuplicates: true,
+        queuedDoDeliveryIds = await persistNotificationsInTx(tx, {
+          eventType: "DO_SUBMITTED",
+          projectId: project.projectId,
+          projectCode: project.projectCode,
+          projectName: project.projectName,
+          cycleId: cycle.cycleId,
+          reviewRoundId: reviewRound.reviewRoundId,
+          versionLabel,
+          fileCount: preparedFiles.length,
+          workingTeamUserIds: cycle.workingTeams.map((wt) => wt.userId),
+          submitterName: submitter.fullName,
+          note: trimmedNote || null,
         });
       }
 
@@ -888,6 +889,10 @@ export async function submitUserDoStage(input: SubmitDoStageInput) {
         },
         tx
       );
+
+      return queuedDoDeliveryIds;
+    }).then((deliveryIds) => {
+      dispatchDeliveriesInBackground(deliveryIds);
     });
   } catch (err) {
     await Promise.all(
@@ -1096,6 +1101,7 @@ export async function resubmitUserPlanStage(input: ResubmitPlanStageInput) {
         },
       });
 
+      let dedupRefId = fileVersion.versionId;
       if (cycle.workingTeams.length > 0) {
         const nextRoundNumber = (cycle.reviewRounds[0]?.roundNumber ?? 0) + 1;
         const reviewRound = await tx.reviewRound.create({
@@ -1110,6 +1116,7 @@ export async function resubmitUserPlanStage(input: ResubmitPlanStageInput) {
             startedAt: new Date(),
           },
         });
+        dedupRefId = reviewRound.reviewRoundId;
 
         await tx.reviewRoundFile.create({
           data: {
@@ -1128,39 +1135,20 @@ export async function resubmitUserPlanStage(input: ResubmitPlanStageInput) {
           })),
           skipDuplicates: true,
         });
-
-        await tx.notification.createMany({
-          data: cycle.workingTeams.map((wt) => ({
-            userId: wt.userId,
-            cycleId: cycle.cycleId,
-            eventKey: `PLAN_RESUBMITTED:${reviewRound.reviewRoundId}:${wt.userId}`,
-            eventType: "PLAN_RESUBMITTED",
-            recipientRole: "WORKING_TEAM" as const,
-            subject: `ผู้ดำเนินโครงการส่งแผนงานแก้ไขแล้ว (${versionLabel}): ${project.projectCode}`,
-            message: `โครงการ "${project.projectName}" (${project.projectCode}) ส่งไฟล์แผนงานฉบับแก้ไข (${versionLabel}) เรียบร้อยแล้ว กรุณาเข้าพิจารณาอีกครั้ง`,
-          })),
-          skipDuplicates: true,
-        });
-      } else {
-        const admins = await tx.user.findMany({
-          where: { role: "ADMIN", isActive: true },
-          select: { userId: true },
-        });
-        if (admins.length > 0) {
-          await tx.notification.createMany({
-            data: admins.map((admin) => ({
-              userId: admin.userId,
-              cycleId: cycle.cycleId,
-              eventKey: `PLAN_RESUBMITTED:${fileVersion.versionId}:${admin.userId}`,
-              eventType: "PLAN_RESUBMITTED",
-              recipientRole: "ADMIN" as const,
-              subject: `ส่งแก้ไขแผนงานรอตรวจสอบ (${versionLabel}): ${project.projectCode}`,
-              message: `ผู้ดำเนินโครงการ "${project.projectName}" (${project.projectCode}) ส่งไฟล์แผนงานแก้ไข (${versionLabel}) แล้ว กรุณาตรวจสอบและมอบหมาย Working Team`,
-            })),
-            skipDuplicates: true,
-          });
-        }
       }
+
+      const queuedResubmitDeliveryIds = await persistNotificationsInTx(tx, {
+        eventType: "PLAN_RESUBMITTED",
+        projectId: project.projectId,
+        projectCode: project.projectCode,
+        projectName: project.projectName,
+        cycleId: cycle.cycleId,
+        versionLabel,
+        dedupRefId,
+        workingTeamUserIds: cycle.workingTeams.map((wt) => wt.userId),
+        submitterName: submitter.fullName,
+        note: trimmedNote || null,
+      });
 
       await tx.statusHistory.create({
         data: {
@@ -1194,6 +1182,10 @@ export async function resubmitUserPlanStage(input: ResubmitPlanStageInput) {
         },
         tx
       );
+
+      return queuedResubmitDeliveryIds;
+    }).then((deliveryIds) => {
+      dispatchDeliveriesInBackground(deliveryIds);
     });
   } catch (err) {
     await fs.promises.unlink(absoluteFilePath).catch(() => undefined);

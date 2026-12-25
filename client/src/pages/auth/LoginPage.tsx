@@ -5,7 +5,7 @@ import logoDpk from "../../assets/logo-dpk.webp";
 import AuthWelcomePanel from "./components/AuthWelcomePanel";
 import { useAuth } from "../../hooks/useAuth";
 import { fetchPasswordHint } from "../../services/authService";
-import { getDashboardPathByRole } from "../../utils/roleRoutes";
+import { resolvePostLoginRedirectPath } from "../../utils/roleRoutes";
 
 export default function LoginPage() {
   const { user, isAuthenticated, login } = useAuth();
@@ -26,8 +26,15 @@ export default function LoginPage() {
   const [hintMessage, setHintMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const redirectParam = new URLSearchParams(location.search).get("redirect");
+
   if (isAuthenticated && user) {
-    return <Navigate to={getDashboardPathByRole(user.role)} replace />;
+    return (
+      <Navigate
+        to={resolvePostLoginRedirectPath(redirectParam, user.role)}
+        replace
+      />
+    );
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -39,7 +46,10 @@ export default function LoginPage() {
 
     try {
       const loggedInUser = await login({ employeeId, password });
-      navigate(getDashboardPathByRole(loggedInUser.role), { replace: true });
+      navigate(
+        resolvePostLoginRedirectPath(redirectParam, loggedInUser.role),
+        { replace: true }
+      );
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "เข้าสู่ระบบไม่สำเร็จ"
@@ -99,7 +109,7 @@ export default function LoginPage() {
               </div>
               <div className="h-10 w-px shrink-0 bg-[#E2E8F0]" />
               <p className="text-xs font-bold leading-snug text-[#142B49]">
-                BPK&amp;DPK Innovation Conceptual
+                BPK&amp;DBK Innovation Conceptual
               </p>
             </div>
 

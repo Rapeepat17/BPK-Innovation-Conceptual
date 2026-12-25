@@ -6,6 +6,7 @@ import ProjectTypesSettingsTab from "./project-types/ProjectTypesSettingsTab";
 import CriteriaSettingsTab from "./criteria/CriteriaSettingsTab";
 import AwardsSettingsTab from "./awards/AwardsSettingsTab";
 import HeroBannersSettingsTab from "./hero-banners/HeroBannersSettingsTab";
+import NotificationsSettingsTab from "./notifications/NotificationsSettingsTab";
 
 type SettingsTabKey =
   | "users"
@@ -110,7 +111,6 @@ const SETTINGS_TABS: { key: SettingsTabKey; label: string; icon: ReactNode }[] =
 
 export default function AdminSettingsPage() {
   const [activeTab, setActiveTab] = useState<SettingsTabKey>("users");
-  const activeTabInfo = SETTINGS_TABS.find((t) => t.key === activeTab);
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -164,17 +164,7 @@ export default function AdminSettingsPage() {
       ) : activeTab === "banners" ? (
         <HeroBannersSettingsTab />
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
-            {activeTabInfo?.icon}
-          </div>
-          <h2 className="mt-4 text-base font-bold text-slate-900">
-            การตั้งค่า “{activeTabInfo?.label}”
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            ส่วนนี้อยู่ระหว่างเตรียมการพัฒนา จะเปิดให้ใช้งานในขั้นตอนถัดไป
-          </p>
-        </div>
+        <NotificationsSettingsTab />
       )}
     </div>
   );

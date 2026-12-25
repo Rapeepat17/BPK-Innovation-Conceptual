@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import type { UserRole } from "../types/auth";
 import { getDashboardPathByRole } from "../utils/roleRoutes";
@@ -9,6 +9,7 @@ interface ProtectedRouteProps {
 
 export default function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const { user, isLoading, isAuthenticated } = useAuth();
+  const location = useLocation();
 
   if (isLoading) {
     return (
@@ -19,7 +20,12 @@ export default function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   }
 
   if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />;
+    const intendedPath = `${location.pathname}${location.search}`;
+    const loginUrl =
+      intendedPath && intendedPath !== "/"
+        ? `/login?redirect=${encodeURIComponent(intendedPath)}`
+        : "/login";
+    return <Navigate to={loginUrl} replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {

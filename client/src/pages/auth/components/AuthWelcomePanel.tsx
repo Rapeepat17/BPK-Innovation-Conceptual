@@ -17,7 +17,7 @@ export default function AuthWelcomePanel() {
 
       <div className="relative z-10 max-w-sm px-2">
         <p className="text-[11px] font-semibold tracking-[0.28em] text-[#C5A46D] uppercase">
-          BPK &amp; DPK Innovation
+          BPK&amp;DBK Innovation
         </p>
         <h2 className="mt-3 text-4xl font-bold tracking-[0.08em] text-white sm:text-[42px]">
           WELCOME

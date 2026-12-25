@@ -2,6 +2,10 @@ import prisma from "../../config/prisma.js";
 import { HttpError } from "../../utils/httpError.js";
 import { recordAuditLog } from "../../utils/auditLog.js";
 import { loadProjectDetail } from "../projects/projectDetail.service.js";
+import {
+  dispatchDeliveriesInBackground,
+  persistNotificationsInTx,
+} from "../notifications/index.js";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -249,18 +253,21 @@ export async function assignWorkingTeamAndForward(
       tx
     );
 
-    await tx.notification.createMany({
-      data: uniqueIds.map((userId) => ({
-        userId,
-        cycleId: cycle.cycleId,
-        eventKey: `ASSIGNED_WORKING_TEAM:${reviewRound.reviewRoundId}:${userId}`,
-        eventType: "ASSIGNED_WORKING_TEAM",
-        recipientRole: "WORKING_TEAM",
-        subject: `ได้รับมอบหมายพิจารณาโครงการ: ${project.projectCode}`,
-        message: `${adminUser?.fullName || "Admin"} ได้มอบหมายให้คุณพิจารณาแผนงานโครงการ "${project.projectName}" (${project.projectCode})`,
-      })),
-      skipDuplicates: true,
+    const queuedAssignDeliveryIds = await persistNotificationsInTx(tx, {
+      eventType: "ASSIGNED_WORKING_TEAM",
+      projectId: project.projectId,
+      projectCode: project.projectCode,
+      projectName: project.projectName,
+      cycleId: cycle.cycleId,
+      reviewRoundId: reviewRound.reviewRoundId,
+      workingTeamUserIds: uniqueIds,
+      adminName: adminUser?.fullName || "ผู้ดูแลระบบ (Admin)",
+      note: trimmedNote || null,
     });
+
+    return queuedAssignDeliveryIds;
+  }).then((deliveryIds) => {
+    dispatchDeliveriesInBackground(deliveryIds);
   });
 
   return getAdminProjectDetail(projectId);
@@ -352,7 +359,7 @@ export async function returnProjectForRevision(
       },
     });
 
-    await tx.statusHistory.create({
+    const statusHistory = await tx.statusHistory.create({
       data: {
         cycleId: cycle.cycleId,
         changedBy: adminUserId,
@@ -364,6 +371,7 @@ export async function returnProjectForRevision(
         actionLabel: "Admin ส่งกลับให้ผู้ดำเนินโครงการแก้ไข",
         changeReason: trimmedNote,
       },
+      select: { statusHistoryId: true },
     });
 
     const adminUser = await tx.user.findUnique({
@@ -386,20 +394,23 @@ export async function returnProjectForRevision(
       tx
     );
 
-    await tx.notification.createMany({
-      data: [
-        {
-          userId: project.ownerId,
-          cycleId: cycle.cycleId,
-          eventKey: `ADMIN_RETURN_REVISION:${cycle.cycleId}:${Date.now()}`,
-          eventType: "REVISION_REQUIRED",
-          recipientRole: "USER",
-          subject: `ส่งกลับแก้ไขโครงการ: ${project.projectCode}`,
-          message: `Admin ส่งกลับโครงการ "${project.projectName}" ให้แก้ไข: ${trimmedNote}`,
-        },
-      ],
-      skipDuplicates: true,
+    const queuedReturnDeliveryIds = await persistNotificationsInTx(tx, {
+      eventType: "REVISION_REQUIRED",
+      projectId: project.projectId,
+      projectCode: project.projectCode,
+      projectName: project.projectName,
+      cycleId: cycle.cycleId,
+      currentStage: targetStage,
+      ownerUserId: project.ownerId,
+      revisionSource: "ADMIN_RETURN",
+      dedupRefId: statusHistory.statusHistoryId,
+      actorName: adminUser?.fullName || "ผู้ดูแลระบบ (Admin)",
+      reason: trimmedNote,
     });
+
+    return queuedReturnDeliveryIds;
+  }).then((deliveryIds) => {
+    dispatchDeliveriesInBackground(deliveryIds);
   });
 
   return getAdminProjectDetail(projectId);
@@ -576,20 +587,21 @@ export async function closeAdminProject(
       tx
     );
 
-    await tx.notification.createMany({
-      data: [
-        {
-          userId: project.ownerId,
-          cycleId: cycle.cycleId,
-          eventKey: `PROJECT_CLOSED:${cycle.cycleId}`,
-          eventType: "PROJECT_CLOSED",
-          recipientRole: "USER",
-          subject: `ปิดโครงการเรียบร้อย: ${project.projectCode}`,
-          message: `โครงการ "${project.projectName}" (${project.projectCode}) ได้รับการตรวจสอบความครบถ้วนและปิดโครงการเรียบร้อยแล้ว`,
-        },
-      ],
-      skipDuplicates: true,
+    const queuedCloseDeliveryIds = await persistNotificationsInTx(tx, {
+      eventType: "PROJECT_CLOSED",
+      projectId: project.projectId,
+      projectCode: project.projectCode,
+      projectName: project.projectName,
+      cycleId: cycle.cycleId,
+      ownerUserId: project.ownerId,
+      adminName: adminUser?.fullName || "ผู้ดูแลระบบ (Admin)",
+      closingNote: note?.trim() || null,
+      recommendedContests: sanitizedRecommendedContests,
     });
+
+    return queuedCloseDeliveryIds;
+  }).then((deliveryIds) => {
+    dispatchDeliveriesInBackground(deliveryIds);
   });
 
   return getAdminProjectDetail(projectId);
